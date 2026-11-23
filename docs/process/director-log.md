@@ -319,3 +319,5 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-24 — Owner: "The Beo Crescent" still on Home after clearing recents
 - It is a saved place (store.places.others), added only via the My places editor (Search mode=place → addPlace); "Clear recent places" clears recents only — working as designed. UX follow-ups for the next round (QA-78, S4): the clear-recents confirm says "常去的地方不会删除 / Your saved places stay"; long-press a My-places tile on Home → "Edit or remove" (Creative to spec).
+
+- 1.3 scope (owner): elders type Chinese, not pinyin. Fuzzy zh matching = typed chars → toneless pinyin → match the DB pinyin; then SG-Mandarin near-sound folding (zh/z ch/c sh/s an/ang en/eng in/ing n/l f/h) only when there is no exact hit; a look-alike char table for handwriting; the same path for voice text. Fuzzy hits are shown as "你是不是要找 X？/ Did you mean X?", never auto-routed. Test set: docs/research/zh-typos.json from PM research.
