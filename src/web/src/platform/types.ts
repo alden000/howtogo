@@ -43,8 +43,11 @@ export interface LocationApi {
 export interface HeadingApi {
   /** iOS needs a user gesture + DeviceOrientationEvent.requestPermission(). Resolves true when usable. */
   requestPermission(): Promise<boolean>;
-  /** Compass heading in degrees (0 = north). */
-  watch(onHeading: (deg: number) => void): Promise<Unsubscribe>;
+  /**
+   * Smoothed compass heading of the top of the screen in degrees (0 = north), tilt- and screen-rotation-
+   * compensated; null when the compass is unreliable or silent (show no direction cone).
+   */
+  watch(onHeading: (deg: number | null) => void): Promise<Unsubscribe>;
 }
 
 export interface VoiceSupport {

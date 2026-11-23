@@ -110,6 +110,19 @@ describe('map window (6c.0) and heading (AC 14)', () => {
     expect(mapPadding(844, 84, 360)).toEqual({ top: Math.round(0.32 * 400), bottom: 0 });
     expect(mapPadding(844, 300, 430)).toEqual({ top: 0, bottom: 0 });
   });
+  it('1.2.1: walking prefers a reliable compass up to 3 m/s (a brisk walk keeps the phone direction)', () => {
+    expect(mapHeading(90, { speed: 2.5, heading: 180 }, 'walk')).toBe(90);
+    expect(mapHeading(90, { speed: 3, heading: 180 }, 'wait')).toBe(90);
+    expect(mapHeading(90, { speed: 3.5, heading: 180 }, 'walk')).toBe(180);
+    // unreliable compass (null): GPS course when moving, else no cone
+    expect(mapHeading(null, { speed: 1.4, heading: 45 }, 'walk')).toBe(45);
+    expect(mapHeading(null, { speed: 0.3, heading: 45 }, 'walk')).toBeNull();
+  });
+  it('1.2.1: rides use the GPS course when moving; the compass only when slow', () => {
+    expect(mapHeading(90, { speed: 1.5, heading: 180 }, 'ride')).toBe(180);
+    expect(mapHeading(90, { speed: 0.5, heading: 180 }, 'ride')).toBe(90);
+    expect(mapHeading(90, { speed: 1.5 }, 'ride')).toBe(90);
+  });
   it('compass when slow, course when fast, else compass, else north-up', () => {
     expect(mapHeading(90, { speed: 1 })).toBe(90);
     expect(mapHeading(90, { speed: 8, heading: 180 })).toBe(180);

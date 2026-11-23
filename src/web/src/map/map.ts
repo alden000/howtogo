@@ -7,7 +7,7 @@ import { signal } from '@preact/signals';
 import { destination, type LatLng, type Step } from '@howtogo/shared';
 import type { Map as MlMap, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import { log } from '../log';
-import { followCamera, followReducer, type FollowEvent, type FollowMode } from './follow';
+import { BEARING_MIN_GAP_MS, BEARING_TURN_MS, bearingGate, followCamera, followReducer, type FollowEvent, type FollowMode } from './follow';
 import { createOneMapCredit, ONEMAP_BOUNDS, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, SG_CENTER, styleForTheme } from './onemap';
 import { MAP_MIN_ZOOM, OVERVIEW_MAX_ZOOM, overlayInsets, overviewFit, overviewPoints } from './overview';
 
@@ -155,12 +155,23 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
   // 1.1 C1-A: plain-text compact credit (logo + two lines, no links), outside the aria-hidden map node.
   opts.attributionHost?.replaceChildren(createOneMapCredit(container.ownerDocument));
   // e2e hook (hotfix 1.0.1): the overview test projects every route point with the live map. No coordinates are logged.
-  (container as unknown as { __howtogoMap?: unknown }).__howtogoMap = { map, points: () => overviewPoints(routeSteps).map((p) => [p.lng, p.lat]) };
+  // 1.2.1: also the drawn cone heading and how many times the camera turned for a heading change.
+  (container as unknown as { __howtogoMap?: unknown }).__howtogoMap = {
+    map,
+    points: () => overviewPoints(routeSteps).map((p) => [p.lng, p.lat]),
+    cone: () => (lastPuck && !lastPuck.stale && typeof lastPuck.heading === 'number' ? lastPuck.heading : null),
+    turns: () => turns,
+  };
   container.setAttribute('aria-hidden', 'true'); // the step list is the accessible source of truth (M1 AC 40)
   map.getCanvas().setAttribute('tabindex', '-1'); // QA-7: nothing focusable inside the aria-hidden map
 
   const follow = signal<FollowMode>('follow');
   let lastPuck: PuckInput | null = null;
+  /** Bearing the follow camera was last sent to (it turns only for changes ≥ 10°, ≤ every 400 ms). */
+  let camBearing = 0;
+  let lastTurnAt = -Infinity;
+  let turnTimer: ReturnType<typeof setTimeout> | null = null;
+  let turns = 0;
   let routeSteps: Step[] = [];
   let dark = opts.dark;
   let followZoom: number | undefined;
@@ -260,8 +271,39 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
   function applyFollow() {
     if (follow.value !== 'follow' || !lastPuck) return;
     autoFit = false;
-    const cam = followCamera(lastPuck.pos, lastPuck.heading, followZoom);
+    const cam = followCamera(lastPuck.pos, camBearing, followZoom);
     map.easeTo({ ...cam, duration: dur() });
+  }
+
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+  /** Heading-up: turn the follow camera to the current heading when the gate allows (see bearingGate). */
+  function maybeTurn() {
+    if (follow.value !== 'follow' || !lastPuck) return;
+    const target = lastPuck.stale ? null : (lastPuck.heading ?? null);
+    const gate = bearingGate(camBearing, target, now(), lastTurnAt);
+    if (gate === 'no') return;
+    if (gate === 'later') {
+      turnTimer ??= setTimeout(() => {
+        turnTimer = null;
+        maybeTurn();
+      }, Math.max(0, lastTurnAt + BEARING_MIN_GAP_MS - now()));
+      return;
+    }
+    camBearing = followCamera(lastPuck.pos, target).bearing;
+    lastTurnAt = now();
+    turns++;
+    autoFit = false;
+    const cam = followCamera(lastPuck.pos, camBearing, followZoom);
+    if (dur() === 0) map.jumpTo(cam);
+    else map.easeTo({ ...cam, duration: BEARING_TURN_MS, easing: (t: number) => t });
+  }
+
+  /** Re-aim at once (follow re-engaged, step change): no gate, the camera is moving anyway. */
+  function syncBearing() {
+    if (!lastPuck) return;
+    const target = lastPuck.stale ? null : (lastPuck.heading ?? null);
+    camBearing = followCamera(lastPuck.pos, target).bearing;
   }
 
   const ctl = {
@@ -293,20 +335,36 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
     resize() {
       map.resize();
     },
-    /** Snapped position + heading. Moves the camera only while following. */
+    /** Snapped position (+ heading when given). Moves the camera only while following. */
     setPuck(p: PuckInput) {
-      lastPuck = p;
+      const first = !lastPuck;
+      const moved = first || lastPuck!.pos.lat !== p.pos.lat || lastPuck!.pos.lng !== p.pos.lng || lastPuck!.stale !== p.stale;
+      lastPuck = 'heading' in p ? p : { ...p, heading: lastPuck?.heading ?? null };
       renderPuck();
-      applyFollow();
+      if (first) syncBearing();
+      if (moved) applyFollow();
+      maybeTurn();
+    },
+    /**
+     * 1.2.1: heading only (every smoothed compass sample). Redraws the cone at once; the camera turns only
+     * for ≥ 10° at most every 400 ms, so sub-threshold changes never restart a camera animation.
+     */
+    setHeading(h: number | null) {
+      if (!lastPuck || lastPuck.heading === h) return;
+      lastPuck = { ...lastPuck, heading: h };
+      renderPuck();
+      maybeTurn();
     },
     recentre() {
       dispatchFollow({ type: 'recentre' });
+      syncBearing();
       applyFollow();
     },
     /** H5: the runtime's follow mode (follow-me, or free after a gesture / See whole trip). */
     setFollow(mode: FollowMode) {
       if (follow.value === mode) return;
       follow.value = mode;
+      syncBearing();
       applyFollow();
     },
     /** 6c.0: keep the puck and labels inside the window between the top band and the step card. */
@@ -322,6 +380,7 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
     },
     stepChanged() {
       dispatchFollow({ type: 'step_changed' });
+      syncBearing();
       applyFollow();
     },
     /** Show the whole trip (H4 card, Bigger map, H5 See whole trip). `animate: false` on load: no camera move to watch. */
@@ -343,6 +402,7 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
       ctl.setRoute(routeSteps); // re-read colour tokens for the theme
     },
     destroy() {
+      if (turnTimer) clearTimeout(turnTimer);
       ro?.disconnect();
       map.remove();
     },
