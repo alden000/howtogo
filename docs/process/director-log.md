@@ -310,3 +310,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 - Cause: not an alias; the Claude fallback found it (Kwan Im Thong Hood Cho Temple / Waterloo St), but the uncached assist took ~4–5 s (Claude + OneMap re-queries) and the client gives up silently at 4 s. Cached now (0.2 s).
 - Rulings: hotfix 1.2.1 — client assist wait 10 s (keep "Trying other names…" visible), server Claude timeout 6 s; add the 43 HIGH-confidence dialect names now (sourced; medium/low wait for the owner review — no answers yet on the review page).
 - Owner ask: beef up the Chinese place-name database + typo tolerance (zh and en). New 1.3 "Chinese & typo search": PM research builds a verified zh↔OneMap place DB (~1–2k entries); a Dev round adds fuzzy matching (pinyin/homophone + similar characters for zh, edit distance for en, mixed zh+en).
+
+## 2026-11-24 — OWNER RULE: no APK rebuilds unless the owner says "build"
+- Focus on the web PWA until it is stable. Every Dev/QA brief: no android:release / Gradle / cap sync / signing / staging. release-history.json stays at 1.2.0; /android keeps serving the 1.2.0 APK. The web can move ahead of the APK version (1.2.1+); the APK update notice compares versionCode only, so it stays quiet.
