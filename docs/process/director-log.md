@@ -316,3 +316,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-24 — Owner bug: compass cone does not reliably follow phone rotation (S2, walking guidance)
 - Suspected causes: raw alpha with no tilt compensation or screen angle (platform/web.ts:86); no smoothing; mapHeading switches to GPS course above 2 m/s; the follow camera easeTo restarts on every heading event (map.ts:264). Fix round dev/compass (web only), with failing-first tests. Ships with 1.2.1 or as 1.2.2.
+
+## 2026-11-24 — Owner: "The Beo Crescent" still on Home after clearing recents
+- It is a saved place (store.places.others), added only via the My places editor (Search mode=place → addPlace); "Clear recent places" clears recents only — working as designed. UX follow-ups for the next round (QA-78, S4): the clear-recents confirm says "常去的地方不会删除 / Your saved places stay"; long-press a My-places tile on Home → "Edit or remove" (Creative to spec).
