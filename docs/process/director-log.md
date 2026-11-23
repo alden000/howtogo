@@ -313,3 +313,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-24 — OWNER RULE: no APK rebuilds unless the owner says "build"
 - Focus on the web PWA until it is stable. Every Dev/QA brief: no android:release / Gradle / cap sync / signing / staging. release-history.json stays at 1.2.0; /android keeps serving the 1.2.0 APK. The web can move ahead of the APK version (1.2.1+); the APK update notice compares versionCode only, so it stays quiet.
+
+## 2026-11-24 — Owner bug: compass cone does not reliably follow phone rotation (S2, walking guidance)
+- Suspected causes: raw alpha with no tilt compensation or screen angle (platform/web.ts:86); no smoothing; mapHeading switches to GPS course above 2 m/s; the follow camera easeTo restarts on every heading event (map.ts:264). Fix round dev/compass (web only), with failing-first tests. Ships with 1.2.1 or as 1.2.2.
