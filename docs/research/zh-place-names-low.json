@@ -1,0 +1,7331 @@
+{
+ "_about": "LOW confidence — do not ship without review. Chinese <-> OneMap place-name database for the search alias layer (research data, not yet wired into the app). Each entry: zh (simplified), zh_trad (Taiwan-standard traditional via OpenCC, only when different), toneless pinyin (space-separated; ü written v), english_query (what to search), onemap (best match from the app's /api/search?step=1 on 2026-11-24, or null), category, source list, confidence. high = official zh (LTA station names) + OneMap hit; medium = reputable/listed zh source (zh.wikipedia list/navbox/article with English interlanguage link, or official place zh + Singaporean Mandarin Database generic term) + OneMap hit; low = everything else (see the -low file). Re-verify with docs/research/verify-zh.mjs. See zh-place-names.md.",
+ "generated": "2026-11-24",
+ "count": 362,
+ "counts": {
+  "mrt_lrt": {
+   "low": 1
+  },
+  "bus_interchange": {
+   "low": 6
+  },
+  "hospital": {
+   "low": 2
+  },
+  "specialist_centre": {
+   "low": 11
+  },
+  "polyclinic": {
+   "low": 7
+  },
+  "town_estate": {
+   "low": 7
+  },
+  "mall": {
+   "low": 97
+  },
+  "market_hawker": {
+   "low": 52
+  },
+  "community_club": {
+   "low": 19
+  },
+  "religious": {
+   "low": 14
+  },
+  "landmark": {
+   "low": 31
+  },
+  "government": {
+   "low": 16
+  },
+  "park": {
+   "low": 27
+  },
+  "road": {
+   "low": 72
+  }
+ },
+ "entries": [
+  {
+   "zh": "建国先贤纪念园",
+   "zh_trad": "建國先賢紀念園",
+   "pinyin": "jian guo xian xian ji nian yuan",
+   "english_query": "Founders' Memorial MRT Station",
+   "onemap": null,
+   "category": "mrt_lrt",
+   "source": [
+    {
+     "title": "official station table (src/shared/src/data/stations.ts; LTA System Map (Chinese) 2026)",
+     "url": null
+    }
+   ],
+   "station_codes": [
+    "TE22A"
+   ],
+   "opens": "2028",
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "港湾巴士转换站",
+   "zh_trad": "港灣巴士轉換站",
+   "pinyin": "gang wan ba shi zhuan huan zhan",
+   "english_query": "HarbourFront Bus Interchange",
+   "onemap": null,
+   "category": "bus_interchange",
+   "source": [
+    {
+     "title": "zh.wikipedia Template:新加坡巴士",
+     "url": "https://zh.wikipedia.org/wiki/Template%3A%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%B7%B4%E5%A3%AB"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "海滩站巴士终站",
+   "zh_trad": "海灘站巴士終站",
+   "pinyin": "hai tan zhan ba shi zhong zhan",
+   "english_query": "Sentosa Beach Station Bus Terminal",
+   "onemap": null,
+   "category": "bus_interchange",
+   "source": [
+    {
+     "title": "zh.wikipedia Template:新加坡巴士",
+     "url": "https://zh.wikipedia.org/wiki/Template%3A%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%B7%B4%E5%A3%AB"
+    },
+    {
+     "title": "zh.wikipedia 海滩站巴士终站 (en: Beach Station Bus Terminal)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B5%B7%E6%BB%A9%E7%AB%99%E5%B7%B4%E5%A3%AB%E7%BB%88%E7%AB%99"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "加冷巴士转换站",
+   "zh_trad": "加冷巴士轉換站",
+   "pinyin": "jia leng ba shi zhuan huan zhan",
+   "english_query": "Kallang Bus Interchange",
+   "onemap": null,
+   "category": "bus_interchange",
+   "source": [
+    {
+     "title": "zh.wikipedia Template:新加坡巴士",
+     "url": "https://zh.wikipedia.org/wiki/Template%3A%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%B7%B4%E5%A3%AB"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "圣迈克巴士终站",
+   "zh_trad": "聖邁克巴士終站",
+   "pinyin": "sheng mai ke ba shi zhong zhan",
+   "english_query": "St. Michael's Bus Terminal",
+   "onemap": null,
+   "category": "bus_interchange",
+   "source": [
+    {
+     "title": "zh.wikipedia Template:新加坡巴士",
+     "url": "https://zh.wikipedia.org/wiki/Template%3A%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%B7%B4%E5%A3%AB"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛南巴士转换站",
+   "zh_trad": "勿洛南巴士轉換站",
+   "pinyin": "wu luo nan ba shi zhuan huan zhan",
+   "english_query": "Bedok South Bus Interchange",
+   "onemap": null,
+   "category": "bus_interchange",
+   "source": [
+    {
+     "title": "zh.wikipedia Template:新加坡巴士",
+     "url": "https://zh.wikipedia.org/wiki/Template%3A%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%B7%B4%E5%A3%AB"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "真查鲁巴士转换站",
+   "zh_trad": "真查魯巴士轉換站",
+   "pinyin": "zhen cha lu ba shi zhuan huan zhan",
+   "english_query": "Chencharu Bus Interchange",
+   "onemap": null,
+   "category": "bus_interchange",
+   "source": [
+    {
+     "title": "zh.wikipedia Template:新加坡巴士",
+     "url": "https://zh.wikipedia.org/wiki/Template%3A%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%B7%B4%E5%A3%AB"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "观明社区医院",
+   "zh_trad": "觀明社區醫院",
+   "pinyin": "guan ming she qu yi yuan",
+   "english_query": "Bright Vision Hospital",
+   "onemap": null,
+   "category": "hospital",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡医院列表",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E9%86%AB%E9%99%A2%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰医疗园",
+   "zh_trad": "兀蘭醫療園",
+   "pinyin": "wu lan yi liao yuan",
+   "english_query": "Woodlands Health Campus",
+   "onemap": null,
+   "category": "hospital",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡医院列表",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E9%86%AB%E9%99%A2%E5%88%97%E8%A1%A8"
+    },
+    {
+     "title": "zh.wikipedia 兀蘭醫院 (en: Woodlands Hospital)",
+     "url": "https://zh.wikipedia.org/wiki/%E5%85%80%E8%98%AD%E9%86%AB%E9%99%A2"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "陈笃生医院康复中心",
+   "zh_trad": "陳篤生醫院康復中心",
+   "pinyin": "chen du sheng yi yuan kang fu zhong xin",
+   "english_query": "Tan Tock Seng Hospital Rehabilitation Centre",
+   "onemap": {
+    "name": "Tan Tock Seng Hospital Rehabilitation Centre",
+    "postal": "569766",
+    "lat": 1.384167,
+    "lng": 103.840398,
+    "match": "exact"
+   },
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "国大癌症中心",
+   "zh_trad": "國大癌症中心",
+   "pinyin": "guo da ai zheng zhong xin",
+   "english_query": "National University Cancer Institute",
+   "onemap": null,
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "国大心脏中心",
+   "zh_trad": "國大心臟中心",
+   "pinyin": "guo da xin zang zhong xin",
+   "english_query": "National University Heart Centre",
+   "onemap": null,
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "国家癌症中心",
+   "zh_trad": "國家癌症中心",
+   "pinyin": "guo jia ai zheng zhong xin",
+   "english_query": "National Cancer Centre Singapore",
+   "onemap": {
+    "name": "National Cancer Centre Singapore",
+    "postal": "168583",
+    "lat": 1.281168,
+    "lng": 103.837825,
+    "match": "exact"
+   },
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "国家脑神经医学院",
+   "zh_trad": "國家腦神經醫學院",
+   "pinyin": "guo jia nao shen jing yi xue yuan",
+   "english_query": "National Neuroscience Institute",
+   "onemap": {
+    "name": "National Neuroscience Institute",
+    "postal": "308433",
+    "lat": 1.321716,
+    "lng": 103.845389,
+    "match": "exact"
+   },
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "国家皮肤中心",
+   "zh_trad": "國家皮膚中心",
+   "pinyin": "guo jia pi fu zhong xin",
+   "english_query": "National Skin Centre",
+   "onemap": {
+    "name": "National Skin Centre",
+    "postal": "308205",
+    "lat": 1.320164,
+    "lng": 103.848942,
+    "match": "exact"
+   },
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "国家心脏中心",
+   "zh_trad": "國家心臟中心",
+   "pinyin": "guo jia xin zang zhong xin",
+   "english_query": "National Heart Centre Singapore",
+   "onemap": {
+    "name": "National Heart Centre Singapore",
+    "postal": "169609",
+    "lat": 1.278581,
+    "lng": 103.836119,
+    "match": "exact"
+   },
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "国家牙科中心",
+   "zh_trad": "國家牙科中心",
+   "pinyin": "guo jia ya ke zhong xin",
+   "english_query": "National Dental Centre Singapore",
+   "onemap": {
+    "name": "National Dental Centre",
+    "postal": "168938",
+    "lat": 1.279759,
+    "lng": 103.838232,
+    "match": "exact"
+   },
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "宏茂桥专科中心",
+   "zh_trad": "宏茂橋專科中心",
+   "pinyin": "hong mao qiao zhuan ke zhong xin",
+   "english_query": "Ang Mo Kio Specialist Centre",
+   "onemap": null,
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡国家眼科中心",
+   "zh_trad": "新加坡國家眼科中心",
+   "pinyin": "xin jia po guo jia yan ke zhong xin",
+   "english_query": "Singapore National Eye Centre",
+   "onemap": {
+    "name": "Singapore National Eye Centre",
+    "postal": "168751",
+    "lat": 1.280878,
+    "lng": 103.836072,
+    "match": "exact"
+   },
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊医疗中心",
+   "zh_trad": "裕廊醫療中心",
+   "pinyin": "yu lang yi liao zhong xin",
+   "english_query": "Jurong Medical Centre",
+   "onemap": {
+    "name": "Jurong Medical Centre",
+    "postal": "648346",
+    "lat": 1.340519,
+    "lng": 103.70455,
+    "match": "exact"
+   },
+   "category": "specialist_centre",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "碧山综合诊疗所",
+   "zh_trad": "碧山綜合診療所",
+   "pinyin": "bi shan zong he zhen liao suo",
+   "english_query": "Bishan Polyclinic",
+   "onemap": null,
+   "category": "polyclinic",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 综合诊疗所 (polyclinic)",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/polyclinic"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼北综合诊疗所",
+   "zh_trad": "淡濱尼北綜合診療所",
+   "pinyin": "dan bin ni bei zong he zhen liao suo",
+   "english_query": "Tampines North Polyclinic",
+   "onemap": {
+    "name": "Tampines North Polyclinic",
+    "postal": "528566",
+    "lat": 1.363333,
+    "lng": 103.937562,
+    "match": "exact"
+   },
+   "category": "polyclinic",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 综合诊疗所 (polyclinic)",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/polyclinic"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "海军部综合诊疗所",
+   "zh_trad": "海軍部綜合診療所",
+   "pinyin": "hai jun bu zong he zhen liao suo",
+   "english_query": "Admiralty Polyclinic",
+   "onemap": null,
+   "category": "polyclinic",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 综合诊疗所 (polyclinic)",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/polyclinic"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "欧南综合诊疗所",
+   "zh_trad": "歐南綜合診療所",
+   "pinyin": "ou nan zong he zhen liao suo",
+   "english_query": "Outram Polyclinic",
+   "onemap": {
+    "name": "Singhealth Polyclinics (Outram Polyclinic)",
+    "postal": "168937",
+    "lat": 1.279373,
+    "lng": 103.838388,
+    "match": "exact"
+   },
+   "category": "polyclinic",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 综合诊疗所 (polyclinic)",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/polyclinic"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰北综合诊疗所",
+   "zh_trad": "兀蘭北綜合診療所",
+   "pinyin": "wu lan bei zong he zhen liao suo",
+   "english_query": "Woodlands North Polyclinic",
+   "onemap": null,
+   "category": "polyclinic",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 综合诊疗所 (polyclinic)",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/polyclinic"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "芽笼综合诊疗所",
+   "zh_trad": "芽籠綜合診療所",
+   "pinyin": "ya long zong he zhen liao suo",
+   "english_query": "Geylang Polyclinic",
+   "onemap": {
+    "name": "Geylang Polyclinic",
+    "postal": "389707",
+    "lat": 1.319494,
+    "lng": 103.887166,
+    "match": "exact"
+   },
+   "category": "polyclinic",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 综合诊疗所 (polyclinic)",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/polyclinic"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊综合诊疗所",
+   "zh_trad": "裕廊綜合診療所",
+   "pinyin": "yu lang zong he zhen liao suo",
+   "english_query": "Jurong Polyclinic",
+   "onemap": {
+    "name": "Jurong Polyclinic",
+    "postal": "609788",
+    "lat": 1.34972,
+    "lng": 103.730718,
+    "match": "exact"
+   },
+   "category": "polyclinic",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 综合诊疗所 (polyclinic)",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/polyclinic"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "博物馆",
+   "zh_trad": "博物館",
+   "pinyin": "bo wu guan",
+   "english_query": "Museum Planning Area",
+   "onemap": null,
+   "category": "town_estate",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡规划区 (URA planning areas)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%A6%8F%E5%8A%83%E5%8D%80"
+    },
+    {
+     "title": "zh.wikipedia 博物馆 (en: Museum)",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8D%9A%E7%89%A9%E9%A6%86"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "南部群岛",
+   "zh_trad": "南部群島",
+   "pinyin": "nan bu qun dao",
+   "english_query": "Southern Islands",
+   "onemap": null,
+   "category": "town_estate",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡规划区 (URA planning areas)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%A6%8F%E5%8A%83%E5%8D%80"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "西部集水区",
+   "zh_trad": "西部集水區",
+   "pinyin": "xi bu ji shui qu",
+   "english_query": "Western Water Catchment",
+   "onemap": null,
+   "category": "town_estate",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡规划区 (URA planning areas)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%A6%8F%E5%8A%83%E5%8D%80"
+    },
+    {
+     "title": "zh.wikipedia 西部集水區 (en: Western Water Catchment)",
+     "url": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E9%83%A8%E9%9B%86%E6%B0%B4%E5%8D%80"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "亚逸拉惹高速公路",
+   "zh_trad": "亞逸拉惹高速公路",
+   "pinyin": "ya yi la re gao su gong lu",
+   "english_query": "Ayer Rajah Expressway",
+   "onemap": null,
+   "category": "town_estate",
+   "source": [
+    {
+     "title": "zh.wikipedia 亚逸拉惹高速公路 (en: Ayer Rajah Expressway)",
+     "url": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E9%80%B8%E6%8B%89%E6%83%B9%E9%AB%98%E9%80%9F%E5%85%AC%E8%B7%AF"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊河",
+   "pinyin": "yu lang he",
+   "english_query": "Jurong River",
+   "onemap": null,
+   "category": "town_estate",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡地区 navbox (分区或地区), e.g. in article 宏茂桥",
+     "url": "https://zh.wikipedia.org/wiki/%E5%AE%8F%E8%8C%82%E6%A1%A5"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜湾",
+   "zh_trad": "樟宜灣",
+   "pinyin": "zhang yi wan",
+   "english_query": "Changi Bay",
+   "onemap": null,
+   "category": "town_estate",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡规划区 (URA planning areas)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%A6%8F%E5%8A%83%E5%8D%80"
+    },
+    {
+     "title": "zh.wikipedia 樟宜灣 (en: Changi Bay)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%A8%9F%E5%AE%9C%E7%81%A3"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "中央集水区",
+   "zh_trad": "中央集水區",
+   "pinyin": "zhong yang ji shui qu",
+   "english_query": "Central Water Catchment",
+   "onemap": null,
+   "category": "town_estate",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡规划区 (URA planning areas)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%A6%8F%E5%8A%83%E5%8D%80"
+    },
+    {
+     "title": "zh.wikipedia 中央集水區 (en: Central Catchment Area)",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%A4%AE%E9%9B%86%E6%B0%B4%E5%8D%80"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "313@索美塞",
+   "pinyin": "313@suo mei sai",
+   "english_query": "313@Somerset",
+   "onemap": {
+    "name": "313 @ Somerset",
+    "postal": "238895",
+    "lat": 1.301014,
+    "lng": 103.838361,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "爱客坊",
+   "zh_trad": "愛客坊",
+   "pinyin": "ai ke fang",
+   "english_query": "Anchorpoint",
+   "onemap": {
+    "name": "Anchorpoint Shopping Centre",
+    "postal": "159953",
+    "lat": 1.288615,
+    "lng": 103.80501,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "巴耶利峇广场",
+   "zh_trad": "巴耶利峇廣場",
+   "pinyin": "ba ye li ba guang chang",
+   "english_query": "Paya Lebar Square",
+   "onemap": {
+    "name": "Paya Lebar Square",
+    "postal": "409051",
+    "lat": 1.318815,
+    "lng": 103.892581,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "巴耶利峇中心",
+   "pinyin": "ba ye li ba zhong xin",
+   "english_query": "Paya Lebar Quarter",
+   "onemap": {
+    "name": "Paya Lebar Quarter",
+    "postal": "409057",
+    "lat": 1.317709,
+    "lng": 103.893415,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "白沙坊",
+   "pinyin": "bai sha fang",
+   "english_query": "White Sands",
+   "onemap": {
+    "name": "White Sands",
+    "postal": "518457",
+    "lat": 1.37245,
+    "lng": 103.949716,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "白沙乐怡度假村",
+   "zh_trad": "白沙樂怡度假村",
+   "pinyin": "bai sha le yi du jia cun",
+   "english_query": "Downtown East",
+   "onemap": {
+    "name": "Downtown East",
+    "postal": "519599",
+    "lat": 1.376914,
+    "lng": 103.955037,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "滨海盛景",
+   "zh_trad": "濱海盛景",
+   "pinyin": "bin hai sheng jing",
+   "english_query": "Marina One",
+   "onemap": {
+    "name": "Marina One Residences",
+    "postal": "018979",
+    "lat": 1.277224,
+    "lng": 103.853695,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "滨海湾金融中心第三大厦",
+   "zh_trad": "濱海灣金融中心第三大廈",
+   "pinyin": "bin hai wan jin rong zhong xin di san da sha",
+   "english_query": "Marina Bay Financial Centre Tower 3",
+   "onemap": {
+    "name": "Marina Bay Financial Centre (Tower 3)",
+    "postal": "018982",
+    "lat": 1.279125,
+    "lng": 103.854458,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "滨海湾金沙购物商城",
+   "zh_trad": "濱海灣金沙購物商城",
+   "pinyin": "bin hai wan jin sha gou wu shang cheng",
+   "english_query": "The Shoppes at Marina Bay Sands",
+   "onemap": {
+    "name": "The Shoppes at Marina Bay Sands",
+    "postal": "018972",
+    "lat": 1.284235,
+    "lng": 103.858982,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "博雅居",
+   "pinyin": "bo ya ju",
+   "english_query": "The Poiz",
+   "onemap": {
+    "name": "The Poiz Centre",
+    "postal": "347697",
+    "lat": 1.331497,
+    "lng": 103.868214,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "城联广场",
+   "zh_trad": "城聯廣場",
+   "pinyin": "cheng lian guang chang",
+   "english_query": "CityLink Mall",
+   "onemap": {
+    "name": "Citylink Mall",
+    "postal": "039393",
+    "lat": 1.292778,
+    "lng": 103.854174,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "城市购物中心",
+   "zh_trad": "城市購物中心",
+   "pinyin": "cheng shi gou wu zhong xin",
+   "english_query": "City Plaza",
+   "onemap": {
+    "name": "City Plaza",
+    "postal": "409286",
+    "lat": 1.314787,
+    "lng": 103.893472,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大华广场",
+   "zh_trad": "大華廣場",
+   "pinyin": "da hua guang chang",
+   "english_query": "United Square",
+   "onemap": {
+    "name": "United Square",
+    "postal": "307591",
+    "lat": 1.317195,
+    "lng": 103.843611,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "达曼裕廊购物中心",
+   "zh_trad": "達曼裕廊購物中心",
+   "pinyin": "da man yu lang gou wu zhong xin",
+   "english_query": "Taman Jurong Shopping Centre",
+   "onemap": {
+    "name": "Taman Jurong Shopping Centre",
+    "postal": "610399",
+    "lat": 1.334845,
+    "lng": 103.720462,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大坡珍珠坊",
+   "pinyin": "da po zhen zhu fang",
+   "english_query": "People's Park Complex",
+   "onemap": {
+    "name": "People's Park Complex",
+    "postal": "059108",
+    "lat": 1.284134,
+    "lng": 103.84252,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼天地",
+   "zh_trad": "淡濱尼天地",
+   "pinyin": "dan bin ni tian di",
+   "english_query": "Our Tampines Hub",
+   "onemap": {
+    "name": "Our Tampines Hub",
+    "postal": "528523",
+    "lat": 1.353134,
+    "lng": 103.940408,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "丹戎巴葛中心",
+   "pinyin": "dan rong ba ge zhong xin",
+   "english_query": "Tanjong Pagar Centre",
+   "onemap": {
+    "name": "Tanjong Pagar Centre",
+    "postal": "078883",
+    "lat": 1.276584,
+    "lng": 103.845936,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "德惠购物中心",
+   "zh_trad": "德惠購物中心",
+   "pinyin": "de hui gou wu zhong xin",
+   "english_query": "Teck Whye Shopping Centre",
+   "onemap": {
+    "name": "Teck Whye Shopping Centre",
+    "postal": "680137",
+    "lat": 1.380048,
+    "lng": 103.752484,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "第一乐广场",
+   "zh_trad": "第一樂廣場",
+   "pinyin": "di yi le guang chang",
+   "english_query": "Lot One",
+   "onemap": {
+    "name": "Shaw Theatres Lot One",
+    "postal": "689812",
+    "lat": 1.38507,
+    "lng": 103.745239,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "东福坊",
+   "zh_trad": "東福坊",
+   "pinyin": "dong fu fang",
+   "english_query": "Eastpoint Mall",
+   "onemap": {
+    "name": "Eastpoint Mall",
+    "postal": "528833",
+    "lat": 1.342706,
+    "lng": 103.953025,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "法嘉购物中心",
+   "zh_trad": "法嘉購物中心",
+   "pinyin": "fa jia gou wu zhong xin",
+   "english_query": "Fajar Shopping Centre",
+   "onemap": {
+    "name": "Fajar Shopping Centre",
+    "postal": "670445",
+    "lat": 1.38358,
+    "lng": 103.770769,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "风华南岸酒店",
+   "zh_trad": "風華南岸酒店",
+   "pinyin": "feng hua nan an jiu dian",
+   "english_query": "The South Beach",
+   "onemap": {
+    "name": "The South Beach",
+    "postal": "189767",
+    "lat": 1.294988,
+    "lng": 103.856276,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "福士城购物中心",
+   "zh_trad": "福士城購物中心",
+   "pinyin": "fu shi cheng gou wu zhong xin",
+   "english_query": "Raffles City",
+   "onemap": {
+    "name": "Raffles City Tower",
+    "postal": "179101",
+    "lat": 1.293977,
+    "lng": 103.853334,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "国泰乌节影城",
+   "zh_trad": "國泰烏節影城",
+   "pinyin": "guo tai wu jie ying cheng",
+   "english_query": "Cathay Cineleisure Orchard",
+   "onemap": {
+    "name": "Cathay Cineleisure Orchard",
+    "postal": "239695",
+    "lat": 1.301521,
+    "lng": 103.83643,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "海军部坊",
+   "zh_trad": "海軍部坊",
+   "pinyin": "hai jun bu fang",
+   "english_query": "Admiralty Place",
+   "onemap": {
+    "name": "Admiralty Place",
+    "postal": "730678",
+    "lat": 1.439984,
+    "lng": 103.801293,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "豪阁林购物廊",
+   "zh_trad": "豪閣林購物廊",
+   "pinyin": "hao ge lin gou wu lang",
+   "english_query": "Hougang Green Shopping Mall",
+   "onemap": {
+    "name": "Hougang Green Shopping Mall",
+    "postal": "538719",
+    "lat": 1.379245,
+    "lng": 103.887832,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "河滨坊",
+   "zh_trad": "河濱坊",
+   "pinyin": "he bin fang",
+   "english_query": "Rivervale Mall",
+   "onemap": {
+    "name": "Rivervale Mall",
+    "postal": "545082",
+    "lat": 1.392198,
+    "lng": 103.904472,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "宏茂桥城",
+   "zh_trad": "宏茂橋城",
+   "pinyin": "hong mao qiao cheng",
+   "english_query": "AMK Hub",
+   "onemap": {
+    "name": "AMK Hub",
+    "postal": "569933",
+    "lat": 1.369389,
+    "lng": 103.848478,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "后港坊",
+   "zh_trad": "後港坊",
+   "pinyin": "hou gang fang",
+   "english_query": "Hougang Mall",
+   "onemap": {
+    "name": "Hougang Mall",
+    "postal": "538766",
+    "lat": 1.372491,
+    "lng": 103.893774,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "卉合坊",
+   "pinyin": "hui he fang",
+   "english_query": "Junction Nine",
+   "onemap": {
+    "name": "Junction Nine",
+    "postal": "768897",
+    "lat": 1.433123,
+    "lng": 103.841661,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "吉丰购物中心",
+   "zh_trad": "吉豐購物中心",
+   "pinyin": "ji feng gou wu zhong xin",
+   "english_query": "Keat Hong Shopping Centre",
+   "onemap": {
+    "name": "Keat Hong Shopping Centre",
+    "postal": "680253",
+    "lat": 1.377366,
+    "lng": 103.744394,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "加冷娱乐广场",
+   "zh_trad": "加冷娛樂廣場",
+   "pinyin": "jia leng yu le guang chang",
+   "english_query": "Leisure Park Kallang",
+   "onemap": {
+    "name": "Leisure Park Kallang",
+    "postal": "397693",
+    "lat": 1.302301,
+    "lng": 103.876474,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "嘉龙威购物广场",
+   "zh_trad": "嘉龍威購物廣場",
+   "pinyin": "jia long wei gou wu guang chang",
+   "english_query": "Kallang Wave Mall",
+   "onemap": {
+    "name": "Kallang Wave Mall",
+    "postal": "397628",
+    "lat": 1.303075,
+    "lng": 103.87315,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "金光大厦",
+   "zh_trad": "金光大廈",
+   "pinyin": "jin guang da sha",
+   "english_query": "Sunshine Plaza",
+   "onemap": {
+    "name": "Sunshine Plaza",
+    "postal": "189652",
+    "lat": 1.300348,
+    "lng": 103.851046,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "金光坊",
+   "pinyin": "jin guang fang",
+   "english_query": "Sunshine Place",
+   "onemap": {
+    "name": "Sunshine Place",
+    "postal": "680475",
+    "lat": 1.377897,
+    "lng": 103.739015,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "凯联大厦",
+   "zh_trad": "凱聯大廈",
+   "pinyin": "kai lian da sha",
+   "english_query": "International Plaza",
+   "onemap": {
+    "name": "International Plaza",
+    "postal": "079903",
+    "lat": 1.275887,
+    "lng": 103.845924,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "坎贝拉广场",
+   "zh_trad": "坎貝拉廣場",
+   "pinyin": "kan bei la guang chang",
+   "english_query": "Canberra Plaza",
+   "onemap": {
+    "name": "Canberra Plaza",
+    "postal": "750133",
+    "lat": 1.443495,
+    "lng": 103.830345,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "利达广场",
+   "zh_trad": "利達廣場",
+   "pinyin": "li da guang chang",
+   "english_query": "The Seletar Mall",
+   "onemap": {
+    "name": "The Seletar Mall",
+    "postal": "797653",
+    "lat": 1.39147,
+    "lng": 103.876126,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "鲤河购物中心",
+   "zh_trad": "鯉河購物中心",
+   "pinyin": "li he gou wu zhong xin",
+   "english_query": "Rivervale Plaza",
+   "onemap": {
+    "name": "Rivervale Plaza",
+    "postal": "540118",
+    "lat": 1.385337,
+    "lng": 103.901841,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "烈大厦",
+   "zh_trad": "烈大廈",
+   "pinyin": "lie da sha",
+   "english_query": "Liat Towers",
+   "onemap": {
+    "name": "Liat Towers",
+    "postal": "238881",
+    "lat": 1.305087,
+    "lng": 103.830723,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "林邦购物中心",
+   "zh_trad": "林邦購物中心",
+   "pinyin": "lin bang gou wu zhong xin",
+   "english_query": "Limbang Shopping Centre",
+   "onemap": {
+    "name": "Limbang Shopping Centre",
+    "postal": "680533",
+    "lat": 1.392068,
+    "lng": 103.743102,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "罗杰士特商场",
+   "zh_trad": "羅傑士特商場",
+   "pinyin": "luo jie shi te shang chang",
+   "english_query": "Rochester Mall",
+   "onemap": {
+    "name": "Rochester Mall",
+    "postal": "138639",
+    "lat": 1.305408,
+    "lng": 103.788447,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "罗央坊",
+   "zh_trad": "羅央坊",
+   "pinyin": "luo yang fang",
+   "english_query": "Loyang Point",
+   "onemap": {
+    "name": "Loyang Point",
+    "postal": "510259",
+    "lat": 1.366454,
+    "lng": 103.964598,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "绿岗购物中心",
+   "zh_trad": "綠崗購物中心",
+   "pinyin": "lv gang gou wu zhong xin",
+   "english_query": "Greenridge Shopping Centre",
+   "onemap": {
+    "name": "Greenridge Shopping Centre",
+    "postal": "671524",
+    "lat": 1.385406,
+    "lng": 103.766228,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "绿洲台",
+   "zh_trad": "綠洲臺",
+   "pinyin": "lv zhou tai",
+   "english_query": "Oasis Terraces",
+   "onemap": {
+    "name": "Oasis Terraces",
+    "postal": "820681",
+    "lat": 1.40278,
+    "lng": 103.913215,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "马西岭商场",
+   "zh_trad": "馬西嶺商場",
+   "pinyin": "ma xi ling shang chang",
+   "english_query": "Marsiling Mall",
+   "onemap": {
+    "name": "Marsiling Mall Hawker Centre",
+    "postal": "738623",
+    "lat": 1.433543,
+    "lng": 103.779882,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "美年径",
+   "zh_trad": "美年徑",
+   "pinyin": "mei nian jing",
+   "english_query": "Millenia Walk",
+   "onemap": {
+    "name": "Millenia Walk",
+    "postal": "039596",
+    "lat": 1.292605,
+    "lng": 103.859725,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "美世界购物中心",
+   "zh_trad": "美世界購物中心",
+   "pinyin": "mei shi jie gou wu zhong xin",
+   "english_query": "Beauty World Plaza",
+   "onemap": {
+    "name": "Beauty World Plaza",
+    "postal": "588176",
+    "lat": 1.3418,
+    "lng": 103.776259,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "名汇",
+   "zh_trad": "名匯",
+   "pinyin": "ming hui",
+   "english_query": "The Midtown",
+   "onemap": {
+    "name": "The Midtown",
+    "postal": "533971",
+    "lat": 1.370504,
+    "lng": 103.895292,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "慕斯达法购物中心",
+   "zh_trad": "慕斯達法購物中心",
+   "pinyin": "mu si da fa gou wu zhong xin",
+   "english_query": "Mustafa Centre",
+   "onemap": {
+    "name": "Mustafa Centre",
+    "postal": "207704",
+    "lat": 1.310112,
+    "lng": 103.855291,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "诺维娜广场",
+   "zh_trad": "諾維娜廣場",
+   "pinyin": "nuo wei na guang chang",
+   "english_query": "Velocity@Novena Square",
+   "onemap": {
+    "name": "Velocity @ Novena Square",
+    "postal": "307683",
+    "lat": 1.319789,
+    "lng": 103.844034,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "女皇道购物中心",
+   "zh_trad": "女皇道購物中心",
+   "pinyin": "nv huang dao gou wu zhong xin",
+   "english_query": "Queensway Shopping Centre",
+   "onemap": {
+    "name": "Queensway Shopping Centre",
+    "postal": "149053",
+    "lat": 1.287595,
+    "lng": 103.803397,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "骑士长廊购物中心",
+   "zh_trad": "騎士長廊購物中心",
+   "pinyin": "qi shi chang lang gou wu zhong xin",
+   "english_query": "Knightsbridge",
+   "onemap": {
+    "name": "Knightsbridge",
+    "postal": "238857",
+    "lat": 1.302983,
+    "lng": 103.836284,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "日顺坊",
+   "zh_trad": "日順坊",
+   "pinyin": "ri shun fang",
+   "english_query": "Djitsun Mall Bedok",
+   "onemap": {
+    "name": "Djitsun Mall Bedok",
+    "postal": "469661",
+    "lat": 1.32612,
+    "lng": 103.929554,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "日顺坊",
+   "zh_trad": "日順坊",
+   "pinyin": "ri shun fang",
+   "english_query": "Djitsun Mall",
+   "onemap": {
+    "name": "Djitsun Mall Bedok",
+    "postal": "469661",
+    "lat": 1.32612,
+    "lng": 103.929554,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "三巴旺购物中心",
+   "zh_trad": "三巴旺購物中心",
+   "pinyin": "san ba wang gou wu zhong xin",
+   "english_query": "Sembawang Shopping Centre",
+   "onemap": {
+    "name": "Sembawang Shopping Centre",
+    "postal": "758459",
+    "lat": 1.441825,
+    "lng": 103.824845,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "山乐坊",
+   "zh_trad": "山樂坊",
+   "pinyin": "shan le fang",
+   "english_query": "Hillion Mall",
+   "onemap": {
+    "name": "Hillion Mall",
+    "postal": "678278",
+    "lat": 1.378431,
+    "lng": 103.762843,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "邵氏楼",
+   "zh_trad": "邵氏樓",
+   "pinyin": "shao shi lou",
+   "english_query": "Shaw House",
+   "onemap": {
+    "name": "Shaw House",
+    "postal": "238868",
+    "lat": 1.30581,
+    "lng": 103.831507,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "生活聚场",
+   "zh_trad": "生活聚場",
+   "pinyin": "sheng huo ju chang",
+   "english_query": "Punggol Plaza",
+   "onemap": {
+    "name": "Punggol Plaza",
+    "postal": "820168",
+    "lat": 1.394237,
+    "lng": 103.913047,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "诗阁广场",
+   "zh_trad": "詩閣廣場",
+   "pinyin": "shi ge guang chang",
+   "english_query": "Scotts Square",
+   "onemap": {
+    "name": "Scotts Square",
+    "postal": "228209",
+    "lat": 1.305799,
+    "lng": 103.833075,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "诗家董",
+   "zh_trad": "詩家董",
+   "pinyin": "shi jia dong",
+   "english_query": "Tang Plaza",
+   "onemap": {
+    "name": "Tang Plaza",
+    "postal": "238865",
+    "lat": 1.305058,
+    "lng": 103.833061,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "世界城购物中心",
+   "zh_trad": "世界城購物中心",
+   "pinyin": "shi jie cheng gou wu zhong xin",
+   "english_query": "Great World City",
+   "onemap": {
+    "name": "Great World City",
+    "postal": "237994",
+    "lat": 1.293423,
+    "lng": 103.832022,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "实龙岗上段购物中心",
+   "zh_trad": "實龍崗上段購物中心",
+   "pinyin": "shi long gang shang duan gou wu zhong xin",
+   "english_query": "Upper Serangoon Shopping Centre",
+   "onemap": {
+    "name": "Upper Serangoon Shopping Centre",
+    "postal": "534626",
+    "lat": 1.353481,
+    "lng": 103.878828,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "汤申大厦",
+   "zh_trad": "湯申大廈",
+   "pinyin": "tang shen da sha",
+   "english_query": "Thomson Plaza",
+   "onemap": {
+    "name": "Thomson Plaza",
+    "postal": "574408",
+    "lat": 1.354669,
+    "lng": 103.83092,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "铁道广场",
+   "zh_trad": "鐵道廣場",
+   "pinyin": "tie dao guang chang",
+   "english_query": "Rail Mall",
+   "onemap": {
+    "name": "The Rail Mall",
+    "postal": "678042",
+    "lat": 1.357811,
+    "lng": 103.768081,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "威城",
+   "pinyin": "wei cheng",
+   "english_query": "West Mall",
+   "onemap": {
+    "name": "West Mall",
+    "postal": "658713",
+    "lat": 1.350021,
+    "lng": 103.749216,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "维斯达坊",
+   "zh_trad": "維斯達坊",
+   "pinyin": "wei si da fang",
+   "english_query": "Vista Point",
+   "onemap": {
+    "name": "Vista Point",
+    "postal": "730548",
+    "lat": 1.430897,
+    "lng": 103.793927,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "文礼购物中心",
+   "zh_trad": "文禮購物中心",
+   "pinyin": "wen li gou wu zhong xin",
+   "english_query": "Boon Lay Shopping Centre",
+   "onemap": {
+    "name": "Boon Lay Shopping Centre",
+    "postal": "640221",
+    "lat": 1.346336,
+    "lng": 103.71243,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "文艺复兴广场",
+   "zh_trad": "文藝復興廣場",
+   "pinyin": "wen yi fu xing guang chang",
+   "english_query": "Palais Renaissance",
+   "onemap": {
+    "name": "Palais Renaissance",
+    "postal": "238871",
+    "lat": 1.306655,
+    "lng": 103.829588,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉班让大厦",
+   "zh_trad": "武吉班讓大廈",
+   "pinyin": "wu ji ban rang da sha",
+   "english_query": "Bukit Panjang Plaza",
+   "onemap": {
+    "name": "Bukit Panjang Plaza",
+    "postal": "677743",
+    "lat": 1.37992,
+    "lng": 103.764357,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉知马大厦",
+   "zh_trad": "武吉知馬大廈",
+   "pinyin": "wu ji zhi ma da sha",
+   "english_query": "Bukit Timah Plaza",
+   "onemap": {
+    "name": "Bukit Timah Plaza",
+    "postal": "588996",
+    "lat": 1.338759,
+    "lng": 103.7786,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "乌节门",
+   "zh_trad": "烏節門",
+   "pinyin": "wu jie men",
+   "english_query": "Orchard Gateway",
+   "onemap": {
+    "name": "Orchard Gateway",
+    "postal": "238858",
+    "lat": 1.300443,
+    "lng": 103.839443,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "乌节商业中心",
+   "zh_trad": "烏節商業中心",
+   "pinyin": "wu jie shang ye zhong xin",
+   "english_query": "Orchard Plaza",
+   "onemap": {
+    "name": "Orchard Plaza",
+    "postal": "238841",
+    "lat": 1.301257,
+    "lng": 103.84115,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "乌节中心坊",
+   "zh_trad": "烏節中心坊",
+   "pinyin": "wu jie zhong xin fang",
+   "english_query": "Midpoint Orchard",
+   "onemap": {
+    "name": "Midpoint Orchard",
+    "postal": "238852",
+    "lat": 1.301788,
+    "lng": 103.83866,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "乌节中央城",
+   "zh_trad": "烏節中央城",
+   "pinyin": "wu jie zhong yang cheng",
+   "english_query": "Orchard Central",
+   "onemap": {
+    "name": "Orchard Central",
+    "postal": "238896",
+    "lat": 1.300839,
+    "lng": 103.839435,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰北购物中心",
+   "zh_trad": "兀蘭北購物中心",
+   "pinyin": "wu lan bei gou wu zhong xin",
+   "english_query": "Woodlands North Plaza",
+   "onemap": {
+    "name": "Woodlands North Plaza",
+    "postal": "730883",
+    "lat": 1.442753,
+    "lng": 103.790548,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰坊",
+   "zh_trad": "兀蘭坊",
+   "pinyin": "wu lan fang",
+   "english_query": "Woodlands Mart",
+   "onemap": {
+    "name": "Woodlands Mart",
+    "postal": "730768",
+    "lat": 1.445623,
+    "lng": 103.798141,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰民事中心",
+   "zh_trad": "兀蘭民事中心",
+   "pinyin": "wu lan min shi zhong xin",
+   "english_query": "Woodlands Civic Centre",
+   "onemap": {
+    "name": "Woodlands Civic Centre",
+    "postal": "730900",
+    "lat": 1.435018,
+    "lng": 103.786931,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛坊",
+   "pinyin": "wu luo fang",
+   "english_query": "467360",
+   "onemap": {
+    "name": "Bedok Integrated Transport Hub",
+    "postal": "467360",
+    "lat": 1.324736,
+    "lng": 103.929256,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛广场",
+   "zh_trad": "勿洛廣場",
+   "pinyin": "wu luo guang chang",
+   "english_query": "Bedok Mall",
+   "onemap": {
+    "name": "Bedok Mall",
+    "postal": "467360",
+    "lat": 1.324736,
+    "lng": 103.929256,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "西海岸广场",
+   "zh_trad": "西海岸廣場",
+   "pinyin": "xi hai an guang chang",
+   "english_query": "West Coast Plaza",
+   "onemap": {
+    "name": "West Coast Plaza",
+    "postal": "127371",
+    "lat": 1.303697,
+    "lng": 103.766131,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡购物中心",
+   "zh_trad": "新加坡購物中心",
+   "pinyin": "xin jia po gou wu zhong xin",
+   "english_query": "Singapore Shopping Centre",
+   "onemap": {
+    "name": "Singapore Shopping Centre",
+    "postal": "239924",
+    "lat": 1.298153,
+    "lng": 103.844111,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "心邻坊",
+   "zh_trad": "心鄰坊",
+   "pinyin": "xin lin fang",
+   "english_query": "Heartland Mall",
+   "onemap": {
+    "name": "Heartland Mall-Kovan",
+    "postal": "530205",
+    "lat": 1.359542,
+    "lng": 103.885167,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "新邮政中心",
+   "zh_trad": "新郵政中心",
+   "pinyin": "xin you zheng zhong xin",
+   "english_query": "Singapore Post Centre",
+   "onemap": {
+    "name": "Singapore Post Centre",
+    "postal": "408600",
+    "lat": 1.318997,
+    "lng": 103.894895,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "星悦汇",
+   "zh_trad": "星悅匯",
+   "pinyin": "xing yue hui",
+   "english_query": "The Star Vista",
+   "onemap": {
+    "name": "The Star Vista",
+    "postal": "138617",
+    "lat": 1.30697,
+    "lng": 103.78842,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "雅达辉购物中心",
+   "zh_trad": "雅達輝購物中心",
+   "pinyin": "ya da hui gou wu zhong xin",
+   "english_query": "The Adelphi",
+   "onemap": {
+    "name": "The Adelphi",
+    "postal": "179803",
+    "lat": 1.291185,
+    "lng": 103.851184,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "亚历山大购物中心",
+   "zh_trad": "亞歷山大購物中心",
+   "pinyin": "ya li shan da gou wu zhong xin",
+   "english_query": "Alexandra Central",
+   "onemap": {
+    "name": "Alexandra Central",
+    "postal": "159971",
+    "lat": 1.287283,
+    "lng": 103.805283,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "亚历山大零售中心",
+   "zh_trad": "亞歷山大零售中心",
+   "pinyin": "ya li shan da ling shou zhong xin",
+   "english_query": "Alexandra Retail Centre",
+   "onemap": {
+    "name": "Alexandra Retail Centre (Arc)",
+    "postal": "119963",
+    "lat": 1.274149,
+    "lng": 103.801399,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "伊莱雅购物中心",
+   "zh_trad": "伊萊雅購物中心",
+   "pinyin": "yi lai ya gou wu zhong xin",
+   "english_query": "Elias Mall",
+   "onemap": {
+    "name": "Elias Mall",
+    "postal": "510625",
+    "lat": 1.378602,
+    "lng": 103.941978,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "银禧娱乐中心",
+   "zh_trad": "銀禧娛樂中心",
+   "pinyin": "yin xi yu le zhong xin",
+   "english_query": "Jubilee Square",
+   "onemap": {
+    "name": "Jubilee Square",
+    "postal": "569814",
+    "lat": 1.371786,
+    "lng": 103.847838,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "油池坊",
+   "pinyin": "you chi fang",
+   "english_query": "Yew Tee Point",
+   "onemap": {
+    "name": "Bess Point Yew Tee Square",
+    "postal": "680624",
+    "lat": 1.39804,
+    "lng": 103.747198,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "玉宝购物中心",
+   "zh_trad": "玉寶購物中心",
+   "pinyin": "yu bao gou wu zhong xin",
+   "english_query": "Gek Poh Shopping Centre",
+   "onemap": {
+    "name": "Gek Poh Shopping Centre",
+    "postal": "640762",
+    "lat": 1.348744,
+    "lng": 103.697732,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "裕冰坊",
+   "pinyin": "yu bing fang",
+   "english_query": "609731",
+   "onemap": {
+    "name": "J'Den (U/C)",
+    "postal": "609731",
+    "lat": 1.333355,
+    "lng": 103.740182,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "樟城坊",
+   "pinyin": "zhang cheng fang",
+   "english_query": "Changi City Point",
+   "onemap": {
+    "name": "Changi City Point",
+    "postal": "486038",
+    "lat": 1.334036,
+    "lng": 103.962918,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "职总平价中心",
+   "zh_trad": "職總平價中心",
+   "pinyin": "zhi zong ping jia zhong xin",
+   "english_query": "Fairprice Hub",
+   "onemap": {
+    "name": "Fairprice Hub",
+    "postal": "629117",
+    "lat": 1.325618,
+    "lng": 103.67841,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "中峇鲁大厦",
+   "zh_trad": "中峇魯大廈",
+   "pinyin": "zhong ba lu da sha",
+   "english_query": "Tiong Bahru Plaza",
+   "onemap": {
+    "name": "Tiong Bahru Plaza",
+    "postal": "168732",
+    "lat": 1.286459,
+    "lng": 103.827015,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "紫义坊",
+   "zh_trad": "紫義坊",
+   "pinyin": "zi yi fang",
+   "english_query": "Wisteria Mall",
+   "onemap": {
+    "name": "Wisteria Mall",
+    "postal": "768698",
+    "lat": 1.417953,
+    "lng": 103.841269,
+    "match": "exact"
+   },
+   "category": "mall",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡购物中心列表 (unreferenced list)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83%E5%88%97%E8%A1%A8"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "ABC巴刹",
+   "zh_trad": "ABC巴剎",
+   "pinyin": "ABC ba sha",
+   "english_query": "ABC Brickworks Food Centre",
+   "onemap": {
+    "name": "Abc Brickworks Market & Food Centre",
+    "postal": "150006",
+    "lat": 1.286883,
+    "lng": 103.808131,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "巴西班让熟食中心",
+   "zh_trad": "巴西班讓熟食中心",
+   "pinyin": "ba xi ban rang shu shi zhong xin",
+   "english_query": "Pasir Panjang Food Centre",
+   "onemap": {
+    "name": "Pasir Panjang Food Centre",
+    "postal": "118543",
+    "lat": 1.275918,
+    "lng": 103.791411,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "白沙浮熟食中心",
+   "pinyin": "bai sha fu shu shi zhong xin",
+   "english_query": "Albert Centre Food Centre",
+   "onemap": {
+    "name": "Albert Centre Market & Food Centre",
+    "postal": "180270",
+    "lat": 1.301001,
+    "lng": 103.854212,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑西巴刹",
+   "zh_trad": "大巴窯西巴剎",
+   "pinyin": "da ba yao xi ba sha",
+   "english_query": "Toa Payoh West Market",
+   "onemap": {
+    "name": "Toa Payoh West Market and Food Court",
+    "postal": "310127",
+    "lat": 1.338104,
+    "lng": 103.844733,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "达曼裕廊熟食中心",
+   "zh_trad": "達曼裕廊熟食中心",
+   "pinyin": "da man yu lang shu shi zhong xin",
+   "english_query": "Taman Jurong Food Centre",
+   "onemap": {
+    "name": "Taman Jurong Market & Food Centre",
+    "postal": "618499",
+    "lat": 1.334721,
+    "lng": 103.721584,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼圆形巴刹",
+   "zh_trad": "淡濱尼圓形巴剎",
+   "pinyin": "dan bin ni yuan xing ba sha",
+   "english_query": "Tampines Round Food Centre",
+   "onemap": {
+    "name": "Tampines Round Market and Food Centre",
+    "postal": "521137",
+    "lat": 1.345373,
+    "lng": 103.944629,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "登曼熟食中心",
+   "pinyin": "deng man shu shi zhong xin",
+   "english_query": "Dunman Food Centre",
+   "onemap": {
+    "name": "Dunman Food Centre",
+    "postal": "424768",
+    "lat": 1.309418,
+    "lng": 103.901825,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "东海岸美食村",
+   "zh_trad": "東海岸美食村",
+   "pinyin": "dong hai an mei shi cun",
+   "english_query": "East Coast Lagoon Food Village",
+   "onemap": {
+    "name": "East Coast Lagoon Food Village",
+    "postal": "468960",
+    "lat": 1.307261,
+    "lng": 103.9348,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "芳林熟食中心",
+   "pinyin": "fang lin shu shi zhong xin",
+   "english_query": "Hong Lim Food Centre",
+   "onemap": {
+    "name": "Hong Lim Food Centre and Market",
+    "postal": "051531",
+    "lat": 1.285324,
+    "lng": 103.845777,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "高文209熟食中心",
+   "pinyin": "gao wen 209 shu shi zhong xin",
+   "english_query": "Kovan Food Centre",
+   "onemap": {
+    "name": "Kovan Hougang Market and Food Centre",
+    "postal": "530209",
+    "lat": 1.359084,
+    "lng": 103.886055,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "海格路熟食中心",
+   "pinyin": "hai ge lu shu shi zhong xin",
+   "english_query": "Haig Road Food Centre",
+   "onemap": {
+    "name": "Haig Road Market and Cooked Food Centre",
+    "postal": "430014",
+    "lat": 1.315425,
+    "lng": 103.895479,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "荷兰村熟食中心",
+   "zh_trad": "荷蘭村熟食中心",
+   "pinyin": "he lan cun shu shi zhong xin",
+   "english_query": "Holland Village Food Centre",
+   "onemap": {
+    "name": "Holland Village Market & Food Centre",
+    "postal": "277700",
+    "lat": 1.311073,
+    "lng": 103.794876,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "黑桥头巴刹",
+   "zh_trad": "黑橋頭巴剎",
+   "pinyin": "hei qiao tou ba sha",
+   "english_query": "Beo Crescent Market",
+   "onemap": {
+    "name": "Beo Crescent Market",
+    "postal": "169982",
+    "lat": 1.288831,
+    "lng": 103.827354,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "宏茂桥628巴刹",
+   "zh_trad": "宏茂橋628巴剎",
+   "pinyin": "hong mao qiao 628 ba sha",
+   "english_query": "Ang Mo Kio 628 Market",
+   "onemap": {
+    "name": "Ang Mo Kio 628 Market",
+    "postal": "560628",
+    "lat": 1.380988,
+    "lng": 103.840628,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "红山熟食中心",
+   "zh_trad": "紅山熟食中心",
+   "pinyin": "hong shan shu shi zhong xin",
+   "english_query": "Redhill Food Centre",
+   "onemap": {
+    "name": "Redhill Food Centre",
+    "postal": "150085",
+    "lat": 1.287308,
+    "lng": 103.818311,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "环路熟食中心",
+   "zh_trad": "環路熟食中心",
+   "pinyin": "huan lu shu shi zhong xin",
+   "english_query": "Circuit Road Food Centre",
+   "onemap": {
+    "name": "Circuit Road Market and Food Centre",
+    "postal": "370080",
+    "lat": 1.327834,
+    "lng": 103.887103,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "黄金熟食中心",
+   "zh_trad": "黃金熟食中心",
+   "pinyin": "huang jin shu shi zhong xin",
+   "english_query": "Golden Mile Food Centre",
+   "onemap": {
+    "name": "Golden Mile Food Centre",
+    "postal": "199583",
+    "lat": 1.303142,
+    "lng": 103.863878,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "黄埔熟食中心",
+   "zh_trad": "黃埔熟食中心",
+   "pinyin": "huang pu shu shi zhong xin",
+   "english_query": "Whampoa Makan Place",
+   "onemap": {
+    "name": "Whampoa Drive Makan Place",
+    "postal": "320091",
+    "lat": 1.323428,
+    "lng": 103.85406,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "加冷峇鲁巴刹",
+   "zh_trad": "加冷峇魯巴剎",
+   "pinyin": "jia leng ba lu ba sha",
+   "english_query": "Kallang Estate Market",
+   "onemap": {
+    "name": "Kallang Estate Fresh Market and Food Centre",
+    "postal": "397972",
+    "lat": 1.307344,
+    "lng": 103.884018,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "锦茂巴刹",
+   "zh_trad": "錦茂巴剎",
+   "pinyin": "jin mao ba sha",
+   "english_query": "Ghim Moh Market",
+   "onemap": {
+    "name": "Market & Hawker Centre (Blk 20 Ghim MOH Road)",
+    "postal": "270020",
+    "lat": 1.310997,
+    "lng": 103.78823,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "金文泰448巴刹",
+   "zh_trad": "金文泰448巴剎",
+   "pinyin": "jin wen tai 448 ba sha",
+   "english_query": "Clementi 448 Market",
+   "onemap": {
+    "name": "Market & Hawker Centre (Blk 448 Clementi Avenue 3)",
+    "postal": "120448",
+    "lat": 1.31332,
+    "lng": 103.764517,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "旧机场路熟食中心",
+   "zh_trad": "舊機場路熟食中心",
+   "pinyin": "jiu ji chang lu shu shi zhong xin",
+   "english_query": "Old Airport Road Food Centre",
+   "onemap": {
+    "name": "51 Old Airport Road Food Centre and Shopping Mall",
+    "postal": "390051",
+    "lat": 1.308252,
+    "lng": 103.885809,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "马林百列中心熟食中心",
+   "zh_trad": "馬林百列中心熟食中心",
+   "pinyin": "ma lin bai lie zhong xin shu shi zhong xin",
+   "english_query": "Marine Parade Central Food Centre",
+   "onemap": {
+    "name": "Marine Parade Central Market and Food Centre",
+    "postal": "440084",
+    "lat": 1.302285,
+    "lng": 103.906289,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "麦士威熟食中心",
+   "zh_trad": "麥士威熟食中心",
+   "pinyin": "mai shi wei shu shi zhong xin",
+   "english_query": "Maxwell Food Centre",
+   "onemap": {
+    "name": "Maxwell Food Centre",
+    "postal": "069184",
+    "lat": 1.280331,
+    "lng": 103.844747,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "美龄熟食中心",
+   "zh_trad": "美齡熟食中心",
+   "pinyin": "mei ling shu shi zhong xin",
+   "english_query": "Mei Ling Food Centre",
+   "onemap": {
+    "name": "Mei Ling Market and Food Centre",
+    "postal": "140159",
+    "lat": 1.293236,
+    "lng": 103.802904,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "美世界熟食中心",
+   "pinyin": "mei shi jie shu shi zhong xin",
+   "english_query": "Beauty World Food Centre",
+   "onemap": null,
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "牛车水大厦",
+   "zh_trad": "牛車水大廈",
+   "pinyin": "niu che shui da sha",
+   "english_query": "Chinatown Complex",
+   "onemap": {
+    "name": "Chinatown Complex",
+    "postal": "050335",
+    "lat": 1.282275,
+    "lng": 103.843239,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "牛车水熟食中心",
+   "zh_trad": "牛車水熟食中心",
+   "pinyin": "niu che shui shu shi zhong xin",
+   "english_query": "Chinatown Complex Food Centre",
+   "onemap": null,
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "惹兰勿刹熟食中心",
+   "zh_trad": "惹蘭勿剎熟食中心",
+   "pinyin": "re lan wu sha shu shi zhong xin",
+   "english_query": "Berseh Food Centre",
+   "onemap": {
+    "name": "Berseh Food Centre",
+    "postal": "208877",
+    "lat": 1.307344,
+    "lng": 103.856889,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "人民公园熟食中心",
+   "zh_trad": "人民公園熟食中心",
+   "pinyin": "ren min gong yuan shu shi zhong xin",
+   "english_query": "People's Park Food Centre",
+   "onemap": {
+    "name": "People's Park Food Centre",
+    "postal": "050032",
+    "lat": 1.284979,
+    "lng": 103.842568,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "三巴旺山熟食中心",
+   "pinyin": "san ba wang shan shu shi zhong xin",
+   "english_query": "Sembawang Hills Food Centre",
+   "onemap": {
+    "name": "Sembawang Hills Food Centre",
+    "postal": "574419",
+    "lat": 1.372319,
+    "lng": 103.829018,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "文礼坊熟食中心",
+   "zh_trad": "文禮坊熟食中心",
+   "pinyin": "wen li fang shu shi zhong xin",
+   "english_query": "Boon Lay Place Market",
+   "onemap": {
+    "name": "Boon Lay Place Market and Food Village",
+    "postal": "642221",
+    "lat": 1.345761,
+    "lng": 103.713084,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "梧槽巴刹",
+   "zh_trad": "梧槽巴剎",
+   "pinyin": "wu cao ba sha",
+   "english_query": "Beo Crescent Market",
+   "onemap": {
+    "name": "Beo Crescent Market",
+    "postal": "169982",
+    "lat": 1.288831,
+    "lng": 103.827354,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉班让熟食中心",
+   "zh_trad": "武吉班讓熟食中心",
+   "pinyin": "wu ji ban rang shu shi zhong xin",
+   "english_query": "Bukit Panjang Hawker Centre",
+   "onemap": {
+    "name": "Bukit Panjang Hawker Centre",
+    "postal": "679947",
+    "lat": 1.377597,
+    "lng": 103.772492,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉知马熟食中心",
+   "zh_trad": "武吉知馬熟食中心",
+   "pinyin": "wu ji zhi ma shu shi zhong xin",
+   "english_query": "Bukit Timah Market",
+   "onemap": {
+    "name": "Bukit Timah Market",
+    "postal": "588215",
+    "lat": 1.339237,
+    "lng": 103.77633,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰中心熟食中心",
+   "zh_trad": "兀蘭中心熟食中心",
+   "pinyin": "wu lan zhong xin shu shi zhong xin",
+   "english_query": "Woodlands Centre Road Food Centre",
+   "onemap": null,
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛85号巴刹",
+   "zh_trad": "勿洛85號巴剎",
+   "pinyin": "wu luo 85 hao ba sha",
+   "english_query": "Bedok 85 Market",
+   "onemap": null,
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛蓄水池熟食中心",
+   "pinyin": "wu luo xu shui chi shu shi zhong xin",
+   "english_query": "Bedok Reservoir Food Centre",
+   "onemap": null,
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛中心熟食中心",
+   "pinyin": "wu luo zhong xin shu shi zhong xin",
+   "english_query": "Bedok Interchange Hawker Centre",
+   "onemap": {
+    "name": "Bedok Interchange Hawker Centre",
+    "postal": "462208",
+    "lat": 1.324818,
+    "lng": 103.930544,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "锡安河畔食阁",
+   "zh_trad": "錫安河畔食閣",
+   "pinyin": "xi an he pan shi ge",
+   "english_query": "Zion Riverside Food Centre",
+   "onemap": {
+    "name": "Zion Riverside Food Centre",
+    "postal": "247792",
+    "lat": 1.292342,
+    "lng": 103.831189,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "西因熟食中心",
+   "pinyin": "xi yin shu shi zhong xin",
+   "english_query": "Seah Im Food Centre",
+   "onemap": {
+    "name": "Seah Im Food Centre",
+    "postal": "099114",
+    "lat": 1.266568,
+    "lng": 103.819248,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "厦门街熟食中心",
+   "zh_trad": "廈門街熟食中心",
+   "pinyin": "xia men jie shu shi zhong xin",
+   "english_query": "Amoy Street Food Centre",
+   "onemap": {
+    "name": "Amoy Street Food Centre",
+    "postal": "069111",
+    "lat": 1.27934,
+    "lng": 103.846652,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "亚当路熟食中心",
+   "zh_trad": "亞當路熟食中心",
+   "pinyin": "ya dang lu shu shi zhong xin",
+   "english_query": "Adam Road Food Centre",
+   "onemap": {
+    "name": "Adam Road Food Centre",
+    "postal": "289876",
+    "lat": 1.324083,
+    "lng": 103.814182,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "亚历山大村熟食中心",
+   "zh_trad": "亞歷山大村熟食中心",
+   "pinyin": "ya li shan da cun shu shi zhong xin",
+   "english_query": "Alexandra Village Food Centre",
+   "onemap": {
+    "name": "Alexandra Village Food Centre",
+    "postal": "150120",
+    "lat": 1.286306,
+    "lng": 103.804493,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "芽笼士乃巴刹",
+   "zh_trad": "芽籠士乃巴剎",
+   "pinyin": "ya long shi nai ba sha",
+   "english_query": "Geylang Serai Market",
+   "onemap": {
+    "name": "Geylang Serai Market",
+    "postal": "402001",
+    "lat": 1.316725,
+    "lng": 103.897977,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "义顺珍珠巴刹",
+   "zh_trad": "義順珍珠巴剎",
+   "pinyin": "yi shun zhen zhu ba sha",
+   "english_query": "Yishun Park Hawker Centre",
+   "onemap": {
+    "name": "Yishun Park Hawker Centre",
+    "postal": "768867",
+    "lat": 1.424988,
+    "lng": 103.844748,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊西505熟食中心",
+   "pinyin": "yu lang xi 505 shu shi zhong xin",
+   "english_query": "Jurong West 505 Market",
+   "onemap": {
+    "name": "Market & Hawker Centre (Blk 505 Jurong West Street 52)",
+    "postal": "640505",
+    "lat": 1.349657,
+    "lng": 103.718444,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜村小贩中心",
+   "zh_trad": "樟宜村小販中心",
+   "pinyin": "zhang yi cun xiao fan zhong xin",
+   "english_query": "Changi Village Market and Food Centre",
+   "onemap": null,
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "中峇鲁巴刹",
+   "zh_trad": "中峇魯巴剎",
+   "pinyin": "zhong ba lu ba sha",
+   "english_query": "Tiong Bahru Market",
+   "onemap": {
+    "name": "Tiong Bahru Market",
+    "postal": "168898",
+    "lat": 1.284786,
+    "lng": 103.832182,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "忠邦巴刹",
+   "zh_trad": "忠邦巴剎",
+   "pinyin": "zhong bang ba sha",
+   "english_query": "Chong Pang Food Centre",
+   "onemap": {
+    "name": "Chong Pang Market & Food Centre",
+    "postal": "760104",
+    "lat": 1.431448,
+    "lng": 103.828538,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "忠忠美食中心",
+   "pinyin": "zhong zhong mei shi zhong xin",
+   "english_query": "Chomp Chomp Food Centre",
+   "onemap": {
+    "name": "Chomp Chomp Food Centre",
+    "postal": "557269",
+    "lat": 1.364233,
+    "lng": 103.866527,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "竹脚巴刹",
+   "zh_trad": "竹腳巴剎",
+   "pinyin": "zhu jiao ba sha",
+   "english_query": "Tekka Centre",
+   "onemap": {
+    "name": "Zhujiao Centre (Tekka Market)",
+    "postal": "210662",
+    "lat": 1.306247,
+    "lng": 103.849956,
+    "match": "exact"
+   },
+   "category": "market_hawker",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "巴西立东民众俱乐部",
+   "zh_trad": "巴西立東民眾俱樂部",
+   "pinyin": "ba xi li dong min zhong ju le bu",
+   "english_query": "Pasir Ris East Community Club",
+   "onemap": {
+    "name": "Pasir Ris East Community Club",
+    "postal": "519457",
+    "lat": 1.368486,
+    "lng": 103.959428,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "巴西立西民众俱乐部",
+   "zh_trad": "巴西立西民眾俱樂部",
+   "pinyin": "ba xi li xi min zhong ju le bu",
+   "english_query": "Pasir Ris West Community Club",
+   "onemap": null,
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "蔡厝港民众俱乐部",
+   "zh_trad": "蔡厝港民眾俱樂部",
+   "pinyin": "cai cuo gang min zhong ju le bu",
+   "english_query": "Choa Chu Kang Community Club",
+   "onemap": null,
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "菜市民众俱乐部",
+   "zh_trad": "菜市民眾俱樂部",
+   "pinyin": "cai shi min zhong ju le bu",
+   "english_query": "Kampong Chai Chee Community Club",
+   "onemap": {
+    "name": "Kampong Chai Chee Community Centre",
+    "postal": "469662",
+    "lat": 1.326985,
+    "lng": 103.931621,
+    "match": "partial"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑东民众俱乐部",
+   "zh_trad": "大巴窯東民眾俱樂部",
+   "pinyin": "da ba yao dong min zhong ju le bu",
+   "english_query": "Toa Payoh East Community Club",
+   "onemap": {
+    "name": "Toa Payoh East Community Club",
+    "postal": "319380",
+    "lat": 1.336315,
+    "lng": 103.854848,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑中民众俱乐部",
+   "zh_trad": "大巴窯中民眾俱樂部",
+   "pinyin": "da ba yao zhong min zhong ju le bu",
+   "english_query": "Toa Payoh Central Community Club",
+   "onemap": {
+    "name": "Toa Payoh Central Community Club",
+    "postal": "319194",
+    "lat": 1.334558,
+    "lng": 103.850482,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼北民众俱乐部",
+   "zh_trad": "淡濱尼北民眾俱樂部",
+   "pinyin": "dan bin ni bei min zhong ju le bu",
+   "english_query": "Tampines North Community Club",
+   "onemap": {
+    "name": "Tampines North Community Club",
+    "postal": "529204",
+    "lat": 1.357365,
+    "lng": 103.946603,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼中民众俱乐部",
+   "zh_trad": "淡濱尼中民眾俱樂部",
+   "pinyin": "dan bin ni zhong min zhong ju le bu",
+   "english_query": "Tampines Central Community Club",
+   "onemap": {
+    "name": "Tampines Central Community Club",
+    "postal": "528523",
+    "lat": 1.35359,
+    "lng": 103.940678,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "德义民众俱乐部",
+   "zh_trad": "德義民眾俱樂部",
+   "pinyin": "de yi min zhong ju le bu",
+   "english_query": "Teck Ghee Community Club",
+   "onemap": {
+    "name": "Teck Ghee Community Club",
+    "postal": "569734",
+    "lat": 1.363106,
+    "lng": 103.853561,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "宏茂桥中民众俱乐部",
+   "zh_trad": "宏茂橋中民眾俱樂部",
+   "pinyin": "hong mao qiao zhong min zhong ju le bu",
+   "english_query": "Ang Mo Kio Central Community Club",
+   "onemap": null,
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "红山民众联络所",
+   "zh_trad": "紅山民眾聯絡所",
+   "pinyin": "hong shan min zhong lian luo suo",
+   "english_query": "Bukit Merah Community Centre",
+   "onemap": null,
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "实乞纳民众联络所",
+   "zh_trad": "實乞納民眾聯絡所",
+   "pinyin": "shi qi na min zhong lian luo suo",
+   "english_query": "Siglap Community Centre",
+   "onemap": {
+    "name": "Siglap South Community Centre",
+    "postal": "456441",
+    "lat": 1.313159,
+    "lng": 103.930623,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "confidence": "low",
+   "note": "OneMap only has Siglap South Community Centre; check which CC elders mean"
+  },
+  {
+   "zh": "武吉巴督东民众俱乐部",
+   "zh_trad": "武吉巴督東民眾俱樂部",
+   "pinyin": "wu ji ba du dong min zhong ju le bu",
+   "english_query": "Bukit Batok East Community Club",
+   "onemap": {
+    "name": "Bukit Batok East Community Club",
+    "postal": "659841",
+    "lat": 1.348959,
+    "lng": 103.758282,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉甘柏民众俱乐部",
+   "zh_trad": "武吉甘柏民眾俱樂部",
+   "pinyin": "wu ji gan bai min zhong ju le bu",
+   "english_query": "Bukit Gombak Community Club",
+   "onemap": null,
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉知马民众俱乐部",
+   "zh_trad": "武吉知馬民眾俱樂部",
+   "pinyin": "wu ji zhi ma min zhong ju le bu",
+   "english_query": "Bukit Timah Community Club",
+   "onemap": {
+    "name": "Bukit Timah Community Club",
+    "postal": "596569",
+    "lat": 1.340444,
+    "lng": 103.771709,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "芽笼东民众俱乐部",
+   "zh_trad": "芽籠東民眾俱樂部",
+   "pinyin": "ya long dong min zhong ju le bu",
+   "english_query": "Geylang East Community Club",
+   "onemap": null,
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "芽笼士乃民众俱乐部",
+   "zh_trad": "芽籠士乃民眾俱樂部",
+   "pinyin": "ya long shi nai min zhong ju le bu",
+   "english_query": "Geylang Serai Community Club",
+   "onemap": {
+    "name": "Geylang Serai Community Club",
+    "postal": "408528",
+    "lat": 1.316494,
+    "lng": 103.896942,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊坊民众俱乐部",
+   "zh_trad": "裕廊坊民眾俱樂部",
+   "pinyin": "yu lang fang min zhong ju le bu",
+   "english_query": "Jurong Spring Community Club",
+   "onemap": {
+    "name": "Jurong Spring Community Club",
+    "postal": "649296",
+    "lat": 1.34833,
+    "lng": 103.718156,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊绿民众俱乐部",
+   "zh_trad": "裕廊綠民眾俱樂部",
+   "pinyin": "yu lang lv min zhong ju le bu",
+   "english_query": "Jurong Green Community Club",
+   "onemap": {
+    "name": "Jurong Green Community Club",
+    "postal": "649520",
+    "lat": 1.350547,
+    "lng": 103.725398,
+    "match": "exact"
+   },
+   "category": "community_club",
+   "source": [
+    {
+     "title": "derived: place zh (station table / zh.wikipedia) + Singaporean Mandarin Database term 民众俱乐部 (community club); 民众联络所 for Community Centre",
+     "url": "https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/community-club"
+    }
+   ],
+   "note": "place part not in a sourced list",
+   "confidence": "low"
+  },
+  {
+   "zh": "阿都卡夫回教堂",
+   "pinyin": "a du ka fu hui jiao tang",
+   "english_query": "Masjid Abdul Gaffoor",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "阿督卡夫回教堂",
+   "pinyin": "a du ka fu hui jiao tang",
+   "english_query": "Masjid Abdul Gaffoor",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "zh.wikipedia 阿督卡夫回教堂 (en: Masjid Abdul Gaffoor)",
+     "url": "https://zh.wikipedia.org/wiki/%E9%98%BF%E7%9D%A3%E5%8D%A1%E5%A4%AB%E5%9B%9E%E6%95%99%E5%A0%82"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "佛山亭大伯公庙",
+   "zh_trad": "佛山亭大伯公廟",
+   "pinyin": "fo shan ting da bo gong miao",
+   "english_query": "Fo Shan Ting Da Bo Gong",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    },
+    {
+     "title": "zh.wikipedia 佛山亭大伯公廟 (en: Fo Shan Ting Da Bo Gong Temple)",
+     "url": "https://zh.wikipedia.org/wiki/%E4%BD%9B%E5%B1%B1%E4%BA%AD%E5%A4%A7%E4%BC%AF%E5%85%AC%E5%BB%9F"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "姑娘庙",
+   "zh_trad": "姑娘廟",
+   "pinyin": "gu niang miao",
+   "english_query": "Girl Temple",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "zh.wikipedia 姑娘廟 (en: Girl Temple)",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A7%91%E5%A8%98%E5%BB%9F"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "龟屿福山宫大伯公庙",
+   "zh_trad": "龜嶼福山宮大伯公廟",
+   "pinyin": "gui yu fu shan gong da bo gong miao",
+   "english_query": "Kusu Island Tua Pek Kong Temple",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "zh.wikipedia 龜嶼福山宮大伯公廟 (en: Kusu Island Tua Pek Kong Temple)",
+     "url": "https://zh.wikipedia.org/wiki/%E9%BE%9C%E5%B6%BC%E7%A6%8F%E5%B1%B1%E5%AE%AE%E5%A4%A7%E4%BC%AF%E5%85%AC%E5%BB%9F"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "哈贾法蒂玛回教堂",
+   "zh_trad": "哈賈法蒂瑪回教堂",
+   "pinyin": "ha jia fa di ma hui jiao tang",
+   "english_query": "Masjid Hajjah Fatimah",
+   "onemap": {
+    "name": "Masjid Hajjah Fatimah",
+    "postal": "199584",
+    "lat": 1.302918,
+    "lng": 103.862908,
+    "match": "exact"
+   },
+   "category": "religious",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "洛阳大伯公宫",
+   "zh_trad": "洛陽大伯公宮",
+   "pinyin": "luo yang da bo gong gong",
+   "english_query": "Loyang Tua Pek Kong",
+   "onemap": {
+    "name": "Loyang Tua Pek Kong Temple",
+    "postal": "508774",
+    "lat": 1.371091,
+    "lng": 103.969817,
+    "match": "exact"
+   },
+   "category": "religious",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "圣伯多禄圣保禄堂",
+   "zh_trad": "聖伯多祿聖保祿堂",
+   "pinyin": "sheng bo duo lu sheng bao lu tang",
+   "english_query": "Church of Saints Peter and Paul",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    },
+    {
+     "title": "zh.wikipedia 聖伯多祿聖保祿堂 (en: St. Peter and St. Paul's Church)",
+     "url": "https://zh.wikipedia.org/wiki/%E8%81%96%E4%BC%AF%E5%A4%9A%E7%A5%BF%E8%81%96%E4%BF%9D%E7%A5%BF%E5%A0%82"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "双林城隍庙",
+   "zh_trad": "雙林城隍廟",
+   "pinyin": "shuang lin cheng huang miao",
+   "english_query": "Shuang Lin Cheng Huang Temple",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    },
+    {
+     "title": "zh.wikipedia 雙林城隍廟",
+     "url": "https://zh.wikipedia.org/wiki/%E9%9B%99%E6%9E%97%E5%9F%8E%E9%9A%8D%E5%BB%9F"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "维拉马卡里拉曼庙",
+   "zh_trad": "維拉馬卡里拉曼廟",
+   "pinyin": "wei la ma ka li la man miao",
+   "english_query": "Sri Veeramakaliamman Temple",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "zh.wikipedia 维拉马卡里拉曼庙 (en: Sri Veeramakaliamman Temple)",
+     "url": "https://zh.wikipedia.org/wiki/%E7%BB%B4%E6%8B%89%E9%A9%AC%E5%8D%A1%E9%87%8C%E6%8B%89%E6%9B%BC%E5%BA%99"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "维拉马卡里亚曼庙",
+   "zh_trad": "維拉馬卡里亞曼廟",
+   "pinyin": "wei la ma ka li ya man miao",
+   "english_query": "Sri Veeramakaliamman Temple",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡天福宫",
+   "zh_trad": "新加坡天福宮",
+   "pinyin": "xin jia po tian fu gong",
+   "english_query": "Thian Hock Keng Temple",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡天福宮 (en: Thian Hock Keng Temple)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%A4%A9%E7%A6%8F%E5%AE%AE"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "亚美尼亚教堂",
+   "zh_trad": "亞美尼亞教堂",
+   "pinyin": "ya mei ni ya jiao tang",
+   "english_query": "Armenian Church",
+   "onemap": {
+    "name": "Armenian Apostolic Church of Saint Gregory the Illuminator",
+    "postal": "179366",
+    "lat": 1.2931,
+    "lng": 103.849401,
+    "match": "exact"
+   },
+   "category": "religious",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "赞美礼堂",
+   "zh_trad": "讚美禮堂",
+   "pinyin": "zan mei li tang",
+   "english_query": "CHIJMES Hall",
+   "onemap": null,
+   "category": "religious",
+   "source": [
+    {
+     "title": "zh.wikipedia 赞美礼堂 (en: CHIJMES Hall)",
+     "url": "https://zh.wikipedia.org/wiki/%E8%B5%9E%E7%BE%8E%E7%A4%BC%E5%A0%82"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "碧山公共图书馆",
+   "zh_trad": "碧山公共圖書館",
+   "pinyin": "bi shan gong gong tu shu guan",
+   "english_query": "Bishan Public Library",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 碧山公共圖書館 (en: Bishan Public Library)",
+     "url": "https://zh.wikipedia.org/wiki/%E7%A2%A7%E5%B1%B1%E5%85%AC%E5%85%B1%E5%9C%96%E6%9B%B8%E9%A4%A8"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "滨海广场",
+   "zh_trad": "濱海廣場",
+   "pinyin": "bin hai guang chang",
+   "english_query": "Marina Square",
+   "onemap": {
+    "name": "Marina Square",
+    "postal": "039594",
+    "lat": 1.291855,
+    "lng": 103.858578,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "滨海湾邮轮中心",
+   "zh_trad": "濱海灣郵輪中心",
+   "pinyin": "bin hai wan you lun zhong xin",
+   "english_query": "Marina Bay Cruise Centre Singapore",
+   "onemap": {
+    "name": "Marina Bay Cruise Centre Singapore",
+    "postal": "018947",
+    "lat": 1.266062,
+    "lng": 103.86056,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "蔡厝港公共图书馆",
+   "zh_trad": "蔡厝港公共圖書館",
+   "pinyin": "cai cuo gang gong gong tu shu guan",
+   "english_query": "Choa Chu Kang Public Library",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 蔡厝港公共图书馆 (en: Choa Chu Kang Public Library)",
+     "url": "https://zh.wikipedia.org/wiki/%E8%94%A1%E5%8E%9D%E6%B8%AF%E5%85%AC%E5%85%B1%E5%9B%BE%E4%B9%A6%E9%A6%86"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑体育场",
+   "zh_trad": "大巴窯體育場",
+   "pinyin": "da ba yao ti yu chang",
+   "english_query": "Toa Payoh Stadium",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 大巴窑体育场 (en: Toa Payoh Stadium)",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%B7%B4%E7%AA%91%E4%BD%93%E8%82%B2%E5%9C%BA"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "大士关卡",
+   "zh_trad": "大士關卡",
+   "pinyin": "da shi guan qia",
+   "english_query": "Tuas Checkpoint",
+   "onemap": {
+    "name": "Tuas Checkpoint",
+    "postal": "639937",
+    "lat": 1.349424,
+    "lng": 103.636128,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "嘉佩乐酒店",
+   "zh_trad": "嘉佩樂酒店",
+   "pinyin": "jia pei le jiu dian",
+   "english_query": "Capella Resort",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 嘉佩乐酒店 (en: Capella Resort, Singapore)",
+     "url": "https://zh.wikipedia.org/wiki/%E5%98%89%E4%BD%A9%E4%B9%90%E9%85%92%E5%BA%97"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "螺旋桥",
+   "zh_trad": "螺旋橋",
+   "pinyin": "luo xuan qiao",
+   "english_query": "The Helix Bridge",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    },
+    {
+     "title": "zh.wikipedia 螺旋桥 (en: Helix Bridge)",
+     "url": "https://zh.wikipedia.org/wiki/%E8%9E%BA%E6%97%8B%E6%A1%A5"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "纳宫神社",
+   "zh_trad": "納宮神社",
+   "pinyin": "na gong shen she",
+   "english_query": "Nagore Durgha",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 纳宫神社 (en: Nagore Durgha, Singapore)",
+     "url": "https://zh.wikipedia.org/wiki/%E7%BA%B3%E5%AE%AB%E7%A5%9E%E7%A4%BE"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "牛车水原貌馆",
+   "zh_trad": "牛車水原貌館",
+   "pinyin": "niu che shui yuan mao guan",
+   "english_query": "Chinatown Heritage Centre",
+   "onemap": {
+    "name": "Chinatown Heritage Centre",
+    "postal": "059209",
+    "lat": 1.283601,
+    "lng": 103.844337,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "女皇镇公共图书馆",
+   "zh_trad": "女皇鎮公共圖書館",
+   "pinyin": "nv huang zhen gong gong tu shu guan",
+   "english_query": "Queenstown Public Library",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 女皇鎮公共圖書館 (en: Queenstown Public Library)",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A5%B3%E7%9A%87%E9%8E%AE%E5%85%AC%E5%85%B1%E5%9C%96%E6%9B%B8%E9%A4%A8"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "七层楼酒店",
+   "zh_trad": "七層樓酒店",
+   "pinyin": "qi ceng lou jiu dian",
+   "english_query": "The New 7th Storey Hotel",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 七层楼酒店 (en: The New 7th Storey Hotel)",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%83%E5%B1%82%E6%A5%BC%E9%85%92%E5%BA%97"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "盛港公共图书馆",
+   "zh_trad": "盛港公共圖書館",
+   "pinyin": "sheng gang gong gong tu shu guan",
+   "english_query": "Sengkang Public Library",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 盛港公共图书馆 (en: Sengkang Public Library)",
+     "url": "https://zh.wikipedia.org/wiki/%E7%9B%9B%E6%B8%AF%E5%85%AC%E5%85%B1%E5%9B%BE%E4%B9%A6%E9%A6%86"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "思乐酒店",
+   "zh_trad": "思樂酒店",
+   "pinyin": "si le jiu dian",
+   "english_query": "The Scarlet Singapore",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 思樂酒店 (en: The Scarlet Singapore)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%80%9D%E6%A8%82%E9%85%92%E5%BA%97"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "土生华人博物馆",
+   "zh_trad": "土生華人博物館",
+   "pinyin": "tu sheng hua ren bo wu guan",
+   "english_query": "Peranakan Museum",
+   "onemap": {
+    "name": "Peranakan Museum",
+    "postal": "179941",
+    "lat": 1.294287,
+    "lng": 103.849041,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "维多利亚剧院及音乐会堂",
+   "zh_trad": "維多利亞劇院及音樂會堂",
+   "pinyin": "wei duo li ya ju yuan ji yin yue hui tang",
+   "english_query": "Victoria Theatre and Concert Hall",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    },
+    {
+     "title": "zh.wikipedia 维多利亚剧院及音乐会堂 (en: Victoria Theatre and Concert Hall)",
+     "url": "https://zh.wikipedia.org/wiki/%E7%BB%B4%E5%A4%9A%E5%88%A9%E4%BA%9A%E5%89%A7%E9%99%A2%E5%8F%8A%E9%9F%B3%E4%B9%90%E4%BC%9A%E5%A0%82"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰关卡",
+   "zh_trad": "兀蘭關卡",
+   "pinyin": "wu lan guan qia",
+   "english_query": "Woodlands Checkpoint",
+   "onemap": {
+    "name": "Woodlands Checkpoint",
+    "postal": "738203",
+    "lat": 1.445647,
+    "lng": 103.768596,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡航空21/22号班机",
+   "zh_trad": "新加坡航空21/22號班機",
+   "pinyin": "xin jia po hang kong 21/22 hao ban ji",
+   "english_query": "Singapore Airlines Flights 21 and 22",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡航空21/22号班机 (en: Singapore Airlines Flights 21 and 22)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%88%AA%E7%A9%BA21%2F22%E5%8F%B7%E7%8F%AD%E6%9C%BA"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡河川生态园",
+   "zh_trad": "新加坡河川生態園",
+   "pinyin": "xin jia po he chuan sheng tai yuan",
+   "english_query": "River Wonders",
+   "onemap": {
+    "name": "River Wonders",
+    "postal": "729826",
+    "lat": 1.403662,
+    "lng": 103.792461,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡集邮馆",
+   "zh_trad": "新加坡集郵館",
+   "pinyin": "xin jia po ji you guan",
+   "english_query": "Singapore Philatelic Museum",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    },
+    {
+     "title": "zh.wikipedia 新加坡兒童博物館 (en: Children's Museum Singapore)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%85%92%E7%AB%A5%E5%8D%9A%E7%89%A9%E9%A4%A8"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡前国家体育场",
+   "zh_trad": "新加坡前國家體育場",
+   "pinyin": "xin jia po qian guo jia ti yu chang",
+   "english_query": "National Stadium, Singapore",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡前国家体育场 (en: National Stadium, Singapore (1973–2010))",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%89%8D%E5%9B%BD%E5%AE%B6%E4%BD%93%E8%82%B2%E5%9C%BA"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡体育城",
+   "zh_trad": "新加坡體育城",
+   "pinyin": "xin jia po ti yu cheng",
+   "english_query": "Singapore Sports Hub",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    },
+    {
+     "title": "zh.wikipedia 加冷匯 (en: The Kallang)",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8A%A0%E5%86%B7%E5%8C%AF"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡樟宜机场历史",
+   "zh_trad": "新加坡樟宜機場歷史",
+   "pinyin": "xin jia po zhang yi ji chang li shi",
+   "english_query": "History of Changi Airport",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡樟宜机场历史 (en: History of Changi Airport)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E6%A8%9F%E5%AE%9C%E6%9C%BA%E5%9C%BA%E5%8E%86%E5%8F%B2"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "新柔长堤",
+   "zh_trad": "新柔長堤",
+   "pinyin": "xin rou chang di",
+   "english_query": "Johor–Singapore Causeway",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 新柔长堤 (en: Johor–Singapore Causeway)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E6%9F%94%E9%95%BF%E5%A0%A4"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "夜间野生动物园",
+   "zh_trad": "夜間野生動物園",
+   "pinyin": "ye jian ye sheng dong wu yuan",
+   "english_query": "Night Safari",
+   "onemap": {
+    "name": "Night Safari",
+    "postal": "729826",
+    "lat": 1.401633,
+    "lng": 103.784335,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊体育场",
+   "zh_trad": "裕廊體育場",
+   "pinyin": "yu lang ti yu chang",
+   "english_query": "Jurong Stadium",
+   "onemap": {
+    "name": "Jurong East Stadium",
+    "postal": "609517",
+    "lat": 1.346671,
+    "lng": 103.729449,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 裕廊體育場 (en: Jurong Stadium)",
+     "url": "https://zh.wikipedia.org/wiki/%E8%A3%95%E5%BB%8A%E9%AB%94%E8%82%B2%E5%A0%B4"
+    }
+   ],
+   "confidence": "low",
+   "note": "OneMap matched Jurong East Stadium, a different place from the old Jurong Stadium"
+  },
+  {
+   "zh": "裕廊西体育场",
+   "zh_trad": "裕廊西體育場",
+   "pinyin": "yu lang xi ti yu chang",
+   "english_query": "Jurong West Sports and Recreation Centre",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 裕廊西體育場 (en: Jurong West Sports and Recreation Centre)",
+     "url": "https://zh.wikipedia.org/wiki/%E8%A3%95%E5%BB%8A%E8%A5%BF%E9%AB%94%E8%82%B2%E5%A0%B4"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜机场高架旅客运送车",
+   "zh_trad": "樟宜機場高架旅客運送車",
+   "pinyin": "zhang yi ji chang gao jia lv ke yun song che",
+   "english_query": "Changi Airport Skytrain",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 樟宜机场高架旅客运送车 (en: Changi Airport Skytrain)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%A8%9F%E5%AE%9C%E6%9C%BA%E5%9C%BA%E9%AB%98%E6%9E%B6%E6%97%85%E5%AE%A2%E8%BF%90%E9%80%81%E8%BD%A6"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜尾渡头",
+   "zh_trad": "樟宜尾渡頭",
+   "pinyin": "zhang yi wei du tou",
+   "english_query": "Changi Point Ferry Terminal",
+   "onemap": {
+    "name": "Changi Point Ferry Terminal",
+    "postal": "499172",
+    "lat": 1.390865,
+    "lng": 103.987584,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "中央消防局",
+   "pinyin": "zhong yang xiao fang ju",
+   "english_query": "Central Fire Station",
+   "onemap": {
+    "name": "Central Fire Station",
+    "postal": "179367",
+    "lat": 1.292067,
+    "lng": 103.849059,
+    "match": "exact"
+   },
+   "category": "landmark",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "姊妹岛",
+   "zh_trad": "姊妹島",
+   "pinyin": "zi mei dao",
+   "english_query": "Sisters' Islands",
+   "onemap": null,
+   "category": "landmark",
+   "source": [
+    {
+     "title": "zh.wikipedia 姊妹島 (en: Sisters' Islands)",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A7%8A%E5%A6%B9%E5%B3%B6"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "公积金大厦",
+   "zh_trad": "公積金大廈",
+   "pinyin": "gong ji jin da sha",
+   "english_query": "CPF Building",
+   "onemap": {
+    "name": "CPF Bishan Building",
+    "postal": "579838",
+    "lat": 1.34966,
+    "lng": 103.84919,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "国内税务局",
+   "zh_trad": "國內稅務局",
+   "pinyin": "guo nei shui wu ju",
+   "english_query": "Revenue House",
+   "onemap": {
+    "name": "Revenue House",
+    "postal": "307987",
+    "lat": 1.319518,
+    "lng": 103.842155,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "建屋发展局中心",
+   "zh_trad": "建屋發展局中心",
+   "pinyin": "jian wu fa zhan ju zhong xin",
+   "english_query": "HDB Hub",
+   "onemap": {
+    "name": "HDB Hub",
+    "postal": "310480",
+    "lat": 1.332055,
+    "lng": 103.848508,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "交通警察总部",
+   "zh_trad": "交通警察總部",
+   "pinyin": "jiao tong jing cha zong bu",
+   "english_query": "Traffic Police Headquarters",
+   "onemap": {
+    "name": "Traffic Police Headquarters",
+    "postal": "408865",
+    "lat": 1.330195,
+    "lng": 103.891361,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "警察总部",
+   "zh_trad": "警察總部",
+   "pinyin": "jing cha zong bu",
+   "english_query": "Police Cantonment Complex",
+   "onemap": {
+    "name": "Police Cantonment Complex",
+    "postal": "088762",
+    "lat": 1.278438,
+    "lng": 103.839439,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "人力部服务中心",
+   "zh_trad": "人力部服務中心",
+   "pinyin": "ren li bu fu wu zhong xin",
+   "english_query": "MOM Services Centre",
+   "onemap": null,
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "人民协会总部",
+   "zh_trad": "人民協會總部",
+   "pinyin": "ren min xie hui zong bu",
+   "english_query": "People's Association HQ",
+   "onemap": null,
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡邮政中心",
+   "zh_trad": "新加坡郵政中心",
+   "pinyin": "xin jia po you zheng zhong xin",
+   "english_query": "Singapore Post Centre",
+   "onemap": {
+    "name": "Singapore Post Centre",
+    "postal": "408600",
+    "lat": 1.318997,
+    "lng": 103.894895,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡总统府",
+   "zh_trad": "新加坡總統府",
+   "pinyin": "xin jia po zong tong fu",
+   "english_query": "The Istana",
+   "onemap": null,
+   "category": "government",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡總統府 (en: The Istana)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E7%B8%BD%E7%B5%B1%E5%BA%9C"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "新加坡最高法院",
+   "pinyin": "xin jia po zui gao fa yuan",
+   "english_query": "Supreme Court of Singapore",
+   "onemap": null,
+   "category": "government",
+   "source": [
+    {
+     "title": "zh.wikipedia 新加坡最高法院 (en: Supreme Court of Singapore)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%8A%A0%E5%9D%A1%E6%9C%80%E9%AB%98%E6%B3%95%E9%99%A2"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "移民与关卡局大厦",
+   "zh_trad": "移民與關卡局大廈",
+   "pinyin": "yi min yu guan qia ju da sha",
+   "english_query": "ICA Building",
+   "onemap": null,
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜机场第二搭客大厦",
+   "zh_trad": "樟宜機場第二搭客大廈",
+   "pinyin": "zhang yi ji chang di er da ke da sha",
+   "english_query": "Changi Airport Terminal 2",
+   "onemap": {
+    "name": "Changi Airport Bus Terminal 2",
+    "postal": "819643",
+    "lat": 1.355299,
+    "lng": 103.989142,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜机场第三搭客大厦",
+   "zh_trad": "樟宜機場第三搭客大廈",
+   "pinyin": "zhang yi ji chang di san da ke da sha",
+   "english_query": "Changi Airport Terminal 3",
+   "onemap": {
+    "name": "Changi Airport Terminal 3 Building",
+    "postal": "819663",
+    "lat": 1.356626,
+    "lng": 103.986562,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜机场第四搭客大厦",
+   "zh_trad": "樟宜機場第四搭客大廈",
+   "pinyin": "zhang yi ji chang di si da ke da sha",
+   "english_query": "Changi Airport Terminal 4",
+   "onemap": {
+    "name": "Changi Airport Terminal 4",
+    "postal": "819665",
+    "lat": 1.338145,
+    "lng": 103.983636,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜机场第一搭客大厦",
+   "zh_trad": "樟宜機場第一搭客大廈",
+   "pinyin": "zhang yi ji chang di yi da ke da sha",
+   "english_query": "Changi Airport Terminal 1",
+   "onemap": {
+    "name": "Changi Airport Terminal 1 Building",
+    "postal": "819642",
+    "lat": 1.361709,
+    "lng": 103.990349,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "中央公积金局大厦",
+   "zh_trad": "中央公積金局大廈",
+   "pinyin": "zhong yang gong ji jin ju da sha",
+   "english_query": "CPF Building",
+   "onemap": {
+    "name": "CPF Bishan Building",
+    "postal": "579838",
+    "lat": 1.34966,
+    "lng": 103.84919,
+    "match": "exact"
+   },
+   "category": "government",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    },
+    {
+     "title": "zh.wikipedia 中央公积金局大厦 (en: CPF Building)",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%A4%AE%E5%85%AC%E7%A7%AF%E9%87%91%E5%B1%80%E5%A4%A7%E5%8E%A6"
+    }
+   ],
+   "confidence": "low",
+   "note": "OneMap best match is CPF Bishan Building, not a CPF head office; pick the right CPF service centre by hand"
+  },
+  {
+   "zh": "榜鹅水道公园",
+   "zh_trad": "榜鵝水道公園",
+   "pinyin": "bang e shui dao gong yuan",
+   "english_query": "Punggol Waterway Park",
+   "onemap": {
+    "name": "Punggol Waterway Park",
+    "postal": null,
+    "lat": 1.410997,
+    "lng": 103.904815,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "贝雅士蓄水池",
+   "zh_trad": "貝雅士蓄水池",
+   "pinyin": "bei ya shi xu shui chi",
+   "english_query": "Pierce Reservoir Park",
+   "onemap": null,
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "碧山宏茂桥公园",
+   "zh_trad": "碧山宏茂橋公園",
+   "pinyin": "bi shan hong mao qiao gong yuan",
+   "english_query": "Bishan-Ang Mo Kio Park",
+   "onemap": {
+    "name": "Bishan - Ang Mo Kio Park (Pond Gardens)",
+    "postal": null,
+    "lat": 1.365171,
+    "lng": 103.836298,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼生态绿园",
+   "zh_trad": "淡濱尼生態綠園",
+   "pinyin": "dan bin ni sheng tai lv yuan",
+   "english_query": "Tampines Eco Green",
+   "onemap": {
+    "name": "Tampines Eco Green Park",
+    "postal": null,
+    "lat": 1.363778,
+    "lng": 103.948183,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "福康宁公园",
+   "zh_trad": "福康寧公園",
+   "pinyin": "fu kang ning gong yuan",
+   "english_query": "Fort Canning Park",
+   "onemap": {
+    "name": "Fort Canning Park",
+    "postal": null,
+    "lat": 1.292516,
+    "lng": 103.847682,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "海军部公园",
+   "zh_trad": "海軍部公園",
+   "pinyin": "hai jun bu gong yuan",
+   "english_query": "Admiralty Park",
+   "onemap": {
+    "name": "Admiralty Park",
+    "postal": null,
+    "lat": 1.449489,
+    "lng": 103.779119,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "宏茂桥市镇花园西",
+   "zh_trad": "宏茂橋市鎮花園西",
+   "pinyin": "hong mao qiao shi zhen hua yuan xi",
+   "english_query": "Ang Mo Kio Town Garden West",
+   "onemap": {
+    "name": "Ang Mo Kio Town Garden West",
+    "postal": null,
+    "lat": 1.374168,
+    "lng": 103.842949,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "花芭山公园",
+   "zh_trad": "花芭山公園",
+   "pinyin": "hua ba shan gong yuan",
+   "english_query": "Mount Faber Park",
+   "onemap": {
+    "name": "Mount Faber Park",
+    "postal": null,
+    "lat": 1.275116,
+    "lng": 103.818435,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "加冷河畔公园",
+   "zh_trad": "加冷河畔公園",
+   "pinyin": "jia leng he pan gong yuan",
+   "english_query": "Kallang Riverside Park",
+   "onemap": {
+    "name": "Kallang Riverside Park",
+    "postal": null,
+    "lat": 1.30723,
+    "lng": 103.868326,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "金文泰林地公园",
+   "zh_trad": "金文泰林地公園",
+   "pinyin": "jin wen tai lin di gong yuan",
+   "english_query": "Clementi Woods Park",
+   "onemap": {
+    "name": "Clementi Woods Park",
+    "postal": null,
+    "lat": 1.299828,
+    "lng": 103.767556,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "三巴旺公园",
+   "zh_trad": "三巴旺公園",
+   "pinyin": "san ba wang gong yuan",
+   "english_query": "Sembawang Park",
+   "onemap": {
+    "name": "Sembawang Park",
+    "postal": "758402",
+    "lat": 1.428526,
+    "lng": 103.826549,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "实里达下段蓄水池公园",
+   "zh_trad": "實裡達下段蓄水池公園",
+   "pinyin": "shi li da xia duan xu shui chi gong yuan",
+   "english_query": "Lower Seletar Reservoir Park",
+   "onemap": {
+    "name": "Lower Seletar Reservoir Park",
+    "postal": null,
+    "lat": 1.40965,
+    "lng": 103.831195,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "实里达蓄水池",
+   "zh_trad": "實裡達蓄水池",
+   "pinyin": "shi li da xu shui chi",
+   "english_query": "Upper Seletar Reservoir Park",
+   "onemap": {
+    "name": "Upper Seletar Reservoir Park",
+    "postal": null,
+    "lat": 1.400516,
+    "lng": 103.807356,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "泰瑟公园",
+   "zh_trad": "泰瑟公園",
+   "pinyin": "tai se gong yuan",
+   "english_query": "Tyersall Park",
+   "onemap": null,
+   "category": "park",
+   "source": [
+    {
+     "title": "zh.wikipedia 泰瑟公園 (en: Tyersall Park)",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B3%B0%E7%91%9F%E5%85%AC%E5%9C%92"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉巴督自然公园",
+   "zh_trad": "武吉巴督自然公園",
+   "pinyin": "wu ji ba du zi ran gong yuan",
+   "english_query": "Bukit Batok Nature Park",
+   "onemap": {
+    "name": "Bukit Batok Nature Park",
+    "postal": null,
+    "lat": 1.35014,
+    "lng": 103.764197,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰海滨公园",
+   "zh_trad": "兀蘭海濱公園",
+   "pinyin": "wu lan hai bin gong yuan",
+   "english_query": "Woodlands Waterfront Park",
+   "onemap": {
+    "name": "Woodlands Waterfront Park",
+    "postal": null,
+    "lat": 1.453804,
+    "lng": 103.781618,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛蓄水池公园",
+   "zh_trad": "勿洛蓄水池公園",
+   "pinyin": "wu luo xu shui chi gong yuan",
+   "english_query": "Bedok Reservoir Park",
+   "onemap": {
+    "name": "Bedok Reservoir Park",
+    "postal": null,
+    "lat": 1.339104,
+    "lng": 103.922535,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "西海岸公园",
+   "zh_trad": "西海岸公園",
+   "pinyin": "xi hai an gong yuan",
+   "english_query": "West Coast Park",
+   "onemap": {
+    "name": "West Coast Park",
+    "postal": null,
+    "lat": 1.296715,
+    "lng": 103.762725,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "小桂林",
+   "pinyin": "xiao gui lin",
+   "english_query": "Bukit Batok Town Park",
+   "onemap": {
+    "name": "Bukit Batok Town Park",
+    "postal": null,
+    "lat": 1.357579,
+    "lng": 103.755727,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "星和园",
+   "zh_trad": "星和園",
+   "pinyin": "xing he yuan",
+   "english_query": "Japanese Garden",
+   "onemap": {
+    "name": "Japanese Garden",
+    "postal": null,
+    "lat": 1.335656,
+    "lng": 103.731325,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "义顺公园",
+   "zh_trad": "義順公園",
+   "pinyin": "yi shun gong yuan",
+   "english_query": "Yishun Park",
+   "onemap": {
+    "name": "Yishun Park",
+    "postal": null,
+    "lat": 1.424488,
+    "lng": 103.842483,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊湖花园",
+   "zh_trad": "裕廊湖花園",
+   "pinyin": "yu lang hu hua yuan",
+   "english_query": "Jurong Lake Gardens",
+   "onemap": {
+    "name": "Passion Wave @ Jurong Lake Gardens",
+    "postal": "618662",
+    "lat": 1.33936,
+    "lng": 103.727299,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "note": "well-known usage; no written source checked",
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊中央公园",
+   "zh_trad": "裕廊中央公園",
+   "pinyin": "yu lang zhong yang gong yuan",
+   "english_query": "Jurong Central Park",
+   "onemap": {
+    "name": "Jurong Central Park",
+    "postal": null,
+    "lat": 1.338111,
+    "lng": 103.707922,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "战争纪念公园",
+   "zh_trad": "戰爭紀念公園",
+   "pinyin": "zhan zheng ji nian gong yuan",
+   "english_query": "War Memorial Park",
+   "onemap": {
+    "name": "War Memorial Park",
+    "postal": null,
+    "lat": 1.292837,
+    "lng": 103.854824,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜海滩公园",
+   "zh_trad": "樟宜海灘公園",
+   "pinyin": "zhang yi hai tan gong yuan",
+   "english_query": "Changi Beach Park",
+   "onemap": {
+    "name": "Changi Beach Park",
+    "postal": null,
+    "lat": 1.382729,
+    "lng": 104.001982,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜木板道",
+   "pinyin": "zhang yi mu ban dao",
+   "english_query": "Changi Boardwalk",
+   "onemap": {
+    "name": "Changi West Boardwalk (Changi Bc)",
+    "postal": null,
+    "lat": 1.390215,
+    "lng": 103.975933,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "直落布兰雅山公园",
+   "zh_trad": "直落布蘭雅山公園",
+   "pinyin": "zhi luo bu lan ya shan gong yuan",
+   "english_query": "Telok Blangah Hill Park",
+   "onemap": {
+    "name": "Telok Blangah Hill Park",
+    "postal": null,
+    "lat": 1.278845,
+    "lng": 103.810545,
+    "match": "exact"
+   },
+   "category": "park",
+   "source": [
+    {
+     "title": "researcher knowledge (no list source)",
+     "url": null
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "阿裕尼路",
+   "pinyin": "a yu ni lu",
+   "english_query": "Aljunied Road",
+   "onemap": {
+    "name": "Aljunied Road",
+    "postal": null,
+    "lat": 1.322313,
+    "lng": 103.881475,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "安顺路",
+   "zh_trad": "安順路",
+   "pinyin": "an shun lu",
+   "english_query": "Anson Road",
+   "onemap": {
+    "name": "Anson Road",
+    "postal": null,
+    "lat": 1.274622,
+    "lng": 103.845525,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    },
+    {
+     "title": "zh.wikipedia 安顺路",
+     "url": "https://zh.wikipedia.org/wiki/%E5%AE%89%E9%A1%BA%E8%B7%AF"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "巴西立1道",
+   "pinyin": "ba xi li 1 dao",
+   "english_query": "Pasir Ris Avenue 1",
+   "onemap": {
+    "name": "Pasir Ris Beach Park",
+    "postal": "519668",
+    "lat": 1.380472,
+    "lng": 103.945023,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "巴西立3道",
+   "pinyin": "ba xi li 3 dao",
+   "english_query": "Pasir Ris Avenue 3",
+   "onemap": {
+    "name": "Pasir Ris Beach Park",
+    "postal": "519670",
+    "lat": 1.380538,
+    "lng": 103.94504,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "巴西立5道",
+   "pinyin": "ba xi li 5 dao",
+   "english_query": "Pasir Ris Avenue 5",
+   "onemap": {
+    "name": "Pasir Ris Beach Park",
+    "postal": "519672",
+    "lat": 1.380604,
+    "lng": 103.945003,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "巴耶利峇环路",
+   "zh_trad": "巴耶利峇環路",
+   "pinyin": "ba ye li ba huan lu",
+   "english_query": "Circuit Road",
+   "onemap": {
+    "name": "Circuit Road",
+    "postal": null,
+    "lat": 1.326065,
+    "lng": 103.888433,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "碧山1道",
+   "pinyin": "bi shan 1 dao",
+   "english_query": "Bishan Avenue 1",
+   "onemap": {
+    "name": "Bishan Depot (SMRT)",
+    "postal": "579991",
+    "lat": 1.355359,
+    "lng": 103.853977,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "碧山3道",
+   "pinyin": "bi shan 3 dao",
+   "english_query": "Bishan Avenue 3",
+   "onemap": null,
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "碧山5道",
+   "pinyin": "bi shan 5 dao",
+   "english_query": "Bishan Avenue 5",
+   "onemap": null,
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "note": "no OneMap match for english_query",
+   "confidence": "low"
+  },
+  {
+   "zh": "碧山街",
+   "pinyin": "bi shan jie",
+   "english_query": "Bishan Street 11",
+   "onemap": {
+    "name": "Bishan Street 11",
+    "postal": null,
+    "lat": 1.346595,
+    "lng": 103.852211,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "蔡厝港1道",
+   "pinyin": "cai cuo gang 1 dao",
+   "english_query": "Choa Chu Kang Avenue 1",
+   "onemap": {
+    "name": "Choa Chu Kang Avenue 1",
+    "postal": null,
+    "lat": 1.376662,
+    "lng": 103.745382,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "蔡厝港3道",
+   "pinyin": "cai cuo gang 3 dao",
+   "english_query": "Choa Chu Kang Avenue 3",
+   "onemap": {
+    "name": "Choa Chu Kang Avenue 3",
+    "postal": null,
+    "lat": 1.377334,
+    "lng": 103.737256,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "蔡厝港5道",
+   "pinyin": "cai cuo gang 5 dao",
+   "english_query": "Choa Chu Kang Avenue 5",
+   "onemap": {
+    "name": "Choa Chu Kang Avenue 5",
+    "postal": null,
+    "lat": 1.375543,
+    "lng": 103.739328,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑1巷",
+   "zh_trad": "大巴窯1巷",
+   "pinyin": "da ba yao 1 xiang",
+   "english_query": "Lorong 1 Toa Payoh",
+   "onemap": {
+    "name": "Lorong 1 Toa Payoh",
+    "postal": null,
+    "lat": 1.336988,
+    "lng": 103.843534,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑2巷",
+   "zh_trad": "大巴窯2巷",
+   "pinyin": "da ba yao 2 xiang",
+   "english_query": "Lorong 2 Toa Payoh",
+   "onemap": {
+    "name": "Lorong 2 Toa Payoh",
+    "postal": null,
+    "lat": 1.329582,
+    "lng": 103.846747,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑4巷",
+   "zh_trad": "大巴窯4巷",
+   "pinyin": "da ba yao 4 xiang",
+   "english_query": "Lorong 4 Toa Payoh",
+   "onemap": {
+    "name": "Lorong 4 Toa Payoh",
+    "postal": null,
+    "lat": 1.335559,
+    "lng": 103.85074,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑5巷",
+   "zh_trad": "大巴窯5巷",
+   "pinyin": "da ba yao 5 xiang",
+   "english_query": "Lorong 5 Toa Payoh",
+   "onemap": {
+    "name": "Lorong 5 Toa Payoh",
+    "postal": null,
+    "lat": 1.336619,
+    "lng": 103.85268,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑6巷",
+   "zh_trad": "大巴窯6巷",
+   "pinyin": "da ba yao 6 xiang",
+   "english_query": "Lorong 6 Toa Payoh",
+   "onemap": {
+    "name": "Lorong 6 Toa Payoh",
+    "postal": null,
+    "lat": 1.338853,
+    "lng": 103.852601,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑7巷",
+   "zh_trad": "大巴窯7巷",
+   "pinyin": "da ba yao 7 xiang",
+   "english_query": "Lorong 7 Toa Payoh",
+   "onemap": {
+    "name": "Lorong 7 Toa Payoh",
+    "postal": null,
+    "lat": 1.337405,
+    "lng": 103.856374,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑8巷",
+   "zh_trad": "大巴窯8巷",
+   "pinyin": "da ba yao 8 xiang",
+   "english_query": "Lorong 8 Toa Payoh",
+   "onemap": {
+    "name": "Lorong 8 Toa Payoh",
+    "postal": null,
+    "lat": 1.339809,
+    "lng": 103.856447,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "大巴窑中心",
+   "zh_trad": "大巴窯中心",
+   "pinyin": "da ba yao zhong xin",
+   "english_query": "Toa Payoh Central",
+   "onemap": {
+    "name": "Toa Payoh Central",
+    "postal": "310177",
+    "lat": 1.3339,
+    "lng": 103.848855,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼1道",
+   "zh_trad": "淡濱尼1道",
+   "pinyin": "dan bin ni 1 dao",
+   "english_query": "Tampines Avenue 1",
+   "onemap": {
+    "name": "Tampines Avenue 1",
+    "postal": null,
+    "lat": 1.346335,
+    "lng": 103.93398,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼3道",
+   "zh_trad": "淡濱尼3道",
+   "pinyin": "dan bin ni 3 dao",
+   "english_query": "Tampines Avenue 3",
+   "onemap": {
+    "name": "Tampines Avenue 3",
+    "postal": null,
+    "lat": 1.349898,
+    "lng": 103.933997,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼5道",
+   "zh_trad": "淡濱尼5道",
+   "pinyin": "dan bin ni 5 dao",
+   "english_query": "Tampines Avenue 5",
+   "onemap": {
+    "name": "Tampines Avenue 5",
+    "postal": null,
+    "lat": 1.35052,
+    "lng": 103.941525,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "淡滨尼中心",
+   "zh_trad": "淡濱尼中心",
+   "pinyin": "dan bin ni zhong xin",
+   "english_query": "Tampines Central 1",
+   "onemap": {
+    "name": "Tampines Central 1",
+    "postal": null,
+    "lat": 1.354551,
+    "lng": 103.945303,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "丹戎巴葛路",
+   "pinyin": "dan rong ba ge lu",
+   "english_query": "Tanjong Pagar Road",
+   "onemap": {
+    "name": "Tanjong Pagar Road",
+    "postal": null,
+    "lat": 1.276572,
+    "lng": 103.843441,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "荷兰通道",
+   "zh_trad": "荷蘭通道",
+   "pinyin": "he lan tong dao",
+   "english_query": "Holland Drive",
+   "onemap": {
+    "name": "Holland Drive",
+    "postal": null,
+    "lat": 1.309827,
+    "lng": 103.792863,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "宏茂桥1道",
+   "zh_trad": "宏茂橋1道",
+   "pinyin": "hong mao qiao 1 dao",
+   "english_query": "Ang Mo Kio Avenue 1",
+   "onemap": {
+    "name": "Ang Mo Kio Avenue 1",
+    "postal": null,
+    "lat": 1.363707,
+    "lng": 103.847236,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "宏茂桥3道",
+   "zh_trad": "宏茂橋3道",
+   "pinyin": "hong mao qiao 3 dao",
+   "english_query": "Ang Mo Kio Avenue 3",
+   "onemap": {
+    "name": "Ang Mo Kio Avenue 3",
+    "postal": null,
+    "lat": 1.369306,
+    "lng": 103.856036,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "宏茂桥5道",
+   "zh_trad": "宏茂橋5道",
+   "pinyin": "hong mao qiao 5 dao",
+   "english_query": "Ang Mo Kio Avenue 5",
+   "onemap": {
+    "name": "Ang Mo Kio Avenue 5",
+    "postal": null,
+    "lat": 1.375825,
+    "lng": 103.855704,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "后港1道",
+   "zh_trad": "後港1道",
+   "pinyin": "hou gang 1 dao",
+   "english_query": "Hougang Avenue 1",
+   "onemap": {
+    "name": "Hougang Avenue 1",
+    "postal": null,
+    "lat": 1.356643,
+    "lng": 103.889829,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "后港3道",
+   "zh_trad": "後港3道",
+   "pinyin": "hou gang 3 dao",
+   "english_query": "Hougang Avenue 3",
+   "onemap": {
+    "name": "Hougang Avenue 3",
+    "postal": null,
+    "lat": 1.352635,
+    "lng": 103.890757,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "后港5道",
+   "zh_trad": "後港5道",
+   "pinyin": "hou gang 5 dao",
+   "english_query": "Hougang Avenue 5",
+   "onemap": {
+    "name": "Hougang Avenue 5",
+    "postal": null,
+    "lat": 1.367423,
+    "lng": 103.896263,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "后港中心",
+   "zh_trad": "後港中心",
+   "pinyin": "hou gang zhong xin",
+   "english_query": "Hougang Central",
+   "onemap": {
+    "name": "Hougang Central",
+    "postal": null,
+    "lat": 1.37134,
+    "lng": 103.892187,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "黄埔路",
+   "zh_trad": "黃埔路",
+   "pinyin": "huang pu lu",
+   "english_query": "Whampoa Drive",
+   "onemap": {
+    "name": "Whampoa Drive",
+    "postal": null,
+    "lat": 1.323418,
+    "lng": 103.856382,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "金文泰1道",
+   "pinyin": "jin wen tai 1 dao",
+   "english_query": "Clementi Avenue 1",
+   "onemap": {
+    "name": "Clementi Avenue 1",
+    "postal": null,
+    "lat": 1.310076,
+    "lng": 103.76836,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "金文泰3道",
+   "pinyin": "jin wen tai 3 dao",
+   "english_query": "Clementi Avenue 3",
+   "onemap": {
+    "name": "Clementi Avenue 3",
+    "postal": null,
+    "lat": 1.313803,
+    "lng": 103.763464,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "金文泰5道",
+   "pinyin": "jin wen tai 5 dao",
+   "english_query": "Clementi Avenue 5",
+   "onemap": {
+    "name": "Clementi Avenue 5",
+    "postal": null,
+    "lat": 1.317221,
+    "lng": 103.767858,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "罗弄泉路",
+   "zh_trad": "羅弄泉路",
+   "pinyin": "luo nong quan lu",
+   "english_query": "Lorong Chuan",
+   "onemap": {
+    "name": "Lorong Chuan",
+    "postal": null,
+    "lat": 1.35126,
+    "lng": 103.862219,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "马西岭通道",
+   "zh_trad": "馬西嶺通道",
+   "pinyin": "ma xi ling tong dao",
+   "english_query": "Marsiling Drive",
+   "onemap": {
+    "name": "Marsiling Drive",
+    "postal": null,
+    "lat": 1.442352,
+    "lng": 103.774944,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "麦波申路",
+   "zh_trad": "麥波申路",
+   "pinyin": "mai bo shen lu",
+   "english_query": "MacPherson Road",
+   "onemap": {
+    "name": "Macpherson Road",
+    "postal": null,
+    "lat": 1.331227,
+    "lng": 103.878926,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "明地迷亚路",
+   "zh_trad": "明地迷亞路",
+   "pinyin": "ming di mi ya lu",
+   "english_query": "Bendemeer Road",
+   "onemap": {
+    "name": "Bendemeer Road",
+    "postal": null,
+    "lat": 1.320664,
+    "lng": 103.86527,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "女皇道",
+   "pinyin": "nv huang dao",
+   "english_query": "Queensway",
+   "onemap": {
+    "name": "Queensway Canopy",
+    "postal": "140206",
+    "lat": 1.291752,
+    "lng": 103.799474,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    },
+    {
+     "title": "zh.wikipedia 女皇道 (en: Queensway)",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A5%B3%E7%9A%87%E9%81%93"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "惹兰苏丹",
+   "zh_trad": "惹蘭蘇丹",
+   "pinyin": "re lan su dan",
+   "english_query": "Jalan Sultan",
+   "onemap": {
+    "name": "Jalan Sultan",
+    "postal": null,
+    "lat": 1.303695,
+    "lng": 103.860997,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "如切路",
+   "pinyin": "ru qie lu",
+   "english_query": "Joo Chiat Road",
+   "onemap": {
+    "name": "Joo Chiat Road",
+    "postal": null,
+    "lat": 1.309883,
+    "lng": 103.90205,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "实龙岗北道",
+   "zh_trad": "實龍崗北道",
+   "pinyin": "shi long gang bei dao",
+   "english_query": "Serangoon North Avenue 1",
+   "onemap": {
+    "name": "Serangoon North Avenue 1",
+    "postal": null,
+    "lat": 1.366472,
+    "lng": 103.873252,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "实龙岗上段路",
+   "zh_trad": "實龍崗上段路",
+   "pinyin": "shi long gang shang duan lu",
+   "english_query": "Upper Serangoon Road",
+   "onemap": {
+    "name": "Upper Serangoon Road",
+    "postal": null,
+    "lat": 1.357784,
+    "lng": 103.882566,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "实乞纳路",
+   "zh_trad": "實乞納路",
+   "pinyin": "shi qi na lu",
+   "english_query": "Siglap Road",
+   "onemap": {
+    "name": "Siglap Road",
+    "postal": null,
+    "lat": 1.31093,
+    "lng": 103.925098,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉巴督1道",
+   "pinyin": "wu ji ba du 1 dao",
+   "english_query": "Bukit Batok Avenue 1",
+   "onemap": {
+    "name": "Bukit Batok Avenue 1",
+    "postal": null,
+    "lat": 1.346008,
+    "lng": 103.74705,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉巴督3道",
+   "pinyin": "wu ji ba du 3 dao",
+   "english_query": "Bukit Batok Avenue 3",
+   "onemap": {
+    "name": "Bukit Batok East Avenue 3",
+    "postal": null,
+    "lat": 1.340774,
+    "lng": 103.759612,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉巴督5道",
+   "pinyin": "wu ji ba du 5 dao",
+   "english_query": "Bukit Batok Avenue 5",
+   "onemap": {
+    "name": "Bukit Batok East Avenue 5",
+    "postal": null,
+    "lat": 1.353366,
+    "lng": 103.754921,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "武吉知马上段路",
+   "zh_trad": "武吉知馬上段路",
+   "pinyin": "wu ji zhi ma shang duan lu",
+   "english_query": "Upper Bukit Timah Road",
+   "onemap": {
+    "name": "Upper Bukit Timah Road",
+    "postal": null,
+    "lat": 1.358454,
+    "lng": 103.767487,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰1道",
+   "zh_trad": "兀蘭1道",
+   "pinyin": "wu lan 1 dao",
+   "english_query": "Woodlands Avenue 1",
+   "onemap": {
+    "name": "Woodlands Avenue 1",
+    "postal": null,
+    "lat": 1.431549,
+    "lng": 103.785281,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰3道",
+   "zh_trad": "兀蘭3道",
+   "pinyin": "wu lan 3 dao",
+   "english_query": "Woodlands Avenue 3",
+   "onemap": {
+    "name": "Woodlands Avenue 3",
+    "postal": null,
+    "lat": 1.432215,
+    "lng": 103.773135,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "兀兰5道",
+   "zh_trad": "兀蘭5道",
+   "pinyin": "wu lan 5 dao",
+   "english_query": "Woodlands Avenue 5",
+   "onemap": {
+    "name": "Woodlands Avenue 5",
+    "postal": null,
+    "lat": 1.439089,
+    "lng": 103.783629,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛北1道",
+   "pinyin": "wu luo bei 1 dao",
+   "english_query": "Bedok North Avenue 1",
+   "onemap": {
+    "name": "Bedok North Avenue 1",
+    "postal": null,
+    "lat": 1.326524,
+    "lng": 103.926898,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛北3道",
+   "pinyin": "wu luo bei 3 dao",
+   "english_query": "Bedok North Avenue 3",
+   "onemap": {
+    "name": "Bedok North Avenue 3",
+    "postal": null,
+    "lat": 1.33127,
+    "lng": 103.934339,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛北5道",
+   "pinyin": "wu luo bei 5 dao",
+   "english_query": "Bedok North Avenue 5",
+   "onemap": {
+    "name": "Bedok Diversion 5",
+    "postal": null,
+    "lat": 1.33675,
+    "lng": 103.933361,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛北路",
+   "pinyin": "wu luo bei lu",
+   "english_query": "Bedok North Road",
+   "onemap": {
+    "name": "Bedok North Road",
+    "postal": null,
+    "lat": 1.330608,
+    "lng": 103.930375,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "勿洛南路",
+   "pinyin": "wu luo nan lu",
+   "english_query": "Bedok South Road",
+   "onemap": {
+    "name": "Bedok South Road",
+    "postal": null,
+    "lat": 1.320292,
+    "lng": 103.93791,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "芽笼1巷",
+   "zh_trad": "芽籠1巷",
+   "pinyin": "ya long 1 xiang",
+   "english_query": "Lorong 1 Geylang",
+   "onemap": {
+    "name": "Lorong 1 Geylang",
+    "postal": null,
+    "lat": 1.312753,
+    "lng": 103.871556,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "义顺1道",
+   "zh_trad": "義順1道",
+   "pinyin": "yi shun 1 dao",
+   "english_query": "Yishun Avenue 1",
+   "onemap": {
+    "name": "Yishun Avenue 1",
+    "postal": null,
+    "lat": 1.417453,
+    "lng": 103.84603,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "义顺3道",
+   "zh_trad": "義順3道",
+   "pinyin": "yi shun 3 dao",
+   "english_query": "Yishun Avenue 3",
+   "onemap": {
+    "name": "Yishun Avenue 3",
+    "postal": null,
+    "lat": 1.423701,
+    "lng": 103.829929,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "义顺5道",
+   "zh_trad": "義順5道",
+   "pinyin": "yi shun 5 dao",
+   "english_query": "Yishun Avenue 5",
+   "onemap": {
+    "name": "Yishun Avenue 5",
+    "postal": null,
+    "lat": 1.430439,
+    "lng": 103.831069,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "义顺环路",
+   "zh_trad": "義順環路",
+   "pinyin": "yi shun huan lu",
+   "english_query": "Yishun Ring Road",
+   "onemap": {
+    "name": "Yishun Ring Road",
+    "postal": null,
+    "lat": 1.426127,
+    "lng": 103.832079,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "友诺士通道",
+   "zh_trad": "友諾士通道",
+   "pinyin": "you nuo shi tong dao",
+   "english_query": "Eunos Crescent",
+   "onemap": {
+    "name": "Eunos Crescent",
+    "postal": null,
+    "lat": 1.321525,
+    "lng": 103.903634,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊西1道",
+   "pinyin": "yu lang xi 1 dao",
+   "english_query": "Jurong West Avenue 1",
+   "onemap": {
+    "name": "Jurong West Avenue 1",
+    "postal": null,
+    "lat": 1.351095,
+    "lng": 103.721304,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊西3道",
+   "pinyin": "yu lang xi 3 dao",
+   "english_query": "Jurong West Avenue 3",
+   "onemap": {
+    "name": "Jurong West Avenue 3",
+    "postal": null,
+    "lat": 1.350924,
+    "lng": 103.703454,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊西5道",
+   "pinyin": "yu lang xi 5 dao",
+   "english_query": "Jurong West Avenue 5",
+   "onemap": {
+    "name": "Jurong West Avenue 5",
+    "postal": null,
+    "lat": 1.346564,
+    "lng": 103.696893,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "裕廊西52街",
+   "pinyin": "yu lang xi 52 jie",
+   "english_query": "Jurong West Street 52",
+   "onemap": {
+    "name": "Jurong West Street 52",
+    "postal": null,
+    "lat": 1.348362,
+    "lng": 103.717662,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "樟宜路上段",
+   "pinyin": "zhang yi lu shang duan",
+   "english_query": "Upper Changi Road",
+   "onemap": {
+    "name": "Upper Changi Road",
+    "postal": null,
+    "lat": 1.337484,
+    "lng": 103.959662,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "zh": "中峇鲁路",
+   "zh_trad": "中峇魯路",
+   "pinyin": "zhong ba lu lu",
+   "english_query": "Tiong Bahru Road",
+   "onemap": {
+    "name": "Tiong Bahru Road",
+    "postal": null,
+    "lat": 1.284881,
+    "lng": 103.834043,
+    "match": "exact"
+   },
+   "category": "road",
+   "source": [
+    {
+     "title": "derived: town zh + road generic (道 Avenue, 巷 Lorong, 街 Street, 路 Road), Lianhe Zaobao usage; generics per en.wikipedia Road names in Singapore",
+     "url": "https://en.wikipedia.org/wiki/Road_names_in_Singapore"
+    }
+   ],
+   "confidence": "low"
+  }
+ ]
+}
