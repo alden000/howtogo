@@ -1,0 +1,1323 @@
+{
+ "_about": "Typo / homophone / look-alike test set for the 1.3 typo-tolerance work. Elders type Chinese characters with a pinyin IME (wrong same-sound char) or handwriting (look-alike char). kind: same_sound (identical toneless pinyin), near_sound (Singapore-Mandarin mergers: z/zh, c/ch, s/sh, an/ang, en/eng, in/ing, n/l, f/h, plus old transliterations), lookalike (handwriting). status: observed (with source) or constructed by the researcher. Entries with \"control\" in detail should NOT be matched.",
+ "generated": "2026-11-24",
+ "counts": {
+  "same_sound": 65,
+  "near_sound": 46,
+  "lookalike": 34
+ },
+ "entries": [
+  {
+   "typed": "宏茂乔",
+   "intended": "宏茂桥",
+   "kind": "same_sound",
+   "detail": "乔/桥 qiao",
+   "typed_pinyin": "hong mao qiao",
+   "intended_pinyin": "hong mao qiao",
+   "status": "observed",
+   "source": "Director brief 2026-11-24 (owner examples)"
+  },
+  {
+   "typed": "红茂桥",
+   "intended": "宏茂桥",
+   "kind": "same_sound",
+   "detail": "红/宏 hong",
+   "typed_pinyin": "hong mao qiao",
+   "intended_pinyin": "hong mao qiao",
+   "status": "constructed"
+  },
+  {
+   "typed": "洪茂桥",
+   "intended": "宏茂桥",
+   "kind": "same_sound",
+   "detail": "洪/宏 hong",
+   "typed_pinyin": "hong mao qiao",
+   "intended_pinyin": "hong mao qiao",
+   "status": "constructed"
+  },
+  {
+   "typed": "宏贸桥",
+   "intended": "宏茂桥",
+   "kind": "same_sound",
+   "detail": "贸/茂 mao",
+   "typed_pinyin": "hong mao qiao",
+   "intended_pinyin": "hong mao qiao",
+   "status": "constructed"
+  },
+  {
+   "typed": "大八窑",
+   "intended": "大巴窑",
+   "kind": "same_sound",
+   "detail": "八/巴 ba",
+   "typed_pinyin": "da ba yao",
+   "intended_pinyin": "da ba yao",
+   "status": "observed",
+   "source": "Director brief 2026-11-24 (owner examples)"
+  },
+  {
+   "typed": "大巴摇",
+   "intended": "大巴窑",
+   "kind": "same_sound",
+   "detail": "摇/窑 yao",
+   "typed_pinyin": "da ba yao",
+   "intended_pinyin": "da ba yao",
+   "status": "constructed"
+  },
+  {
+   "typed": "大吧窑",
+   "intended": "大巴窑",
+   "kind": "same_sound",
+   "detail": "吧/巴 ba",
+   "typed_pinyin": "da ba yao",
+   "intended_pinyin": "da ba yao",
+   "status": "constructed"
+  },
+  {
+   "typed": "勿落",
+   "intended": "勿洛",
+   "kind": "same_sound",
+   "detail": "落/洛 luo",
+   "typed_pinyin": "wu luo",
+   "intended_pinyin": "wu luo",
+   "status": "constructed"
+  },
+  {
+   "typed": "物洛",
+   "intended": "勿洛",
+   "kind": "same_sound",
+   "detail": "物/勿 wu",
+   "typed_pinyin": "wu luo",
+   "intended_pinyin": "wu luo",
+   "status": "constructed"
+  },
+  {
+   "typed": "淡宾尼",
+   "intended": "淡滨尼",
+   "kind": "same_sound",
+   "detail": "宾/滨 bin",
+   "typed_pinyin": "dan bin ni",
+   "intended_pinyin": "dan bin ni",
+   "status": "constructed"
+  },
+  {
+   "typed": "淡滨泥",
+   "intended": "淡滨尼",
+   "kind": "same_sound",
+   "detail": "泥/尼 ni",
+   "typed_pinyin": "dan bin ni",
+   "intended_pinyin": "dan bin ni",
+   "status": "constructed"
+  },
+  {
+   "typed": "宜顺",
+   "intended": "义顺",
+   "kind": "same_sound",
+   "detail": "宜/义 yi",
+   "typed_pinyin": "yi shun",
+   "intended_pinyin": "yi shun",
+   "status": "constructed"
+  },
+  {
+   "typed": "意顺",
+   "intended": "义顺",
+   "kind": "same_sound",
+   "detail": "意/义 yi",
+   "typed_pinyin": "yi shun",
+   "intended_pinyin": "yi shun",
+   "status": "constructed"
+  },
+  {
+   "typed": "乌兰",
+   "intended": "兀兰",
+   "kind": "same_sound",
+   "detail": "乌/兀 wu",
+   "typed_pinyin": "wu lan",
+   "intended_pinyin": "wu lan",
+   "status": "constructed"
+  },
+  {
+   "typed": "屋兰",
+   "intended": "兀兰",
+   "kind": "same_sound",
+   "detail": "屋/兀 wu",
+   "typed_pinyin": "wu lan",
+   "intended_pinyin": "wu lan",
+   "status": "constructed"
+  },
+  {
+   "typed": "菜厝港",
+   "intended": "蔡厝港",
+   "kind": "same_sound",
+   "detail": "菜/蔡 cai",
+   "typed_pinyin": "cai cuo gang",
+   "intended_pinyin": "cai cuo gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "蔡错港",
+   "intended": "蔡厝港",
+   "kind": "same_sound",
+   "detail": "错/厝 cuo",
+   "typed_pinyin": "cai cuo gang",
+   "intended_pinyin": "cai cuo gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "裕郎东",
+   "intended": "裕廊东",
+   "kind": "same_sound",
+   "detail": "郎/廊 lang",
+   "typed_pinyin": "yu lang dong",
+   "intended_pinyin": "yu lang dong",
+   "status": "constructed"
+  },
+  {
+   "typed": "玉廊东",
+   "intended": "裕廊东",
+   "kind": "same_sound",
+   "detail": "玉/裕 yu",
+   "typed_pinyin": "yu lang dong",
+   "intended_pinyin": "yu lang dong",
+   "status": "constructed"
+  },
+  {
+   "typed": "金文太",
+   "intended": "金文泰",
+   "kind": "same_sound",
+   "detail": "太/泰 tai",
+   "typed_pinyin": "jin wen tai",
+   "intended_pinyin": "jin wen tai",
+   "status": "constructed"
+  },
+  {
+   "typed": "金文台",
+   "intended": "金文泰",
+   "kind": "same_sound",
+   "detail": "台/泰 tai",
+   "typed_pinyin": "jin wen tai",
+   "intended_pinyin": "jin wen tai",
+   "status": "constructed"
+  },
+  {
+   "typed": "盛岗",
+   "intended": "盛港",
+   "kind": "same_sound",
+   "detail": "岗/港 gang",
+   "typed_pinyin": "sheng gang",
+   "intended_pinyin": "sheng gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "实龙港",
+   "intended": "实龙岗",
+   "kind": "same_sound",
+   "detail": "港/岗 gang",
+   "typed_pinyin": "shi long gang",
+   "intended_pinyin": "shi long gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "石龙岗",
+   "intended": "实龙岗",
+   "kind": "same_sound",
+   "detail": "石/实 shi",
+   "typed_pinyin": "shi long gang",
+   "intended_pinyin": "shi long gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "傍鹅",
+   "intended": "榜鹅",
+   "kind": "same_sound",
+   "detail": "傍/榜 bang",
+   "typed_pinyin": "bang e",
+   "intended_pinyin": "bang e",
+   "status": "constructed"
+  },
+  {
+   "typed": "榜额",
+   "intended": "榜鹅",
+   "kind": "same_sound",
+   "detail": "额/鹅 e",
+   "typed_pinyin": "bang e",
+   "intended_pinyin": "bang e",
+   "status": "constructed"
+  },
+  {
+   "typed": "巴西利",
+   "intended": "巴西立",
+   "kind": "same_sound",
+   "detail": "利/立 li",
+   "typed_pinyin": "ba xi li",
+   "intended_pinyin": "ba xi li",
+   "status": "constructed"
+  },
+  {
+   "typed": "武吉巴肚",
+   "intended": "武吉巴督",
+   "kind": "same_sound",
+   "detail": "肚/督 du",
+   "typed_pinyin": "wu ji ba du",
+   "intended_pinyin": "wu ji ba du",
+   "status": "constructed"
+  },
+  {
+   "typed": "武吉知码",
+   "intended": "武吉知马",
+   "kind": "same_sound",
+   "detail": "码/马 ma",
+   "typed_pinyin": "wu ji zhi ma",
+   "intended_pinyin": "wu ji zhi ma",
+   "status": "constructed"
+  },
+  {
+   "typed": "武吉班壤",
+   "intended": "武吉班让",
+   "kind": "same_sound",
+   "detail": "壤/让 rang",
+   "typed_pinyin": "wu ji ban rang",
+   "intended_pinyin": "wu ji ban rang",
+   "status": "constructed"
+  },
+  {
+   "typed": "乌结路",
+   "intended": "乌节路",
+   "kind": "same_sound",
+   "detail": "结/节 jie",
+   "typed_pinyin": "wu jie lu",
+   "intended_pinyin": "wu jie lu",
+   "status": "constructed"
+  },
+  {
+   "typed": "芽龙",
+   "intended": "芽笼",
+   "kind": "same_sound",
+   "detail": "龙/笼 long",
+   "typed_pinyin": "ya long",
+   "intended_pinyin": "ya long",
+   "status": "constructed"
+  },
+  {
+   "typed": "丹戎巴格",
+   "intended": "丹戎巴葛",
+   "kind": "same_sound",
+   "detail": "格/葛 ge",
+   "typed_pinyin": "dan rong ba ge",
+   "intended_pinyin": "dan rong ba ge",
+   "status": "constructed"
+  },
+  {
+   "typed": "竹角",
+   "intended": "竹脚",
+   "kind": "same_sound",
+   "detail": "角/脚 jiao",
+   "typed_pinyin": "zhu jiao",
+   "intended_pinyin": "zhu jiao",
+   "status": "constructed"
+  },
+  {
+   "typed": "陈督生",
+   "intended": "陈笃生",
+   "kind": "same_sound",
+   "detail": "督/笃 du",
+   "typed_pinyin": "chen du sheng",
+   "intended_pinyin": "chen du sheng",
+   "status": "constructed"
+  },
+  {
+   "typed": "陈笃声",
+   "intended": "陈笃生",
+   "kind": "same_sound",
+   "detail": "声/生 sheng",
+   "typed_pinyin": "chen du sheng",
+   "intended_pinyin": "chen du sheng",
+   "status": "constructed"
+  },
+  {
+   "typed": "丘德拔",
+   "intended": "邱德拔",
+   "kind": "same_sound",
+   "detail": "丘/邱 qiu",
+   "typed_pinyin": "qiu de ba",
+   "intended_pinyin": "qiu de ba",
+   "status": "constructed"
+  },
+  {
+   "typed": "黄庭方",
+   "intended": "黄廷方",
+   "kind": "same_sound",
+   "detail": "庭/廷 ting",
+   "typed_pinyin": "huang ting fang",
+   "intended_pinyin": "huang ting fang",
+   "status": "constructed"
+  },
+  {
+   "typed": "中洋医院",
+   "intended": "中央医院",
+   "kind": "same_sound",
+   "detail": "洋/央 yang",
+   "typed_pinyin": "zhong yang yi yuan",
+   "intended_pinyin": "zhong yang yi yuan",
+   "status": "constructed"
+  },
+  {
+   "typed": "巴杀",
+   "intended": "巴刹",
+   "kind": "same_sound",
+   "detail": "杀/刹 sha",
+   "typed_pinyin": "ba sha",
+   "intended_pinyin": "ba sha",
+   "status": "constructed"
+  },
+  {
+   "typed": "老巴沙",
+   "intended": "老巴刹",
+   "kind": "same_sound",
+   "detail": "沙/刹 sha",
+   "typed_pinyin": "lao ba sha",
+   "intended_pinyin": "lao ba sha",
+   "status": "constructed"
+  },
+  {
+   "typed": "三巴望",
+   "intended": "三巴旺",
+   "kind": "same_sound",
+   "detail": "望/旺 wang",
+   "typed_pinyin": "san ba wang",
+   "intended_pinyin": "san ba wang",
+   "status": "constructed"
+  },
+  {
+   "typed": "马林白列",
+   "intended": "马林百列",
+   "kind": "same_sound",
+   "detail": "白/百 bai",
+   "typed_pinyin": "ma lin bai lie",
+   "intended_pinyin": "ma lin bai lie",
+   "status": "constructed"
+  },
+  {
+   "typed": "实里打",
+   "intended": "实里达",
+   "kind": "same_sound",
+   "detail": "打/达 da",
+   "typed_pinyin": "shi li da",
+   "intended_pinyin": "shi li da",
+   "status": "constructed"
+  },
+  {
+   "typed": "文里",
+   "intended": "文礼",
+   "kind": "same_sound",
+   "detail": "里/礼 li",
+   "typed_pinyin": "wen li",
+   "intended_pinyin": "wen li",
+   "status": "constructed"
+  },
+  {
+   "typed": "扬厝港",
+   "intended": "杨厝港",
+   "kind": "same_sound",
+   "detail": "扬/杨 yang",
+   "typed_pinyin": "yang cuo gang",
+   "intended_pinyin": "yang cuo gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "汤深",
+   "intended": "汤申",
+   "kind": "same_sound",
+   "detail": "深/申 shen",
+   "typed_pinyin": "tang shen",
+   "intended_pinyin": "tang shen",
+   "status": "constructed"
+  },
+  {
+   "typed": "壁山",
+   "intended": "碧山",
+   "kind": "same_sound",
+   "detail": "壁/碧 bi",
+   "typed_pinyin": "bi shan",
+   "intended_pinyin": "bi shan",
+   "status": "constructed"
+  },
+  {
+   "typed": "候港",
+   "intended": "后港",
+   "kind": "same_sound",
+   "detail": "候/后 hou",
+   "typed_pinyin": "hou gang",
+   "intended_pinyin": "hou gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "先区",
+   "intended": "先驱",
+   "kind": "same_sound",
+   "detail": "区/驱 qu",
+   "typed_pinyin": "xian qu",
+   "intended_pinyin": "xian qu",
+   "status": "constructed"
+  },
+  {
+   "typed": "巴耶利巴",
+   "intended": "巴耶利峇",
+   "kind": "same_sound",
+   "detail": "巴/峇 ba; the 2010 street guide itself spells 巴耶利巴路",
+   "typed_pinyin": "ba ye li ba",
+   "intended_pinyin": "ba ye li ba",
+   "status": "observed",
+   "source": "NTU thesis 论新加坡街名及其译名的历时演变 (dr.ntu.edu.sg), street-name variant tables"
+  },
+  {
+   "typed": "巴巴",
+   "intended": "峇峇",
+   "kind": "same_sound",
+   "detail": "巴/峇 ba",
+   "typed_pinyin": "ba ba",
+   "intended_pinyin": "ba ba",
+   "status": "constructed"
+  },
+  {
+   "typed": "武吉市",
+   "intended": "武吉士",
+   "kind": "same_sound",
+   "detail": "市/士 shi",
+   "typed_pinyin": "wu ji shi",
+   "intended_pinyin": "wu ji shi",
+   "status": "constructed"
+  },
+  {
+   "typed": "章宜",
+   "intended": "樟宜",
+   "kind": "same_sound",
+   "detail": "章/樟 zhang",
+   "typed_pinyin": "zhang yi",
+   "intended_pinyin": "zhang yi",
+   "status": "constructed"
+  },
+  {
+   "typed": "张宜机场",
+   "intended": "樟宜机场",
+   "kind": "same_sound",
+   "detail": "张/樟 zhang",
+   "typed_pinyin": "zhang yi ji chang",
+   "intended_pinyin": "zhang yi ji chang",
+   "status": "constructed"
+  },
+  {
+   "typed": "圣陶沙",
+   "intended": "圣淘沙",
+   "kind": "same_sound",
+   "detail": "陶/淘 tao",
+   "typed_pinyin": "sheng tao sha",
+   "intended_pinyin": "sheng tao sha",
+   "status": "constructed"
+  },
+  {
+   "typed": "宾海湾",
+   "intended": "滨海湾",
+   "kind": "same_sound",
+   "detail": "宾/滨 bin",
+   "typed_pinyin": "bin hai wan",
+   "intended_pinyin": "bin hai wan",
+   "status": "constructed"
+  },
+  {
+   "typed": "麦波深",
+   "intended": "麦波申",
+   "kind": "same_sound",
+   "detail": "深/申 shen",
+   "typed_pinyin": "mai bo shen",
+   "intended_pinyin": "mai bo shen",
+   "status": "constructed"
+  },
+  {
+   "typed": "阿裕泥",
+   "intended": "阿裕尼",
+   "kind": "same_sound",
+   "detail": "泥/尼 ni",
+   "typed_pinyin": "a yu ni",
+   "intended_pinyin": "a yu ni",
+   "status": "constructed"
+  },
+  {
+   "typed": "师城大厦",
+   "intended": "狮城大厦",
+   "kind": "same_sound",
+   "detail": "师/狮 shi",
+   "typed_pinyin": "shi cheng da sha",
+   "intended_pinyin": "shi cheng da sha",
+   "status": "constructed"
+  },
+  {
+   "typed": "百丽宫",
+   "intended": "百利宫",
+   "kind": "same_sound",
+   "detail": "丽/利 li",
+   "typed_pinyin": "bai li gong",
+   "intended_pinyin": "bai li gong",
+   "status": "constructed"
+  },
+  {
+   "typed": "义安成",
+   "intended": "义安城",
+   "kind": "same_sound",
+   "detail": "成/城 cheng",
+   "typed_pinyin": "yi an cheng",
+   "intended_pinyin": "yi an cheng",
+   "status": "constructed"
+  },
+  {
+   "typed": "真珠坊",
+   "intended": "珍珠坊",
+   "kind": "same_sound",
+   "detail": "真/珍 zhen",
+   "typed_pinyin": "zhen zhu fang",
+   "intended_pinyin": "zhen zhu fang",
+   "status": "constructed"
+  },
+  {
+   "typed": "牛车税",
+   "intended": "牛车水",
+   "kind": "same_sound",
+   "detail": "税/水 shui",
+   "typed_pinyin": "niu che shui",
+   "intended_pinyin": "niu che shui",
+   "status": "constructed"
+  },
+  {
+   "typed": "综合诊疗处",
+   "intended": "综合诊疗所",
+   "kind": "same_sound",
+   "detail": "处 chu / 所 suo (wrong word, not sound)",
+   "typed_pinyin": "zong he zhen liao chu",
+   "intended_pinyin": "zong he zhen liao suo",
+   "status": "constructed"
+  },
+  {
+   "typed": "生林大厦",
+   "intended": "森林大厦",
+   "kind": "near_sound",
+   "detail": "s/sh + en/eng",
+   "typed_pinyin": "sheng lin da sha",
+   "intended_pinyin": "sen lin da sha",
+   "status": "observed",
+   "source": "Director brief 2026-11-24 (owner examples)"
+  },
+  {
+   "typed": "足脚",
+   "intended": "竹脚",
+   "kind": "near_sound",
+   "detail": "zh/z",
+   "typed_pinyin": "zu jiao",
+   "intended_pinyin": "zhu jiao",
+   "status": "constructed"
+  },
+  {
+   "typed": "宗央医院",
+   "intended": "中央医院",
+   "kind": "near_sound",
+   "detail": "zh/z",
+   "typed_pinyin": "zong yang yi yuan",
+   "intended_pinyin": "zhong yang yi yuan",
+   "status": "constructed"
+  },
+  {
+   "typed": "自落亚逸",
+   "intended": "直落亚逸",
+   "kind": "near_sound",
+   "detail": "zh/z",
+   "typed_pinyin": "zi luo ya yi",
+   "intended_pinyin": "zhi luo ya yi",
+   "status": "constructed"
+  },
+  {
+   "typed": "脏宜",
+   "intended": "樟宜",
+   "kind": "near_sound",
+   "detail": "zh/z",
+   "typed_pinyin": "zang yi",
+   "intended_pinyin": "zhang yi",
+   "status": "constructed"
+  },
+  {
+   "typed": "柴厝港",
+   "intended": "蔡厝港",
+   "kind": "near_sound",
+   "detail": "c/ch",
+   "typed_pinyin": "chai cuo gang",
+   "intended_pinyin": "cai cuo gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "牛册水",
+   "intended": "牛车水",
+   "kind": "near_sound",
+   "detail": "ch/c",
+   "typed_pinyin": "niu ce shui",
+   "intended_pinyin": "niu che shui",
+   "status": "constructed"
+  },
+  {
+   "typed": "藏堤坊",
+   "intended": "长堤坊",
+   "kind": "near_sound",
+   "detail": "ch/c",
+   "typed_pinyin": "cang di fang",
+   "intended_pinyin": "chang di fang",
+   "status": "constructed"
+  },
+  {
+   "typed": "山巴旺",
+   "intended": "三巴旺",
+   "kind": "near_sound",
+   "detail": "s/sh",
+   "typed_pinyin": "shan ba wang",
+   "intended_pinyin": "san ba wang",
+   "status": "constructed"
+  },
+  {
+   "typed": "司里达",
+   "intended": "实里达",
+   "kind": "near_sound",
+   "detail": "sh/s",
+   "typed_pinyin": "si li da",
+   "intended_pinyin": "shi li da",
+   "status": "constructed"
+  },
+  {
+   "typed": "丝城大厦",
+   "intended": "狮城大厦",
+   "kind": "near_sound",
+   "detail": "sh/s",
+   "typed_pinyin": "si cheng da sha",
+   "intended_pinyin": "shi cheng da sha",
+   "status": "constructed"
+  },
+  {
+   "typed": "森淘沙",
+   "intended": "圣淘沙",
+   "kind": "near_sound",
+   "detail": "sh/s + eng/en",
+   "typed_pinyin": "sen tao sha",
+   "intended_pinyin": "sheng tao sha",
+   "status": "constructed"
+  },
+  {
+   "typed": "四龙岗",
+   "intended": "实龙岗",
+   "kind": "near_sound",
+   "detail": "sh/s",
+   "typed_pinyin": "si long gang",
+   "intended_pinyin": "shi long gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "荡滨尼",
+   "intended": "淡滨尼",
+   "kind": "near_sound",
+   "detail": "an/ang",
+   "typed_pinyin": "dang bin ni",
+   "intended_pinyin": "dan bin ni",
+   "status": "constructed"
+  },
+  {
+   "typed": "当戎巴葛",
+   "intended": "丹戎巴葛",
+   "kind": "near_sound",
+   "detail": "an/ang",
+   "typed_pinyin": "dang rong ba ge",
+   "intended_pinyin": "dan rong ba ge",
+   "status": "constructed"
+  },
+  {
+   "typed": "桑巴旺",
+   "intended": "三巴旺",
+   "kind": "near_sound",
+   "detail": "an/ang",
+   "typed_pinyin": "sang ba wang",
+   "intended_pinyin": "san ba wang",
+   "status": "constructed"
+  },
+  {
+   "typed": "占宜",
+   "intended": "樟宜",
+   "kind": "near_sound",
+   "detail": "ang/an",
+   "typed_pinyin": "zhan yi",
+   "intended_pinyin": "zhang yi",
+   "status": "constructed"
+  },
+  {
+   "typed": "王礼",
+   "intended": "万礼",
+   "kind": "near_sound",
+   "detail": "an/ang",
+   "typed_pinyin": "wang li",
+   "intended_pinyin": "wan li",
+   "status": "constructed"
+  },
+  {
+   "typed": "板鹅",
+   "intended": "榜鹅",
+   "kind": "near_sound",
+   "detail": "ang/an",
+   "typed_pinyin": "ban e",
+   "intended_pinyin": "bang e",
+   "status": "constructed"
+  },
+  {
+   "typed": "盛干",
+   "intended": "盛港",
+   "kind": "near_sound",
+   "detail": "ang/an",
+   "typed_pinyin": "sheng gan",
+   "intended_pinyin": "sheng gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "后干",
+   "intended": "后港",
+   "kind": "near_sound",
+   "detail": "ang/an",
+   "typed_pinyin": "hou gan",
+   "intended_pinyin": "hou gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "汤生",
+   "intended": "汤申",
+   "kind": "near_sound",
+   "detail": "en/eng",
+   "typed_pinyin": "tang sheng",
+   "intended_pinyin": "tang shen",
+   "status": "constructed"
+  },
+  {
+   "typed": "翁礼",
+   "intended": "文礼",
+   "kind": "near_sound",
+   "detail": "en/eng",
+   "typed_pinyin": "weng li",
+   "intended_pinyin": "wen li",
+   "status": "constructed"
+  },
+  {
+   "typed": "金翁泰",
+   "intended": "金文泰",
+   "kind": "near_sound",
+   "detail": "en/eng",
+   "typed_pinyin": "jin weng tai",
+   "intended_pinyin": "jin wen tai",
+   "status": "constructed"
+  },
+  {
+   "typed": "正美",
+   "intended": "振美",
+   "kind": "near_sound",
+   "detail": "en/eng",
+   "typed_pinyin": "zheng mei",
+   "intended_pinyin": "zhen mei",
+   "status": "constructed"
+  },
+  {
+   "typed": "慎港",
+   "intended": "盛港",
+   "kind": "near_sound",
+   "detail": "eng/en",
+   "typed_pinyin": "shen gang",
+   "intended_pinyin": "sheng gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "分加",
+   "intended": "丰加",
+   "kind": "near_sound",
+   "detail": "eng/en",
+   "typed_pinyin": "fen jia",
+   "intended_pinyin": "feng jia",
+   "status": "constructed"
+  },
+  {
+   "typed": "京文泰",
+   "intended": "金文泰",
+   "kind": "near_sound",
+   "detail": "in/ing",
+   "typed_pinyin": "jing wen tai",
+   "intended_pinyin": "jin wen tai",
+   "status": "constructed"
+  },
+  {
+   "typed": "尽山",
+   "intended": "静山",
+   "kind": "near_sound",
+   "detail": "ing/in",
+   "typed_pinyin": "jin shan",
+   "intended_pinyin": "jing shan",
+   "status": "constructed"
+  },
+  {
+   "typed": "淡兵尼",
+   "intended": "淡滨尼",
+   "kind": "near_sound",
+   "detail": "in/ing",
+   "typed_pinyin": "dan bing ni",
+   "intended_pinyin": "dan bin ni",
+   "status": "constructed"
+  },
+  {
+   "typed": "陵厝港",
+   "intended": "林厝港",
+   "kind": "near_sound",
+   "detail": "in/ing",
+   "typed_pinyin": "ling cuo gang",
+   "intended_pinyin": "lin cuo gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "民古连",
+   "intended": "明古连",
+   "kind": "near_sound",
+   "detail": "ing/in",
+   "typed_pinyin": "min gu lian",
+   "intended_pinyin": "ming gu lian",
+   "status": "constructed"
+  },
+  {
+   "typed": "吕皇镇",
+   "intended": "女皇镇",
+   "kind": "near_sound",
+   "detail": "n/l",
+   "typed_pinyin": "lv huang zhen",
+   "intended_pinyin": "nv huang zhen",
+   "status": "constructed"
+  },
+  {
+   "typed": "淡滨离",
+   "intended": "淡滨尼",
+   "kind": "near_sound",
+   "detail": "n/l",
+   "typed_pinyin": "dan bin li",
+   "intended_pinyin": "dan bin ni",
+   "status": "constructed"
+  },
+  {
+   "typed": "阿裕丽",
+   "intended": "阿裕尼",
+   "kind": "near_sound",
+   "detail": "n/l",
+   "typed_pinyin": "a yu li",
+   "intended_pinyin": "a yu ni",
+   "status": "constructed"
+  },
+  {
+   "typed": "刘车水",
+   "intended": "牛车水",
+   "kind": "near_sound",
+   "detail": "n/l",
+   "typed_pinyin": "liu che shui",
+   "intended_pinyin": "niu che shui",
+   "status": "constructed"
+  },
+  {
+   "typed": "加能",
+   "intended": "加冷",
+   "kind": "near_sound",
+   "detail": "l/n",
+   "typed_pinyin": "jia neng",
+   "intended_pinyin": "jia leng",
+   "status": "constructed"
+  },
+  {
+   "typed": "南茂桥",
+   "intended": "宏茂桥",
+   "kind": "near_sound",
+   "detail": "h/n? (not a merger; control case, should NOT match)",
+   "typed_pinyin": "nan mao qiao",
+   "intended_pinyin": "hong mao qiao",
+   "status": "constructed"
+  },
+  {
+   "typed": "发拉公园",
+   "intended": "花拉公园",
+   "kind": "near_sound",
+   "detail": "h/f",
+   "typed_pinyin": "fa la gong yuan",
+   "intended_pinyin": "hua la gong yuan",
+   "status": "constructed"
+  },
+  {
+   "typed": "胡康宁",
+   "intended": "福康宁",
+   "kind": "near_sound",
+   "detail": "f/h",
+   "typed_pinyin": "hu kang ning",
+   "intended_pinyin": "fu kang ning",
+   "status": "constructed"
+  },
+  {
+   "typed": "回瑞医院",
+   "intended": "斐瑞医院",
+   "kind": "near_sound",
+   "detail": "f/h",
+   "typed_pinyin": "hui rui yi yuan",
+   "intended_pinyin": "fei rui yi yuan",
+   "status": "constructed"
+  },
+  {
+   "typed": "荒林公园",
+   "intended": "芳林公园",
+   "kind": "near_sound",
+   "detail": "f/h",
+   "typed_pinyin": "huang lin gong yuan",
+   "intended_pinyin": "fang lin gong yuan",
+   "status": "constructed"
+  },
+  {
+   "typed": "轰山寺",
+   "intended": "凤山寺",
+   "kind": "near_sound",
+   "detail": "f/h + eng/ong",
+   "typed_pinyin": "hong shan si",
+   "intended_pinyin": "feng shan si",
+   "status": "constructed"
+  },
+  {
+   "typed": "巴爷黎峇",
+   "intended": "巴耶利峇",
+   "kind": "near_sound",
+   "detail": "old transliteration (ye/li same sound, 黎/利)",
+   "typed_pinyin": "ba ye li ba",
+   "intended_pinyin": "ba ye li ba",
+   "status": "observed",
+   "source": "NTU thesis 论新加坡街名及其译名的历时演变 (dr.ntu.edu.sg), street-name variant tables"
+  },
+  {
+   "typed": "实乞叻",
+   "intended": "实乞纳",
+   "kind": "near_sound",
+   "detail": "old transliteration of Siglap (le/na)",
+   "typed_pinyin": "shi qi le",
+   "intended_pinyin": "shi qi na",
+   "status": "observed",
+   "source": "NTU thesis 论新加坡街名及其译名的历时演变 (dr.ntu.edu.sg), street-name variant tables"
+  },
+  {
+   "typed": "武疑士",
+   "intended": "武吉士",
+   "kind": "near_sound",
+   "detail": "old transliteration of Bugis (yi/ji)",
+   "typed_pinyin": "wu yi shi",
+   "intended_pinyin": "wu ji shi",
+   "status": "observed",
+   "source": "NTU thesis 论新加坡街名及其译名的历时演变 (dr.ntu.edu.sg), street-name variant tables"
+  },
+  {
+   "typed": "大巳窑",
+   "intended": "大巴窑",
+   "kind": "lookalike",
+   "detail": "巳/巴",
+   "typed_pinyin": "da si yao",
+   "intended_pinyin": "da ba yao",
+   "status": "constructed"
+  },
+  {
+   "typed": "大巴窖",
+   "intended": "大巴窑",
+   "kind": "lookalike",
+   "detail": "窖/窑",
+   "typed_pinyin": "da ba jiao",
+   "intended_pinyin": "da ba yao",
+   "status": "constructed"
+  },
+  {
+   "typed": "天福官",
+   "intended": "天福宫",
+   "kind": "lookalike",
+   "detail": "官/宫",
+   "typed_pinyin": "tian fu guan",
+   "intended_pinyin": "tian fu gong",
+   "status": "constructed"
+  },
+  {
+   "typed": "斗母官",
+   "intended": "斗母宫",
+   "kind": "lookalike",
+   "detail": "官/宫",
+   "typed_pinyin": "dou mu guan",
+   "intended_pinyin": "dou mu gong",
+   "status": "constructed"
+  },
+  {
+   "typed": "百利官",
+   "intended": "百利宫",
+   "kind": "lookalike",
+   "detail": "官/宫",
+   "typed_pinyin": "bai li guan",
+   "intended_pinyin": "bai li gong",
+   "status": "constructed"
+  },
+  {
+   "typed": "鸟节路",
+   "intended": "乌节路",
+   "kind": "lookalike",
+   "detail": "鸟/乌",
+   "typed_pinyin": "niao jie lu",
+   "intended_pinyin": "wu jie lu",
+   "status": "constructed"
+  },
+  {
+   "typed": "元兰",
+   "intended": "兀兰",
+   "kind": "lookalike",
+   "detail": "元/兀",
+   "typed_pinyin": "yuan lan",
+   "intended_pinyin": "wu lan",
+   "status": "constructed"
+  },
+  {
+   "typed": "几兰",
+   "intended": "兀兰",
+   "kind": "lookalike",
+   "detail": "几/兀",
+   "typed_pinyin": "ji lan",
+   "intended_pinyin": "wu lan",
+   "status": "constructed"
+  },
+  {
+   "typed": "巴耶利岑",
+   "intended": "巴耶利峇",
+   "kind": "lookalike",
+   "detail": "岑/峇",
+   "typed_pinyin": "ba ye li cen",
+   "intended_pinyin": "ba ye li ba",
+   "status": "constructed"
+  },
+  {
+   "typed": "祭厝港",
+   "intended": "蔡厝港",
+   "kind": "lookalike",
+   "detail": "祭/蔡",
+   "typed_pinyin": "ji cuo gang",
+   "intended_pinyin": "cai cuo gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "宏戊桥",
+   "intended": "宏茂桥",
+   "kind": "lookalike",
+   "detail": "戊/茂",
+   "typed_pinyin": "hong wu qiao",
+   "intended_pinyin": "hong mao qiao",
+   "status": "constructed"
+  },
+  {
+   "typed": "宏茂轿",
+   "intended": "宏茂桥",
+   "kind": "lookalike",
+   "detail": "轿/桥",
+   "typed_pinyin": "hong mao jiao",
+   "intended_pinyin": "hong mao qiao",
+   "status": "constructed"
+  },
+  {
+   "typed": "匆洛",
+   "intended": "勿洛",
+   "kind": "lookalike",
+   "detail": "匆/勿",
+   "typed_pinyin": "cong luo",
+   "intended_pinyin": "wu luo",
+   "status": "constructed"
+  },
+  {
+   "typed": "裕廓东",
+   "intended": "裕廊东",
+   "kind": "lookalike",
+   "detail": "廓/廊",
+   "typed_pinyin": "yu kuo dong",
+   "intended_pinyin": "yu lang dong",
+   "status": "constructed"
+  },
+  {
+   "typed": "浴廊东",
+   "intended": "裕廊东",
+   "kind": "lookalike",
+   "detail": "浴/裕",
+   "typed_pinyin": "yu lang dong",
+   "intended_pinyin": "yu lang dong",
+   "status": "constructed"
+  },
+  {
+   "typed": "谈滨尼",
+   "intended": "淡滨尼",
+   "kind": "lookalike",
+   "detail": "谈/淡",
+   "typed_pinyin": "tan bin ni",
+   "intended_pinyin": "dan bin ni",
+   "status": "constructed"
+  },
+  {
+   "typed": "金文秦",
+   "intended": "金文泰",
+   "kind": "lookalike",
+   "detail": "秦/泰",
+   "typed_pinyin": "jin wen qin",
+   "intended_pinyin": "jin wen tai",
+   "status": "constructed"
+  },
+  {
+   "typed": "芽宠",
+   "intended": "芽笼",
+   "kind": "lookalike",
+   "detail": "宠/笼",
+   "typed_pinyin": "ya chong",
+   "intended_pinyin": "ya long",
+   "status": "constructed"
+  },
+  {
+   "typed": "加泠",
+   "intended": "加冷",
+   "kind": "lookalike",
+   "detail": "泠/冷",
+   "typed_pinyin": "jia ling",
+   "intended_pinyin": "jia leng",
+   "status": "constructed"
+  },
+  {
+   "typed": "丹戒巴葛",
+   "intended": "丹戎巴葛",
+   "kind": "lookalike",
+   "detail": "戒/戎",
+   "typed_pinyin": "dan jie ba ge",
+   "intended_pinyin": "dan rong ba ge",
+   "status": "constructed"
+  },
+  {
+   "typed": "三巴汪",
+   "intended": "三巴旺",
+   "kind": "lookalike",
+   "detail": "汪/旺",
+   "typed_pinyin": "san ba wang",
+   "intended_pinyin": "san ba wang",
+   "status": "constructed"
+  },
+  {
+   "typed": "文札",
+   "intended": "文礼",
+   "kind": "lookalike",
+   "detail": "札/礼",
+   "typed_pinyin": "wen zha",
+   "intended_pinyin": "wen li",
+   "status": "constructed"
+  },
+  {
+   "typed": "漳宜",
+   "intended": "樟宜",
+   "kind": "lookalike",
+   "detail": "漳/樟",
+   "typed_pinyin": "zhang yi",
+   "intended_pinyin": "zhang yi",
+   "status": "constructed"
+  },
+  {
+   "typed": "陈竺生",
+   "intended": "陈笃生",
+   "kind": "lookalike",
+   "detail": "竺/笃",
+   "typed_pinyin": "chen zhu sheng",
+   "intended_pinyin": "chen du sheng",
+   "status": "constructed"
+  },
+  {
+   "typed": "邱德拨",
+   "intended": "邱德拔",
+   "kind": "lookalike",
+   "detail": "拨/拔",
+   "typed_pinyin": "qiu de bo",
+   "intended_pinyin": "qiu de ba",
+   "status": "constructed"
+  },
+  {
+   "typed": "滨海弯",
+   "intended": "滨海湾",
+   "kind": "lookalike",
+   "detail": "弯/湾",
+   "typed_pinyin": "bin hai wan",
+   "intended_pinyin": "bin hai wan",
+   "status": "constructed"
+  },
+  {
+   "typed": "圣掏沙",
+   "intended": "圣淘沙",
+   "kind": "lookalike",
+   "detail": "掏/淘",
+   "typed_pinyin": "sheng tao sha",
+   "intended_pinyin": "sheng tao sha",
+   "status": "constructed"
+  },
+  {
+   "typed": "实龙冈",
+   "intended": "实龙岗",
+   "kind": "lookalike",
+   "detail": "冈/岗",
+   "typed_pinyin": "shi long gang",
+   "intended_pinyin": "shi long gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "后巷",
+   "intended": "后港",
+   "kind": "lookalike",
+   "detail": "巷/港",
+   "typed_pinyin": "hou xiang",
+   "intended_pinyin": "hou gang",
+   "status": "constructed"
+  },
+  {
+   "typed": "综合诊疔所",
+   "intended": "综合诊疗所",
+   "kind": "lookalike",
+   "detail": "疔/疗",
+   "typed_pinyin": "zong he zhen ding suo",
+   "intended_pinyin": "zong he zhen liao suo",
+   "status": "constructed"
+  },
+  {
+   "typed": "狮城大夏",
+   "intended": "狮城大厦",
+   "kind": "lookalike",
+   "detail": "夏/厦",
+   "typed_pinyin": "shi cheng da xia",
+   "intended_pinyin": "shi cheng da sha",
+   "status": "constructed"
+  },
+  {
+   "typed": "老巴利",
+   "intended": "老巴刹",
+   "kind": "lookalike",
+   "detail": "利/刹",
+   "typed_pinyin": "lao ba li",
+   "intended_pinyin": "lao ba sha",
+   "status": "constructed"
+  },
+  {
+   "typed": "榜娥",
+   "intended": "榜鹅",
+   "kind": "lookalike",
+   "detail": "娥/鹅",
+   "typed_pinyin": "bang e",
+   "intended_pinyin": "bang e",
+   "status": "constructed"
+  },
+  {
+   "typed": "膀鹅",
+   "intended": "榜鹅",
+   "kind": "lookalike",
+   "detail": "膀/榜",
+   "typed_pinyin": "bang e",
+   "intended_pinyin": "bang e",
+   "status": "constructed"
+  }
+ ]
+}
