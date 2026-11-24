@@ -1,0 +1,10 @@
+{
+  "_synthetic": "SYNTHETIC fixture in the LTA DataMall TrainServiceAlerts shape: Status 1 with a bus-only message (owner report 1.2.2). Not real.",
+  "value": {
+    "Status": 1,
+    "AffectedSegments": [],
+    "Message": [
+      { "Content": "1015hrs: Bus services 170 and 170X have been diverted due to road works along Woodlands Road. (SYNTHETIC)", "CreatedDate": "2026-11-24 10:15:00" }
+    ]
+  }
+}

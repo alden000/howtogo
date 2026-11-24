@@ -39,6 +39,7 @@ import { createTelemetry, httpTransport, type Screen } from './telemetry/client'
 import { APP_VERSION } from './version';
 import { preloadViews, whenIdle } from './ui/lazy';
 import { installMapPrefetch } from './map/prefetch';
+import { installViewportHeight } from './ui/viewport';
 import maplibreUrl from 'virtual:maplibre-url';
 import { createStore } from './state/store';
 import { createTripRuntime } from './trip/runtime';
@@ -146,6 +147,8 @@ async function boot() {
   // `?whatsnew=1` forces the sheet, `?upd=1` shows the update bar (no service worker in tests).
   initWhatsNew({ version: APP_VERSION, onboarded: !!store.settings.peek().onboarded, force: mock && q.get('whatsnew') === '1' });
   if (mock && q.get('upd') === '1') updateReady.value = true;
+  // 1.2.2: size the stage to the really visible area (dvh can run under the nav bar in an installed PWA).
+  installViewportHeight();
   // M5 AC 18: a failed lazy chunk → one clean reload (trip flushed first), never a loop.
   installChunkReload({ beforeReload: () => store.flushTrip() });
   // M5 AC 8: low-battery mode (Settings row + H5 chip come in the UI round).
