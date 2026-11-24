@@ -334,3 +334,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 - Repro (Playwright, owner-like state): main.scroll scrolls (wheel/touch OK once the What's-new sheet is closed); the cropped element is the fixed .dock ("Take me home") outside main → the dock sits under the Android nav/gesture bar (standalone PWA, edge-to-edge) — no safe-area/visual-viewport handling. Body/stage use 100dvh.
 - Second bug: /api/alerts {status:"normal", minor:true, lines:[], messages:[bus 170 diversion]} → the Home banner shows "LTA: train service news" with no text. A train-alerts banner must only show for MRT/LRT-relevant messages with text; bus diversions are ignored (or shown on bus routes that use that service — later).
 - Hotfix 1.2.2 (web only).
+
+## 2026-11-24 — v1.2.2 LIVE (web only)
+- 520a905: the stage follows the measured visible height (visualViewport; availHeight when standalone); a shared MRT/LRT relevance check for alerts (worker + Home banner), never empty. Dev suites green. Director checks: preview smoke 39/39; take-me-home bottom ≤ viewport at 412×820/412×700/360×640. Production smoke:deploy + smoke:live passed. Untested on the owner's Samsung (standalone) → ask the owner.
