@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { normalizeOneMapPlan, stationByCode, type Itinerary } from '@howtogo/shared';
 import { FIXTURES } from '@howtogo/shared/fixtures';
 import type { BusArrival } from '../src/api/types';
-import { affectedBy, busChip, exitHint, liftDetail, liftIssues, liftsOk, relDay, stationText } from '../src/transit/m3';
+import { affectedBy, busChip, exitHint, liftDetail, liftIssues, liftsOk, minorNews, relDay, shownMessages, stationText } from '../src/transit/m3';
+import type { Alerts } from '../src/api/types';
 
 const T = Date.parse('2026-11-17T02:00:00Z');
 const arr = (next: BusArrival['services'][0]['next'], ageS = 0): BusArrival => ({ stop: '53009', fetchedAt: new Date(T - ageS * 1000).toISOString(), services: [{ no: '139', operator: 'SBST', next }] });
@@ -81,5 +82,22 @@ describe('T9 relative dates', () => {
   ])('%i days ago', (d, zh, en) => {
     expect(relDay(now - d * 86_400_000, now, 'zh-CN')).toBe(zh);
     expect(relDay(now - d * 86_400_000, now, 'en-SG')).toBe(en);
+  });
+});
+
+describe('1.2.2 train-news note (owner bug: empty "LTA: train service news")', () => {
+  // The exact /api/alerts shape the owner saw (from a 1.2.1 Worker that did not filter bus notices).
+  const busOnly: Alerts = { status: 'normal', minor: true, lines: [], messages: [{ text: '…Bus services 170 and 170X have been diverted…', createdAt: null }] };
+  it('bus-only messages never show the train note, and the sheet shows no bus text', () => {
+    expect(minorNews(busOnly)).toBe(false);
+    expect(shownMessages(busOnly)).toEqual([]);
+  });
+  it('never empty: minor with no / blank messages → no note', () => {
+    expect(minorNews({ ...busOnly, messages: [] })).toBe(false);
+    expect(minorNews({ ...busOnly, messages: [{ text: '  ', createdAt: null }] })).toBe(false);
+    expect(minorNews(null)).toBe(false);
+  });
+  it('a rail message with text shows the note', () => {
+    expect(minorNews({ ...busOnly, messages: [{ text: 'CCL: please add 10 minutes of train travel time', createdAt: null }] })).toBe(true);
   });
 });

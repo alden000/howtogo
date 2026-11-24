@@ -4,6 +4,7 @@
  * Honest data: anything we can't back with LTA data or the bundled tables is hidden, never guessed.
  */
 import { haversine, lineByCode, stationByCode, stationForStop, type Itinerary, type Lang, type Leg, type Station } from '@howtogo/shared';
+import { railMessages } from '@howtogo/shared/rail-alert';
 import type { AlertLine, Alerts, BusArrival, BusArrivalNext, LiftOutage, Lifts } from '../api/types';
 
 // ------------------------------------------------------------------ T1 bus chip
@@ -122,6 +123,13 @@ export function stationText(code: string, lang: Lang): string {
 }
 
 /** Dismissal key for the Home banner (AC 19): the first message's createdAt, else its text. */
+/** LTA messages the app shows: all of them while disrupted; only MRT/LRT ones (with text) while service is normal (1.2.2). */
+export const shownMessages = (a: Alerts) => (a.status === 'disrupted' ? a.messages.filter((m) => m.text.trim()) : railMessages(a.messages));
+/**
+ * 1.2.2 (owner bug): the quiet "LTA: train service news" note shows only for a normal-status alert with at least one
+ * MRT/LRT message that has text — never for bus-only notices, never empty (whatever an older Worker sent as `minor`).
+ */
+export const minorNews = (a: Alerts | null | undefined): boolean => !!a && a.status === 'normal' && !!a.minor && shownMessages(a).length > 0;
 export const alertKey = (a: Alerts) => a.messages[0]?.createdAt ?? a.messages[0]?.text.slice(0, 40) ?? a.lines.map((l) => l.line).join(',');
 
 // ------------------------------------------------------------------ F lifts

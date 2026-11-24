@@ -13,6 +13,7 @@
     "./names": "./src/names.ts",
     "./rank-places": "./src/placeRank.ts",
     "./simulate": "./src/simulate.ts",
+    "./rail-alert": "./src/railAlert.ts",
     "./fixtures": "./test/fixtures/index.ts"
   },
   "scripts": {

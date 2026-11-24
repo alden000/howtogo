@@ -11,7 +11,7 @@ import { useServices, useT, type TFn } from '../context';
 import { log } from '../log';
 import { family } from '../state/family';
 import { HOME_RECENTS, toLang } from '../state/store';
-import { affectedBy, alertKey, alertLineCode, busChip, lineCodesOf, exitHint, fareText, isDelay, liftDetail, liftIssues, liftsOk, lastRailLeg, lineName, relDate, stationText, type Chip, type ExitHint } from '../transit/m3';
+import { affectedBy, alertKey, alertLineCode, busChip, lineCodesOf, exitHint, fareText, isDelay, liftDetail, liftIssues, liftsOk, minorNews, shownMessages, lastRailLeg, lineName, relDate, stationText, type Chip, type ExitHint } from '../transit/m3';
 import { ALERTS_TRIP_MS, alerts, lifts, refreshAlerts, useBusArrival, useNow } from '../transit/live';
 import { announce, Icon, Sheet, showToast, type IconName } from '../ui/kit';
 
@@ -216,7 +216,7 @@ export function DisruptionBanner({ where, itinerary, fromLeg = 0, onFind }: Bann
       </button>
     </p>
   );
-  if (!a || a.status !== 'disrupted' || !a.lines.length) return where === 'home' && a?.minor ? minor : null;
+  if (!a || a.status !== 'disrupted' || !a.lines.length) return where === 'home' && minorNews(a) ? minor : null;
   let line = a.lines[0]!;
   let code = alertLineCode(line);
   if (where !== 'home') {
@@ -307,7 +307,7 @@ export function LtaNoticeSheet() {
           </div>
         );
       })}
-      {(a?.messages ?? []).map((m) => (
+      {(a ? shownMessages(a) : []).map((m) => (
         <p class="t-body" lang="en" data-testid="lta-message">
           {m.text}
         </p>

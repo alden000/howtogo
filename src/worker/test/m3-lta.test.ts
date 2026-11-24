@@ -6,6 +6,7 @@ import { normaliseBusArrival, normaliseLifts, normaliseTrainAlerts, stationCodes
 import worker from "../src/index";
 import fxDisrupted from "../fixtures/lta-train-alerts-disrupted.json";
 import fxMinor from "../fixtures/lta-train-alerts-minor.json";
+import fxBusOnly from "../fixtures/lta-train-alerts-bus-only.json";
 import lifts from "./fixtures/lta-facilities-maintenance-v2.json";
 import { call, jsonRes, stubFetch } from "./helpers";
 
@@ -69,6 +70,23 @@ describe("TrainServiceAlerts normalisation", () => {
       shuttleDirection: "Both",
     });
     expect(a).toMatchObject({ status: "disrupted", minor: false });
+  });
+
+  it("1.2.2: Status 1 with a bus-only message → normal, not minor, no messages (no train note)", () => {
+    expect(normaliseTrainAlerts(fxBusOnly)).toEqual({ status: "normal", minor: false, lines: [], messages: [] });
+    // mixed: the rail message survives, the bus one is dropped
+    const a = normaliseTrainAlerts({
+      value: {
+        Status: 1,
+        AffectedSegments: [],
+        Message: [
+          { Content: "Bus services 170 and 170X have been diverted", CreatedDate: "2026-11-24 10:15:00" },
+          { Content: "NEL: please add 5 minutes of train travel time", CreatedDate: "2026-11-24 10:20:00" },
+        ],
+      },
+    });
+    expect(a.minor).toBe(true);
+    expect(a.messages.map((m) => m.text)).toEqual(["NEL: please add 5 minutes of train travel time"]);
   });
 
   it("AC 24: Status 1 with a message → normal + minor", () => {

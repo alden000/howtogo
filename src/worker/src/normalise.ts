@@ -1,5 +1,6 @@
 /** Pure normalisers for upstream payloads. No I/O here. */
 import { BRAND_CASE } from "@howtogo/shared/names";
+import { railMessages } from "@howtogo/shared/rail-alert";
 
 const KEEP_UPPER = new Set([
   "MRT", "LRT", "HDB", "SG", "ITE", "NUS", "NTU", "SMU", "SUTD", "SIT", "SUSS", "YMCA", "YWCA", "CHIJ",
@@ -358,7 +359,10 @@ export function normaliseTrainAlerts(data: unknown): TrainAlerts {
       return { text: clean(m.Content), createdAt: iso };
     });
   const status = Number(v.Status) === 2 || lines.length > 0 ? "disrupted" : "normal";
-  return { status, minor: status === "normal" && messages.length > 0, lines, messages };
+  // 1.2.2: with service normal, keep only MRT/LRT messages — bus-only notices on this feed ("Bus services 170
+  // and 170X have been diverted…") must never raise the train note; `minor` needs at least one rail message.
+  const kept = status === "normal" ? railMessages(messages) : messages;
+  return { status, minor: status === "normal" && kept.length > 0, lines, messages: kept };
 }
 
 // ---------- Lift maintenance (M3 AC 30) ----------
