@@ -25,7 +25,7 @@ export interface FakeControls {
   readonly shares: { url: string; text: string }[];
   readonly wakeLockHeld: boolean;
   readonly muted: boolean;
-  emitHeading(deg: number): void;
+  emitHeading(deg: number | null): void;
   /** Simulate the page going to the background / coming back (fires visibility listeners). */
   setVisible(visible: boolean): void;
   /** Make the next wake-lock requests succeed or fail. */
@@ -80,7 +80,7 @@ export function createFakePlatform(opts: FakePlatformOptions = {}): FakePlatform
   let timer: unknown = null;
   let position: LocationFix | undefined = opts.start;
   const watchers = new Set<(f: LocationFix) => void>();
-  const headingWatchers = new Set<(d: number) => void>();
+  const headingWatchers = new Set<(d: number | null) => void>();
   const spoken: FakeControls['spoken'] = [];
   const vibrations: VibratePattern[] = [];
   const notifications: NotifyCue[] = [];
@@ -300,9 +300,10 @@ export function fakeRecognition(heard: Heard): RecognitionApi {
 }
 
 /**
- * Demo platform: fake location/heading (scripted trip) with the real web
- * speech, vibration, wake lock, notifications and share, so a demo sounds real.
+ * Demo platform: fake location (scripted trip) with the real web compass,
+ * speech, vibration, wake lock, notifications and share, so a demo sounds real
+ * (1.2.1: the real compass also lets e2e drive deviceorientationabsolute events).
  */
 export function createDemoPlatform(web: Platform, fake: FakePlatform): FakePlatform {
-  return { ...web, kind: 'demo', location: fake.location, heading: fake.heading, fake: fake.fake, battery: fake.battery! };
+  return { ...web, kind: 'demo', location: fake.location, fake: fake.fake, battery: fake.battery! };
 }

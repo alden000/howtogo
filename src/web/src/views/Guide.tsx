@@ -23,7 +23,6 @@ import {
   alertCopy,
   cardMaxHeight,
   followZoom,
-  mapHeading,
   mapPadding,
   metresLeft,
   minutesLeft,
@@ -142,7 +141,9 @@ function Live({ trip, t }: { trip: ActiveTrip; t: TFn }) {
   const fix = g.fix;
   const puckPos = g.snapped ?? fix;
   const stale = !!fix && ui.gpsWeak && Date.now() - fix.t > STALE_PUCK_MS;
-  const puck = puckPos ? { pos: puckPos, acc: fix?.acc ?? 0, heading: stale ? null : mapHeading(runtime.heading.value, fix), stale } : null;
+  // 1.2.1: the compass heading goes from runtime.heading straight to the map (GuideMap), not through this view's
+  // render: reading it here re-rendered the whole Guide on every compass sample.
+  const puck = puckPos ? { pos: puckPos, acc: fix?.acc ?? 0, stale } : null;
   const windowH = Math.max(0, box.h - box.band - box.card);
 
   // ---- step card text
@@ -203,6 +204,8 @@ function Live({ trip, t }: { trip: ActiveTrip; t: TFn }) {
         <GuideMap
           steps={g.steps}
           puck={puck}
+          course={fix}
+          group={group}
           stepIndex={g.stepIndex}
           mode={ui.follow}
           overview={overviewN}

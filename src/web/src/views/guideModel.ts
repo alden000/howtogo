@@ -167,20 +167,24 @@ export function mapPadding(screenH: number, bandH: number, cardH: number): { top
 
 // ------------------------------------------------------------------ heading (AC 14)
 
-/** Slow enough to trust the compass (walking pace). */
-export const COMPASS_MAX_SPEED = 2;
+/** On walking steps the compass wins up to a brisk walk / slow jog (1.2.1: was 2 m/s, which a brisk walk passes). */
+export const COMPASS_MAX_SPEED = 3;
 /** Fast enough to trust the course over ground. */
 export const COURSE_MIN_SPEED = 1;
 
+const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+
 /**
- * Heading for heading-up: compass when known and moving slowly, else course over ground
- * when speed > 1 m/s, else null (north-up, no cone).
+ * Heading for heading-up (AC 14). `compass` is null when the platform says it is unreliable.
+ *  - walk / wait: the compass (where the phone points) while one is reliable and speed ≤ 3 m/s;
+ *  - ride, or no reliable compass: course over ground when moving > 1 m/s (a phone in a bus faces anywhere);
+ *  - else the compass, else null (north-up, no cone).
  */
-export function mapHeading(compass: number | null | undefined, fix: { heading?: number; speed?: number } | undefined): number | null {
+export function mapHeading(compass: number | null | undefined, fix: { heading?: number; speed?: number } | undefined, group: StepGroup = 'walk'): number | null {
   const speed = fix?.speed ?? 0;
-  if (typeof compass === 'number' && Number.isFinite(compass) && speed <= COMPASS_MAX_SPEED) return compass;
-  if (typeof fix?.heading === 'number' && Number.isFinite(fix.heading) && speed > COURSE_MIN_SPEED) return fix.heading;
-  if (typeof compass === 'number' && Number.isFinite(compass)) return compass;
+  if (group !== 'ride' && finite(compass) && speed <= COMPASS_MAX_SPEED) return compass;
+  if (finite(fix?.heading) && speed > COURSE_MIN_SPEED) return fix.heading;
+  if (finite(compass)) return compass;
   return null;
 }
 
