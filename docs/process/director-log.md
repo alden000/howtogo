@@ -329,3 +329,8 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-24 — v1.2.1 LIVE (web only)
 - QA (qa/reports/1.2.1.md): conditional PASS; qa-e2e failures = known m2 host-load flakes (3× green alone). Rulings: QA-78 (/settings LCP ~2.7 s, same on 1.2.0, the gate judges LCP on / only) and QA-79 (Dhoby Ghaut tenant rows crowd the Plaza Singapura results) → 1.3. Not regressions.
 - Preview smoke 39/39; production 98047960 smoke:deploy 40/40, smoke:live 11/11. 四马路 → Kwan Im Thong Hood Cho Temple via alias (0.25 s). No APK built (owner rule); /android still serves 1.2.0.
+
+## 2026-11-24 — Owner bug: Home bottom cropped, "cannot scroll" + empty LTA banner (1.2.1)
+- Repro (Playwright, owner-like state): main.scroll scrolls (wheel/touch OK once the What's-new sheet is closed); the cropped element is the fixed .dock ("Take me home") outside main → the dock sits under the Android nav/gesture bar (standalone PWA, edge-to-edge) — no safe-area/visual-viewport handling. Body/stage use 100dvh.
+- Second bug: /api/alerts {status:"normal", minor:true, lines:[], messages:[bus 170 diversion]} → the Home banner shows "LTA: train service news" with no text. A train-alerts banner must only show for MRT/LRT-relevant messages with text; bus diversions are ignored (or shown on bus routes that use that service — later).
+- Hotfix 1.2.2 (web only).
