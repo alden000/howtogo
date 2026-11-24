@@ -84,13 +84,50 @@ const heading: HeadingApi = {
     return true;
   },
   async watch(onHeading) {
-    const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
-      if (typeof e.webkitCompassHeading === 'number') onHeading(e.webkitCompassHeading);
-      else if (e.absolute && typeof e.alpha === 'number') onHeading((360 - e.alpha) % 360);
+    // Lazy chunk: only a guided trip needs the compass maths (keeps it out of the Home entry budget).
+    const { COMPASS_SILENCE_MS, MAX_COMPASS_ACCURACY, compassHeading, createCompassFilter, norm360 } = await import('./compass');
+    const filter = createCompassFilter();
+    const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    let lastGood = clock();
+    let reliable = true;
+    const screenAngle = (): number => {
+      const a = g.screen?.orientation?.angle ?? (g as unknown as { orientation?: number }).orientation;
+      return typeof a === 'number' && Number.isFinite(a) ? a : 0;
     };
+    const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number; webkitCompassAccuracy?: number }) => {
+      let raw: number | null = null;
+      if (typeof e.webkitCompassHeading === 'number') {
+        // iOS: already tilt-compensated, relative to the portrait top; skip uncalibrated readings.
+        const acc = e.webkitCompassAccuracy;
+        if (typeof acc === 'number' && (acc < 0 || acc > MAX_COMPASS_ACCURACY)) return;
+        raw = norm360(e.webkitCompassHeading + screenAngle());
+      } else if (e.absolute && e.alpha != null && e.beta != null && e.gamma != null) {
+        // Android: only earth-referenced (absolute) samples; a relative alpha points anywhere.
+        raw = compassHeading(e.alpha, e.beta, e.gamma, screenAngle());
+      }
+      if (raw === null) return;
+      const t = clock();
+      lastGood = t;
+      if (!reliable) {
+        reliable = true;
+        filter.reset();
+      }
+      const out = filter.push(raw, t);
+      if (out !== null) onHeading(out);
+    };
+    // No absolute sample for 2 s (no magnetometer, desktop, sensor stalled): say "unknown", never a stale direction.
+    const watchdog = g.setInterval(() => {
+      if (reliable && clock() - lastGood > COMPASS_SILENCE_MS) {
+        reliable = false;
+        onHeading(null);
+      }
+    }, 500);
     const evt = 'ondeviceorientationabsolute' in g ? 'deviceorientationabsolute' : 'deviceorientation';
     g.addEventListener(evt, handler as EventListener);
-    return () => g.removeEventListener(evt, handler as EventListener);
+    return () => {
+      g.clearInterval(watchdog);
+      g.removeEventListener(evt, handler as EventListener);
+    };
   },
 };
 

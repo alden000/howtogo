@@ -4,9 +4,10 @@
  * OneMap search terms. No I/O; used by the Worker before it calls OneMap.
  */
 import { ALIASES, ABBREVIATIONS, type AliasEntry } from './alias-data';
+import { DIALECT_ALIASES } from './alias-dialect';
 import { STATIONS } from './data/stations';
 
-export { ALIASES, ABBREVIATIONS };
+export { ALIASES, ABBREVIATIONS, DIALECT_ALIASES };
 export type { AliasEntry, AliasKind } from './alias-data';
 
 /** Most OneMap terms one query may expand to. */
@@ -61,9 +62,13 @@ const railLabel = (lines: readonly string[]) => (lines.every((l) => /^(BP|SE|SW|
 
 interface Indexed {
   terms: string[];
-  source: 'curated' | 'station';
+  source: 'curated' | 'station' | 'dialect';
   /** 1.1 UI (6g.2 a): display names when the entry names exactly one place. */
   display?: AliasDisplay;
+  /** 1.2.1: an area name (several places) → the UI shows the hits as a "Did you mean:" list. */
+  area?: true;
+  /** 1.2.1: the first term is the place meant, the others are fallbacks (e.g. its nearest MRT). */
+  lead?: true;
 }
 
 /** Display names of a one-place alias ({zh} falls back to {en} in the UI when missing). */
@@ -83,13 +88,21 @@ function zhName(e: AliasEntry): string | undefined {
 
 let index: Map<string, Indexed> | null = null;
 
+function indexed(e: AliasEntry, source: 'curated' | 'dialect'): Indexed {
+  const terms = e.terms.slice(0, MAX_ALIAS_TERMS);
+  const zh = zhName(e);
+  const display = terms.length === 1 && !e.many ? { en: e.en ?? terms[0]!, ...(zh ? { zh } : {}) } : undefined;
+  const area = !!e.area && terms.length > 1;
+  // Dialect names that mean one place list it first, then a fallback such as its nearest MRT station.
+  const lead = source === 'dialect' && !area && terms.length > 1;
+  return { terms, source, ...(display ? { display } : {}), ...(area ? { area: true as const } : {}), ...(lead ? { lead: true as const } : {}) };
+}
+
 function buildIndex(): Map<string, Indexed> {
   const m = new Map<string, Indexed>();
   for (const e of ALIASES) {
-    const terms = e.terms.slice(0, MAX_ALIAS_TERMS);
-    const zh = zhName(e);
-    const display = terms.length === 1 && !e.many ? { en: e.en ?? terms[0]!, ...(zh ? { zh } : {}) } : undefined;
-    for (const k of e.keys) m.set(compact(normaliseAliasKey(k)), { terms, source: 'curated', ...(display ? { display } : {}) });
+    const v = indexed(e, 'curated');
+    for (const k of e.keys) m.set(compact(normaliseAliasKey(k)), v);
   }
   // Official Chinese station names (open stations only); curated entries win.
   for (const st of STATIONS) {
@@ -98,6 +111,14 @@ function buildIndex(): Map<string, Indexed> {
     const label = railLabel(st.lines);
     const en = `${st.en} ${label} Station`;
     if (!m.has(k)) m.set(k, { terms: [en], source: 'station', display: { en, zh: `${st.zh}${label === 'LRT' ? '轻轨站' : '地铁站'}` } });
+  }
+  // 1.2.1 dialect / old names (generated, HIGH confidence only): a key already taken keeps its meaning.
+  for (const e of DIALECT_ALIASES) {
+    const v = indexed(e, 'dialect');
+    for (const key of e.keys) {
+      const k = compact(normaliseAliasKey(key));
+      if (!m.has(k)) m.set(k, v);
+    }
   }
   return m;
 }
@@ -114,6 +135,10 @@ export interface AliasExpansion {
   match: 'exact' | 'filler' | 'abbreviation' | 'none';
   /** 1.1 UI: set when a whole-query alias names exactly one place (for the "“KKH” means …" line). */
   display?: AliasDisplay;
+  /** 1.2.1: the alias is an area name (大坡, 小坡, 芽笼 …): show its places as "Did you mean:". */
+  area?: true;
+  /** 1.2.1: terms[0] is the place meant (四马路 → the Kwan Im temple); rank its hits above the fallbacks. */
+  lead?: true;
 }
 
 /**
@@ -127,12 +152,17 @@ export function expandAliases(query: string): AliasExpansion {
   const clean = (terms: string[]) => terms.filter((t) => t.toLowerCase() !== qLower).slice(0, MAX_ALIAS_TERMS);
 
   const exact = lookup(key);
-  if (exact) return { terms: clean(exact.terms), match: 'exact', ...(exact.display ? { display: exact.display } : {}) };
+  const extra = (x: Indexed) => ({
+    ...(x.display ? { display: x.display } : {}),
+    ...(x.area ? { area: true as const } : {}),
+    ...(x.lead && clean(x.terms)[0] === x.terms[0] ? { lead: true as const } : {}),
+  });
+  if (exact) return { terms: clean(exact.terms), match: 'exact', ...extra(exact) };
 
   const stripped = key.replace(ZH_PREFIX, '').replace(ZH_SUFFIX, '').trim();
   if (stripped && stripped !== key) {
     const hit = lookup(stripped);
-    if (hit) return { terms: clean(hit.terms), match: 'filler', ...(hit.display ? { display: hit.display } : {}) };
+    if (hit) return { terms: clean(hit.terms), match: 'filler', ...extra(hit) };
   }
 
   // QA-70: "ngee ann poly", "temasek poly" … → polytechnic; every other "poly" stays a polyclinic.
@@ -146,7 +176,7 @@ export function expandAliases(query: string): AliasExpansion {
 }
 
 /** Test hook: every indexed key (compact form) → terms. */
-export function aliasIndex(): ReadonlyMap<string, { terms: readonly string[]; source: 'curated' | 'station' }> {
+export function aliasIndex(): ReadonlyMap<string, { terms: readonly string[]; source: 'curated' | 'station' | 'dialect'; area?: true }> {
   index ??= buildIndex();
   return index;
 }

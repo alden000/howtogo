@@ -9,7 +9,7 @@ import { SEARCH_UI } from '../src/i18n/search';
 const UI = { zh: { ...UI_GLOBAL.zh, ...SEARCH_UI.zh }, en: { ...UI_GLOBAL.en, ...SEARCH_UI.en } };
 import { PV_EN, PV_ZH } from '../src/i18n/privacy';
 import { createWebPlatform } from '../src/platform/web';
-import { searchView, sentences, voiceError } from '../src/views/Search';
+import { ASSIST_LINE_MS, ASSIST_TIMEOUT_MS, searchView, sentences, voiceError } from '../src/views/Search';
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 let pc = 0;
@@ -23,7 +23,7 @@ describe('search client: two-step and the UI fields', () => {
     const fetch = vi.fn(async (_u: string | URL | Request) => json({ results: [], didYouMean: false, assist: true, alias: { zh: '竹脚妇幼医院', en: "KK Women's and Children's Hospital" }, guess: 'X' }));
     const api = createHttpApi({ base: 'https://w.example/', fetch: fetch as typeof globalThis.fetch });
     const r = await api.search('kkh', undefined, { step: 1 });
-    expect(String(fetch.mock.calls[0]![0])).toBe('https://w.example/api/search?q=kkh&step=1&v=2');
+    expect(String(fetch.mock.calls[0]![0])).toBe('https://w.example/api/search?q=kkh&step=1&v=3');
     expect(r.assist).toBe(true);
     expect(r.alias).toEqual({ zh: '竹脚妇幼医院', en: "KK Women's and Children's Hospital" });
     expect(r.guess).toBe('X');
@@ -31,7 +31,7 @@ describe('search client: two-step and the UI fields', () => {
   it('the full request has no step; absent flags stay absent', async () => {
     const fetch = vi.fn(async (_u: string | URL | Request) => json({ results: [hit('A', 'direct')], didYouMean: false, assist: false }));
     const r = await createHttpApi({ base: 'https://w.example/', fetch: fetch as typeof globalThis.fetch }).search('a');
-    expect(String(fetch.mock.calls[0]![0])).toBe('https://w.example/api/search?q=a&v=2');
+    expect(String(fetch.mock.calls[0]![0])).toBe('https://w.example/api/search?q=a&v=3');
     expect(r.assist).toBeUndefined();
     expect(r.alias).toBeUndefined();
     expect(r.guess).toBeUndefined();
@@ -54,6 +54,18 @@ describe('H2 sections and quiet lines (6g.2)', () => {
     expect(v.found.map((x) => x.name)).toEqual(['Guan Yin Road']);
     expect(v.dym).toHaveLength(8);
     expect(v.line).toBeNull();
+  });
+  it('1.2.1: an area alias (坡底) shows its places as Did you mean; with AI rows, the AI rows are the list', () => {
+    const v = searchView(res([hit('Raffles Place MRT Station', 'alias'), hit('Chinatown MRT Station', 'alias'), hit('7 Eleven', 'direct')], { didYouMean: true }), '坡底', 'zh');
+    expect(v.dym.map((x) => x.name)).toEqual(['Raffles Place MRT Station', 'Chinatown MRT Station']);
+    expect(v.found.map((x) => x.name)).toEqual(['7 Eleven']);
+    const w = searchView(res([hit('Some Alias', 'alias'), hit('Temple A', 'ai'), hit('Temple B', 'ai')], { didYouMean: true }), 'x', 'en');
+    expect(w.found.map((x) => x.name)).toEqual(['Some Alias']);
+    expect(w.dym.map((x) => x.name)).toEqual(['Temple A', 'Temple B']);
+  });
+  it('1.2.1: the client waits 10 s for the extra help; the line shows after 400 ms', () => {
+    expect(ASSIST_TIMEOUT_MS).toBe(10_000);
+    expect(ASSIST_LINE_MS).toBe(400);
   });
   it("(c') one guess: the extra help's places under Places found with the guess line", () => {
     const v = searchView(res([hit('Tan Tock Seng Hospital', 'ai')], { guess: 'Tan Tock Seng Hospital' }), 'the big hospital', 'en');

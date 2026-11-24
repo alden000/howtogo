@@ -15,8 +15,8 @@ import type { Env } from "./env";
 import { checkLimit } from "./ratelimit";
 
 export const AI_MODEL = "claude-opus-5-5";
-/** Mutable for tests (the timeout test would otherwise wait 4 s). */
-export const AI_CONFIG = { timeoutMs: 4000 };
+/** 1.2.1: Claude call timeout 6 s (was 4 s; the client now waits 10 s). Mutable for tests. */
+export const AI_CONFIG = { timeoutMs: 6000 };
 export const AI_CACHE_TTL_SEC = 30 * 86_400;
 export const AI_DEFAULT_DAILY_CAP = 300;
 export const AI_MAX_QUERY = 100;

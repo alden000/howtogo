@@ -5,15 +5,21 @@
  * is the accessible source of truth.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { effect } from '@preact/signals';
 import { powerPolicy, type LatLng, type Step } from '@howtogo/shared';
 import { useServices } from '../context';
 import { isDark } from './MapPanel';
 import type { MapController, PuckInput } from './map';
 import type { FollowMode } from './follow';
+import { mapHeading, type StepGroup } from '../views/guideModel';
 
 export interface GuideMapProps {
   steps: Step[];
-  puck: (PuckInput & { pos: LatLng }) | null;
+  /** Position only; the heading comes from runtime.heading (compass) + `course`, see below. */
+  puck: (Omit<PuckInput, 'heading'> & { pos: LatLng }) | null;
+  /** GPS course over ground and speed (latest fix), for mapHeading. */
+  course?: { heading?: number; speed?: number } | undefined;
+  group: StepGroup;
   stepIndex: number;
   mode: FollowMode;
   /** Increments on each "See whole trip" tap. */
@@ -62,9 +68,24 @@ export function GuideMap(p: GuideMapProps) {
   useEffect(() => {
     if (ctl && !p.paused) ctl.setFollowZoom(p.zoom);
   }, [ctl, p.zoom, p.paused]);
+  // Heading-up (AC 14): compass vs GPS course by step group and speed; none while the puck is stale.
+  const headingIn = useRef({ course: p.course, group: p.group, stale: !!p.puck?.stale });
+  headingIn.current = { course: p.course, group: p.group, stale: !!p.puck?.stale };
+  const headingNow = (compass: number | null) => (headingIn.current.stale ? null : mapHeading(compass, headingIn.current.course, headingIn.current.group));
   useEffect(() => {
-    if (ctl && p.puck && !p.paused) ctl.setPuck(p.puck);
-  }, [ctl, p.puck?.pos.lat, p.puck?.pos.lng, p.puck?.heading, p.puck?.stale, p.puck?.acc, p.paused]);
+    if (ctl && p.puck && !p.paused) ctl.setPuck({ ...p.puck, heading: headingNow(runtime.heading.peek()) });
+  }, [ctl, p.puck?.pos.lat, p.puck?.pos.lng, p.puck?.stale, p.puck?.acc, p.course?.heading, p.course?.speed, p.group, p.paused]);
+  // 1.2.1: every smoothed compass sample goes straight to the map controller (cone now, camera gated there);
+  // the Guide view does not re-render for it.
+  const pausedRef = useRef(p.paused);
+  pausedRef.current = p.paused;
+  useEffect(() => {
+    if (!ctl) return;
+    return effect(() => {
+      const compass = runtime.heading.value;
+      if (!pausedRef.current) ctl.setHeading(headingNow(compass));
+    });
+  }, [ctl]);
   useEffect(() => {
     if (!ctl || p.paused) return;
     if (p.mode === 'follow') ctl.setFollow('follow');
