@@ -11,7 +11,7 @@
  *
  * Kinds are informational (tests, future UI grouping).
  */
-export type AliasKind = 'hospital' | 'clinic' | 'transport' | 'landmark' | 'religious' | 'service' | 'mall' | 'school';
+export type AliasKind = 'hospital' | 'clinic' | 'transport' | 'landmark' | 'religious' | 'service' | 'mall' | 'school' | 'dialect';
 
 export interface AliasEntry {
   kind: AliasKind;
@@ -26,6 +26,8 @@ export interface AliasEntry {
   en?: string;
   /** 1.1: a kind of place or a chain (many branches), not one place: no "means" line. */
   many?: true;
+  /** 1.2.1: an area name (大坡, 小坡, 芽笼 …): several places, shown as a "Did you mean:" list. */
+  area?: true;
 }
 
 const mrtBus = (en: string): string[] => [`${en} MRT Station`, `${en} Bus Interchange`];

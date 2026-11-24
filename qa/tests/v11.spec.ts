@@ -288,6 +288,28 @@ test('6g.2(b) "Trying other names…" appears ≥ 400 ms after the full request 
   await expect(page.getByTestId('search-assist')).toHaveCount(0);
 });
 
+test('1.2.1: a slow extra help (~6 s, e.g. 四马路 uncached) is still shown; the line stays until it answers', async ({ page }) => {
+  test.setTimeout(45_000);
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  await timeline(page);
+  await openSearch(page, 'en', {
+    first: () => ({ results: [], assist: true }),
+    full: () => ({ results: TEMPLES, didYouMean: true }),
+    gate,
+  });
+  await page.getByTestId('search-input').fill('guan yin');
+  await expect(page.getByTestId('search-assist')).toHaveText('Trying other names for it…');
+  await page.waitForTimeout(5500); // past the old 4 s give-up
+  await expect(page.getByTestId('search-assist')).toBeVisible();
+  await expect(page.getByTestId('search-empty')).toHaveCount(0);
+  release();
+  await expect(page.getByTestId('search-didyoumean')).toBeVisible();
+  await expect(page.getByTestId('search-assist')).toHaveCount(0);
+  const t = await tl(page);
+  expect(t.lineOff! - t.fullStart!).toBeGreaterThanOrEqual(5500);
+});
+
 test('6g.2(b) fast extra help (< 400 ms): the line never shows', async ({ page }) => {
   await timeline(page);
   await openSearch(page, 'en', {
@@ -299,7 +321,8 @@ test('6g.2(b) fast extra help (< 400 ms): the line never shows', async ({ page }
   expect((await tl(page)).lineOn).toBeUndefined();
 });
 
-test('6g.2(e) silent give-up at 4 s: line goes, (d) with postal hint, no error words', async ({ page }) => {
+test('6g.2(e) silent give-up at 10 s (1.2.1, was 4 s): line stays until then, (d) with postal hint, no error words', async ({ page }) => {
+  test.setTimeout(45_000);
   await timeline(page);
   await openSearch(page, 'en', {
     first: () => ({ results: [], assist: true }),
@@ -307,16 +330,18 @@ test('6g.2(e) silent give-up at 4 s: line goes, (d) with postal hint, no error w
   });
   await page.getByTestId('search-input').fill('nowhere at all');
   await expect(page.getByTestId('search-assist')).toBeVisible();
-  await expect(page.getByTestId('search-empty')).toBeVisible({ timeout: 8000 });
+  await expect(page.getByTestId('search-empty')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('search-assist')).toHaveCount(0);
   const t = await tl(page);
   const gaveUp = t.lineOff! - t.fullStart!;
+  // lineOff is the FIRST time the line went: ≥ 9.9 s means it stayed visible from 400 ms to the give-up.
+  expect(t.lineOn! - t.fullStart!).toBeLessThan(1500);
   test.info().annotations.push({
     type: 'assist-give-up-ms',
     description: gaveUp.toFixed(0),
   });
-  expect(gaveUp).toBeGreaterThanOrEqual(3900);
-  expect(gaveUp).toBeLessThanOrEqual(5000);
+  expect(gaveUp).toBeGreaterThanOrEqual(9900);
+  expect(gaveUp).toBeLessThanOrEqual(11_000);
   await expect(page.getByTestId('search-empty')).toContainText('postal code');
   await expect(page.locator('body')).not.toContainText(/failed|error|失败|错误/i);
 });

@@ -58,6 +58,11 @@ const MAX_ALTS = 2;
 const FEW = 2;
 /** QA-71: a curated alias hit is the place the short form names; it keeps its lead over a better category. */
 const ALIAS_BONUS = 2;
+/** 1.2.1: extra points for hits of a dialect alias's lead term (四马路 → the temple above Bencoolen MRT). */
+const LEAD_BONUS = 4;
+
+/** Case, spacing and punctuation ignored ("plaza  singapura" = "Plaza Singapura"). */
+const looseName = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
 const cleanQuery = (raw: string | null) => (raw ?? "").trim().replace(/\s+/g, " ");
 
@@ -85,6 +90,28 @@ async function searchTerms(env: Env, terms: string[], ctx?: Ctx): Promise<Place[
   return settled.map((s) => (s.status === "fulfilled" ? s.value.results : []));
 }
 
+/**
+ * 1.2.1: the whole extra-help request answers within this (the client waits 10 s): Claude ≤ 6 s
+ * (AI_CONFIG), then the OneMap re-queries (parallel) get whatever is left.
+ */
+export const ASSIST_BUDGET = { ms: 9_000 };
+
+/** searchTerms, but a term still running at `deadline` (epoch ms) counts as no hits (it still fills the cache). */
+async function searchTermsBy(env: Env, terms: string[], deadline: number, ctx?: Ctx): Promise<Place[][]> {
+  const left = Math.max(0, deadline - Date.now());
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<"late">((res) => (timer = setTimeout(() => res("late"), left)));
+  try {
+    return await Promise.all(
+      terms.map((t) =>
+        Promise.race([oneMapSearch(env, t, ctx).then((r) => r.results, () => [] as Place[]), late.then(() => [] as Place[])]),
+      ),
+    );
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 function merge(into: Hit[], seen: Set<string>, places: Place[], via: Via): number {
   let added = 0;
   for (const p of places) {
@@ -102,10 +129,10 @@ async function aliasAndDirect(
   env: Env,
   q: string,
   ctx?: Ctx,
-): Promise<{ alias: Place[][]; direct: { results: Place[]; hit: boolean }; display?: AliasDisplay }> {
+): Promise<{ alias: Place[][]; direct: { results: Place[]; hit: boolean }; display?: AliasDisplay; area?: true; lead?: true }> {
   const x = expandAliases(q);
   const [direct, alias] = await Promise.all([oneMapSearch(env, q, ctx), searchTerms(env, x.terms, ctx)]);
-  return { alias, direct, ...(x.display ? { display: x.display } : {}) };
+  return { alias, direct, ...(x.display ? { display: x.display } : {}), ...(x.area ? { area: true as const } : {}), ...(x.lead ? { lead: true as const } : {}) };
 }
 
 /** `/api/search` body (src/worker/API.md). */
@@ -127,6 +154,7 @@ interface SearchBody {
  * parallel, cached) → merged and de-duplicated on name+postal, each hit tagged `via`.
  */
 export async function handleSearch(url: URL, env: Env, ctx?: Ctx, ip: string | null = null): Promise<Response> {
+  const started = Date.now();
   const q = cleanQuery(url.searchParams.get("q"));
   if (q.length < 1) bad("missing_query", "Please type a place name or postal code.");
   if (q.length > 100) bad("query_too_long", "The search text is too long.");
@@ -159,7 +187,8 @@ export async function handleSearch(url: URL, env: Env, ctx?: Ctx, ip: string | n
   // 1.1 UI two-step (STYLE-GUIDE 6g.2 build ask): `step=1` answers with Layer 1 only and says whether the
   // extra help is worth a second request, so the client shows "Trying other names…" only while it really runs.
   const layer1Only = url.searchParams.get("step") === "1";
-  let didYouMean = false;
+  // 1.2.1: an area alias (大坡, 小坡, 芽笼 …) names several places → "Did you mean:" with the alias hits.
+  let didYouMean = !!first.area && aliasHits >= 2;
   let guess: string | undefined;
   let assist = false;
   if (results.length < FEW && layer1Only) assist = aiEnabled(env);
@@ -167,18 +196,24 @@ export async function handleSearch(url: URL, env: Env, ctx?: Ctx, ip: string | n
     const ai = await aiRewrite(env, q, ip, ctx);
     if (ai.ok) {
       const terms = ai.terms.filter((t) => t.toLowerCase() !== q.toLowerCase());
-      const lists = await searchTerms(env, terms, ctx);
+      const lists = await searchTermsBy(env, terms, started + ASSIST_BUDGET.ms, ctx);
       const withHits: string[] = [];
       lists.forEach((l, i) => {
         if (merge(results, seen, l, "ai")) withHits.push(terms[i]!);
       });
-      didYouMean = withHits.length >= 2;
+      didYouMean ||= withHits.length >= 2;
       if (withHits.length === 1) guess = withHits[0];
     }
   }
 
   // QA-71: stations, interchanges, hospitals, markets and landmarks before tenant/shop entries (stable).
-  const body: SearchBody = { results: rankPlaces(results, q, (h) => (h.via === "alias" ? ALIAS_BONUS : 0)).slice(0, MAX_RESULTS), didYouMean };
+  const lead = new Set(first.lead ? (first.alias[0] ?? []).map((p) => `${p.name.toLowerCase()}|${p.postal ?? ""}`) : []);
+  const bonus = (h: Hit) => (h.via === "alias" ? ALIAS_BONUS + (lead.has(`${h.name.toLowerCase()}|${h.postal ?? ""}`) ? LEAD_BONUS : 0) : 0);
+  // 1.2.1: a OneMap hit whose name IS the query ("Plaza Singapura") always leads; aliases only add below it.
+  const exact = (h: Hit) => h.via === "direct" && looseName(h.name) === looseName(q);
+  const ranked = rankPlaces(results, q, bonus);
+  const ordered = [...ranked.filter(exact), ...ranked.filter((h) => !exact(h))];
+  const body: SearchBody = { results: ordered.slice(0, MAX_RESULTS), didYouMean };
   if (usedAlternative) body.usedAlternative = usedAlternative;
   if (first.display && aliasHits > 0) body.alias = first.display;
   if (guess) body.guess = guess;

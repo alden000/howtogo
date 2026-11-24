@@ -35,7 +35,7 @@ async function open(page: Page, v: Variant, answer: (q: string) => Answer, opts:
       const a = answer(u.searchParams.get('q') ?? '');
       if (u.searchParams.get('step') === '1') return r.fulfill({ json: { didYouMean: false, ...a.first } });
       if (a.gate) await a.gate;
-      if (a.full === 'hang') return; // never answers: the client gives up after 4 s
+      if (a.full === 'hang') return; // never answers: the client gives up after 10 s (1.2.1)
       if (a.full === 'fail') return r.fulfill({ status: 500, json: { error: { code: 'upstream', message: 'x' } } });
       return r.fulfill({ json: { didYouMean: false, ...(a.full ?? a.first) } });
     }
@@ -167,11 +167,12 @@ test.describe('H2 smart search', () => {
     await expect(live(page)).toHaveText('没找到“zzzz”。换个说法试试。');
   });
 
-  test('(e) extra help times out (> 4 s) or fails: the line goes silently, plain results / (d)', async ({ page }) => {
+  test('(e) extra help times out (> 10 s) or fails: the line goes silently, plain results / (d)', async ({ page }) => {
+    test.setTimeout(45_000);
     await open(page, ONE[0]!, (q) => ({ first: { results: q === 'one' ? [P('One Place', '222222', 'direct')] : [], assist: true }, full: q === 'one' ? 'fail' : 'hang' }));
     await page.getByTestId('search-input').fill('nothing here');
     await expect(page.getByTestId('search-assist')).toBeVisible();
-    await expect(page.getByTestId('search-empty')).toBeVisible({ timeout: 8000 });
+    await expect(page.getByTestId('search-empty')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('search-assist')).toHaveCount(0);
     await page.getByTestId('search-input').fill('one');
     await expect(page.getByTestId('search-result-0')).toContainText('One Place');

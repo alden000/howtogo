@@ -9,7 +9,8 @@ import { ApiError } from './errors';
 import type { Api, LiveConnection, LiveEvent, RouteParams, SearchResult, SearchResults, ShareState } from './types';
 
 /** 1.2 search cache-key version (`&v=`): bump when the Worker's search answer changes shape, casing or order. */
-export const SEARCH_CACHE_V = 2;
+/** 1.2.1: v3 so a 1.2.0 answer cached for 24 h does not hide the new dialect aliases (坡底, 四马路 …). */
+export const SEARCH_CACHE_V = 3;
 /** 1.1: the results array with the response-level flags attached (only when present). */
 type SearchBody = { results?: SearchResult[]; didYouMean?: boolean; usedAlternative?: string; alias?: { zh?: string; en: string }; guess?: string; assist?: boolean };
 export function searchResults(r: SearchBody): SearchResults {

@@ -28,8 +28,8 @@ export const DEBOUNCE_MS = 300;
 const MAX_RESULTS = 8;
 /** 6g.2 (b): the "Trying other names…" line appears only if the extra help is still running after this. */
 export const ASSIST_LINE_MS = 400;
-/** 6g.2 (e): after this the client stops waiting for the extra help and shows what it has. */
-export const ASSIST_TIMEOUT_MS = 4000;
+/** 6g.2 (e): after this the client stops waiting for the extra help and shows what it has (1.2.1: 10 s, was 4 s). */
+export const ASSIST_TIMEOUT_MS = 10_000;
 
 type Phase = 'recent' | 'loading' | 'results' | 'empty' | 'error' | 'offline' | 'busy';
 /** 6g.4 listening states ('idle' = no panel). */
@@ -40,8 +40,10 @@ const loose = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[\s.,'�
 
 /** What H2 shows for one answer: the first section (+ its quiet line) and the "Did you mean:" section. */
 export function searchView(r: SearchResults, q: string, lang: 'zh' | 'en') {
-  const dym = r.didYouMean ? r.filter((x) => x.via === 'ai').slice(0, MAX_RESULTS) : [];
-  const found = (r.didYouMean ? r.filter((x) => x.via !== 'ai') : r).slice(0, MAX_RESULTS);
+  // "Did you mean:" lists the AI's places, or (1.2.1) an area alias's places (大坡, 小坡 …) when no AI ran.
+  const dymVia = r.some((x) => x.via === 'ai') ? 'ai' : 'alias';
+  const dym = r.didYouMean ? r.filter((x) => x.via === dymVia).slice(0, MAX_RESULTS) : [];
+  const found = (r.didYouMean ? r.filter((x) => x.via !== dymVia) : r).slice(0, MAX_RESULTS);
   let line: { key: 'alias_line'; q: string; full: string } | { key: 'guess_line'; term: string } | null = null;
   if (!r.didYouMean && r.guess && found.some((x) => x.via === 'ai')) line = { key: 'guess_line', term: r.guess };
   else if (r.alias && found.length) {

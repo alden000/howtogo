@@ -6,6 +6,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { hermetic, logOf, onboarded } from './util';
+import { APP_VERSION } from '../src/version';
 
 const FIXED = new Date('2026-11-20T10:15:00+08:00');
 type V = { theme: 'light' | 'dark'; size: 100 | 200; lang: 'zh' | 'en' };
@@ -214,7 +215,7 @@ test.describe('D update notice + Get-the-app card (6h.8)', () => {
     expect(urls[0]).toMatch(/\/android\?from=1\.2\.0$/);
     await page.getByTestId('nav-settings').click();
     await expect(page.getByTestId('d1-update')).toBeVisible();
-    await expect(page.getByTestId('row-version-new')).toContainText('版本 1.2.0 · 有新版本');
+    await expect(page.getByTestId('row-version-new')).toContainText(`版本 ${APP_VERSION} · 有新版本`);
     await shot(page, name('D1-settings', LZ));
     await page.getByTestId('d1-later').click();
     await expect(page.getByTestId('d1-update')).toHaveCount(0);

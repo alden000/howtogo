@@ -6,6 +6,7 @@ import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index.embed";
 import { AI_CONFIG, AI_MODEL, SYSTEM_PROMPT } from "../src/ai";
+import { ASSIST_BUDGET } from "../src/api";
 import { evictCached, resetMemoryCache } from "../src/cache";
 import { TOKEN_KV_KEY, resetTokenCache } from "../src/onemap";
 import { LIMITS, resetRateLimit } from "../src/ratelimit";
@@ -71,6 +72,8 @@ async function upstream(places: Record<string, string[]>, anth?: Anth, alsoEvict
 }
 
 const Q = "the big hospital near novena";
+/** 1.2.1: the shipped values, read before any test changes them. */
+const SHIPPED = { claudeMs: AI_CONFIG.timeoutMs, budgetMs: ASSIST_BUDGET.ms };
 let logs: unknown[][] = [];
 // ai.ts loads the SDK lazily; the first transform of it in the test pool can take seconds, so warm it up once.
 beforeAll(async () => {
@@ -80,7 +83,8 @@ beforeEach(async () => {
   resetTokenCache();
   resetMemoryCache();
   resetRateLimit();
-  AI_CONFIG.timeoutMs = 4000;
+  AI_CONFIG.timeoutMs = SHIPPED.claudeMs;
+  ASSIST_BUDGET.ms = SHIPPED.budgetMs;
   await env.TOKEN_KV.put(TOKEN_KV_KEY, JSON.stringify({ token: "tok-A", expiresAt: Date.now() + 48 * 3600_000 }));
   for (const k of (await env.TOKEN_KV.list({ prefix: "ai:" })).keys) await env.TOKEN_KV.delete(k.name);
   await evictCached(`search:v2:${Q}`);
@@ -130,6 +134,35 @@ describe("alias layer", () => {
     const body = (await (await get("/api/search?q=TTSH", env)).json()) as Body;
     expect(body.results).toHaveLength(1);
     expect(body.results[0]!.via).toBe("alias");
+  });
+
+  it("1.2.1: a query that IS a OneMap place name keeps that place first; aliases only add (no hijack)", async () => {
+    await upstream({ "Plaza Singapura": ["PLAZA SINGAPURA"], "plaza singapura": ["PLAZA SINGAPURA", "DHOBY GHAUT MRT STATION EXIT B"], "Dhoby Ghaut MRT Station": ["DHOBY GHAUT MRT STATION"] });
+    const body = (await (await get("/api/search?q=Plaza%20Singapura", env)).json()) as Body;
+    expect(body.results[0]).toMatchObject({ name: "Plaza Singapura", via: "direct" });
+    expect(body.results.map((r) => r.name)).toContain("Dhoby Ghaut MRT Station");
+    for (const name of ["Singapore General Hospital", "Sengkang General Hospital", "Ang Mo Kio Hub"]) {
+      await upstream({ [name]: [name.toUpperCase()] });
+      const b = (await (await get("/api/search?q=" + encodeURIComponent(name), env)).json()) as Body;
+      expect(b.results[0], name).toMatchObject({ name, via: "direct" });
+    }
+  });
+
+  it("1.2.1: an area dialect name (坡底) answers with its places as Did you mean (no AI)", async () => {
+    const { ai } = await upstream({ "Raffles Place MRT Station": ["RAFFLES PLACE MRT STATION"], "Chinatown MRT Station": ["CHINATOWN MRT STATION"] }, undefined, ["坡底"]);
+    const body = (await (await get("/api/search?q=" + encodeURIComponent("坡底"), aiEnv())).json()) as Body;
+    expect(body.results.map((r) => r.via)).toEqual(["alias", "alias"]);
+    expect(body.didYouMean).toBe(true);
+    expect(ai).toHaveLength(0);
+  });
+
+  it("1.2.1: 四马路 → Kwan Im Thong Hood Cho Temple via the alias (no AI, no Did you mean)", async () => {
+    const { ai, oneMap } = await upstream({ "Kwan Im Thong Hood Cho Temple": ["KWAN IM THONG HOOD CHO TEMPLE"], "Bencoolen MRT Station": ["BENCOOLEN MRT STATION"] }, undefined, ["四马路"]);
+    const body = (await (await get("/api/search?q=" + encodeURIComponent("四马路"), aiEnv())).json()) as Body;
+    expect(body.results[0]).toMatchObject({ name: "Kwan Im Thong Hood Cho Temple", via: "alias" });
+    expect(body.didYouMean).toBe(false);
+    expect(oneMap).toContain("Kwan Im Thong Hood Cho Temple");
+    expect(ai).toHaveLength(0);
   });
 });
 
@@ -187,6 +220,31 @@ describe("Claude rewrite layer (mocked)", () => {
     const { ai } = await upstream({ "bishan park": ["BISHAN PARK 1", "BISHAN PARK 2"] }, () => claude(rewrite));
     await get("/api/search?q=bishan%20park", aiEnv());
     expect(ai).toHaveLength(0);
+  });
+
+  it("1.2.1: Claude timeout 6 s, whole extra help within 9 s", () => {
+    expect(SHIPPED.claudeMs).toBe(6000);
+    expect(SHIPPED.budgetMs).toBe(9000);
+    expect(SHIPPED.claudeMs).toBeLessThan(SHIPPED.budgetMs);
+  });
+
+  it("1.2.1: re-queries the AI terms in parallel and drops a term still running at the budget", async () => {
+    ASSIST_BUDGET.ms = 400;
+    const terms = { terms: ["Fast Place", "Slow Place"], confidence: "medium" };
+    for (const t of ["Fast Place", "Slow Place"]) await evictCached(`search:v2:${t.toLowerCase()}`);
+    const started: Record<string, number> = {};
+    stubFetch(async (url) => {
+      if (url.hostname === "api.anthropic.com") return claude(terms);
+      const sv = url.searchParams.get("searchVal") ?? "";
+      started[sv] = Date.now();
+      if (sv === "Slow Place") await new Promise((r) => setTimeout(r, 1500));
+      return jsonRes({ found: 0, results: sv.endsWith("Place") ? [row(sv.toUpperCase())] : [] });
+    });
+    const t0 = Date.now();
+    const body = (await (await get("/api/search?q=" + encodeURIComponent(q + " budget"), aiEnv())).json()) as Body;
+    expect(Date.now() - t0).toBeLessThan(1400);
+    expect(body.results.map((r) => [r.name, r.via])).toEqual([["Fast Place", "ai"]]);
+    expect(Math.abs(started["Fast Place"]! - started["Slow Place"]!)).toBeLessThan(100); // parallel
   });
 
   it("times out after AI_CONFIG.timeoutMs and returns the plain results", async () => {
