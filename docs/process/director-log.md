@@ -325,3 +325,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-24 — zh place DB research done (pm/zh-place-db e97d733)
 - 1 086 entries: high 190 (stations), medium 534 (roads 98, towns/estates 90, landmarks 86, malls 46, bus interchanges 44, religious 38, hospitals 34, CCs 34, polyclinics 24, parks 20, gov 8, colloquial 10, hawker 2), low 362 (74 with no OneMap match). Typos: 145 cases (7 observed) in zh-typos.json. Gaps: no official zh for hospitals/hawker centres/malls.
 - Ruling: 1.3 uses high + medium (724) as aliases; low entries are not used for routing (the fuzzy layer may suggest them only as "did you mean", if at all — decide in the 1.3 spec). Bug found: "Plaza Singapura" returns junk alias hits (alias over-matching) → added to 1.2.1.
+
+## 2026-11-24 — v1.2.1 LIVE (web only)
+- QA (qa/reports/1.2.1.md): conditional PASS; qa-e2e failures = known m2 host-load flakes (3× green alone). Rulings: QA-78 (/settings LCP ~2.7 s, same on 1.2.0, the gate judges LCP on / only) and QA-79 (Dhoby Ghaut tenant rows crowd the Plaza Singapura results) → 1.3. Not regressions.
+- Preview smoke 39/39; production 98047960 smoke:deploy 40/40, smoke:live 11/11. 四马路 → Kwan Im Thong Hood Cho Temple via alias (0.25 s). No APK built (owner rule); /android still serves 1.2.0.
