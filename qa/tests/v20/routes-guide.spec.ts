@@ -287,8 +287,8 @@ test.describe('M7 §E Guidance + sign cards', () => {
     expect(stopsCalls).toHaveLength(1);
     expect(stopsCalls[0]).toMatch(/codes=.*52009/);
     expect(stopsCalls[0]).toMatch(/50111/);
-    const trip = await lsJSON<{ signs?: { stops: unknown[] } }>(page, 'trip.v1');
-    expect(trip?.signs?.stops?.length).toBe(2);
+    // The reply may land just after the trip starts (fetchSigns retries the write): poll the stored trip.
+    await expect.poll(async () => (await lsJSON<{ signs?: { stops: unknown[] } }>(page, 'trip.v1'))?.signs?.stops?.length, { timeout: 8000 }).toBe(2);
     await context.setOffline(true);
     await page.reload();
     await need(page, STEP);

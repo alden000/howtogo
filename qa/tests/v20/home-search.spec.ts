@@ -46,7 +46,8 @@ test.describe('M7 §B Home', () => {
     await boot20(page);
     await (await need(page, 'go-home')).click();
     await need(page, 'route-card');
-    await expect(tid(page, 'routes-title')).toContainText('家');
+    // H3 title is 去 {plate}: Home's plate is 家 or its saved name (STYLE-GUIDE names no Home-only title).
+    await expect(tid(page, 'routes-title')).toContainText(new RegExp(`家|${HOME.name}`));
     await page.goto('/');
     await context.setOffline(true);
     const row = await need(page, 'go-home');
@@ -340,7 +341,7 @@ test.describe('M7 §C Search', () => {
     await typedSearch(page);
     // The default search fixture lists TTSH first → row 0.
     await expect(tid(page, 'search-result-0').locator('.pl .z, .pl .e').first()).toContainText('Tan Tock Seng Hospital');
-    await expect(tid(page, 'search-result-0').locator('[lang=zh]')).toContainText('陈笃生医院');
+    await expect(tid(page, 'search-result-0').locator('[lang|=zh]')).toContainText('陈笃生医院'); // lang="zh" or "zh-CN"
     expect(await layoutProblems(page)).toEqual([]);
   });
 
