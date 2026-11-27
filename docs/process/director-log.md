@@ -376,3 +376,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 - A: first run/Home/Search/What's new. B: Routes/Guidance/End sheet. C: Help/Where/Driver/Share/Viewer/Setup/Settings/About/Privacy/android. Shared ui/ frozen; each round owns its views + CSS; QA SELECTORS binding. Heavy-run lock: D:/GIT/howtogo-locks (4-core host).
 - Foundation note: LCP 2612 ms vs base 2517 on a saturated host → recheck quiet before the gate; ruling pending only if still > 2.5 s.
 - Round C done (dev/2.0-c 532ea66). Ruling: the battery guide stays native-only (as 1.x); the web /battery deep link → Settings; the QA v20 test is amended in the integration round.
+
+## 2026-11-28 — 2.0 rounds A/B/C done → integration
+- A 982d7d4 (Home 99.5), B ff72750 (Home 99.6; local variants of frozen ui pieces), C 532ea66. Rulings: End-sheet copy = STYLE-GUIDE (继续行程 primary / 结束行程) — this supersedes my earlier "继续带路"; reload `/` with a live trip → guidance (keep); consolidate A's/B's shared-ui asks into ONE ui/ implementation; budgets not raised (Home ≤ 100 with ≥ 1.5 KB headroom). Integration dev/2.0-int ‖ QA test fixes qa/2.0-fixes (A's 6 test bugs, rulings, transfer fixture). Version 2.0.0-rc.1.
