@@ -371,3 +371,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-27 — QA 2.0 suite (qa/2.0-specs 64dcc8c): 283 tests, 270 fail only as "2.0 UI missing" (correct), 13 pass (kept 1.x behaviour + downgrade drill)
 - Rulings (spec vs STYLE-GUIDE): (1) Back on voice confirm → Home (STYLE-GUIDE; 不是 = next) — AC 59 amended. (2) Back in guidance → End-trip sheet with 继续带路 as the primary/default; Back again closes the sheet; the trip never ends without an explicit tap. (3) No-result actions = 再说一次 / 打字找 / 输入邮区编号 / 问家人 (spec, incl. postal). (4) Typed list = 3 rows + "再看 N 个" (spec). (5) Parity = 35 features. (6) settings.whatsNewSeen = "2.0" (spec). (7) Header shows 我, accessible name 设置 (STYLE-GUIDE). SELECTORS.md testids are binding for the screen rounds; the 2.0 step card always sets data-kind.
+
+## 2026-11-27 — 2.0 screen rounds A/B/C launched in parallel (from dev/2.0 7e0123b = engine + foundation 65e6861 + flow 3e7605c + QA v20 specs)
+- A: first run/Home/Search/What's new. B: Routes/Guidance/End sheet. C: Help/Where/Driver/Share/Viewer/Setup/Settings/About/Privacy/android. Shared ui/ frozen; each round owns its views + CSS; QA SELECTORS binding. Heavy-run lock: D:/GIT/howtogo-locks (4-core host).
+- Foundation note: LCP 2612 ms vs base 2517 on a saturated host → recheck quiet before the gate; ruling pending only if still > 2.5 s.
