@@ -154,9 +154,9 @@ export function UpdateBar() {
 }
 
 const WN_ROWS: [IconName | M5IconName, LaunchKey][] = [
-  ['bus', 'wn_1'],
-  ['leaf', 'wn_2'],
-  ['wifi-off', 'wn_3'],
+  ['mic', 'wn_1'],
+  ['check', 'wn_2'],
+  ['bus', 'wn_3'],
 ];
 
 /** What's new (once per device after updating to 1.0.0). One action; Back = Got it. */
@@ -189,7 +189,8 @@ export function WhatsNewSheet() {
           </li>
         ))}
       </ul>
-      <button type="button" class="btn btn-primary" data-testid="whatsnew-ok" onClick={() => router.closeSheet()}>
+      <p class="c-cap">{L('wn_kept')}</p>
+      <button type="button" class="bt primary hero" data-testid="whatsnew-ok" onClick={() => router.closeSheet()}>
         {L('wn_ok')}
       </button>
     </Sheet>

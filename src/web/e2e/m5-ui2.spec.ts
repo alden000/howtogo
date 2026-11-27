@@ -133,7 +133,7 @@ test.describe("L3 What's new", () => {
       await open(page, v, { q: '&whatsnew=1' });
       const sheet = page.getByTestId('sheet-whatsnew');
       await expect(sheet).toBeVisible();
-      await expect(sheet).toContainText(v.lang === 'zh' ? '怎么去? 1.0 来了' : '怎么去? 1.0 is here');
+      await expect(sheet).toContainText(v.lang === 'zh' ? '怎么去? 换了新样子' : '怎么去? has a new look');
       await expect(sheet.locator('li')).toHaveCount(3);
       await expect(page.getByTestId('sheet-close')).toHaveCount(0); // one action only
       await expect(page.locator('#whatsnew-title')).toBeFocused();

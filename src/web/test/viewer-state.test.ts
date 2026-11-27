@@ -53,14 +53,16 @@ describe('viewer state mapping (STYLE-GUIDE §6e.2, M4 AC 21)', () => {
     expect(stepLine(null, 'en')).toBeNull();
   });
 
-  it('pill: no icon when nothing matches; lang-tagged stepText fallback; terminal footer', () => {
+  it('2.0 V: sentence from the structured step, stop list (now + destination), lang-tagged stepText fallback; terminal footer', () => {
     const v = deriveView(fold({ stepText: 'Somewhere nice' }), T0 + 1000);
     const p = renderParts(v, 'zh', null);
     expect(p.status).toContain('Somewhere nice');
-    expect(p.status).not.toContain('data-icon');
+    expect(p.status).toContain('data-testid="viewer-stops"');
     const v2 = deriveView(fold({ stepText: '在 139 号巴士上', step: { k: 'bus', svc: '139', stops: 2 } }), T0 + 1000);
-    expect(renderParts(v2, 'en', null).status).toContain('data-icon="bus"');
-    expect(renderParts(v2, 'en', null).status).toContain('On bus 139, 2 stops to go');
+    const en = renderParts(v2, 'en', null).status;
+    expect(en).toContain('is on bus <span class="busno">139</span>, 2 stops to go');
+    expect(en).toContain('Now: On bus 139, 2 stops to go');
+    expect(renderParts(v2, 'zh', null).status).toContain('在 <span class="busno">139</span> 号巴士上，还有 2 站');
     const ended = deriveView({ ...fold({}), terminal: 'expired' }, T0);
     const pe = renderParts(ended, 'zh', null);
     expect(pe.foot).not.toContain('30 分钟');

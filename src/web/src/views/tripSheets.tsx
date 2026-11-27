@@ -3,19 +3,22 @@
  * H10 Show the driver, G7 voice help, G6 "End your current trip?", G4 stale trip, G2 dwell picker.
  * Each is a history entry (router sheet), so Back closes the topmost one first.
  */
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Place } from '@howtogo/shared';
 import { DWELL_CHOICES_MIN } from '@howtogo/shared';
 import { useServices, useT } from '../context';
 import { here, lastAddress, locate } from '../state/location';
-import { backfillAddress, hasPostal, samePoint, streetLine } from '../state/address';
+import { backfillAddress, hasPostal, postalOf, samePoint, streetLine } from '../state/address';
 import { online } from '../api/offline';
-import { useT5 } from '../i18n/m5lazy';
 import { clock } from './present';
-import { announce, Bar, Icon, NumSteps, Sheet } from '../ui/kit';
+import { announce, Icon, NumSteps, Sheet } from '../ui/kit';
 import { log } from '../log';
 import { dwellLabel } from './viewUtil';
-import { HereFallback, SendMyLocation, TaxiButtons } from './helpSheet';
+import { TaxiButtons } from './moreHelp';
+import { Button } from '../ui/button';
+import { v2t } from '../i18n/v20ui';
+import { useC20 } from '../i18n/other20';
+import type { DriverTab } from '../router/flow';
 import { stepGroup, vehicleIcon } from './guideModel';
 import type { FakePlatform } from '../platform';
 
@@ -117,25 +120,39 @@ export function AllStepsSheet() {
   );
 }
 
-type DriverTab = 'dest' | 'home' | 'here';
 
 /** H10 Show the driver: always-light card, tabs dest (trip only) / home / here. Back → H9 (the sheet underneath). */
+/** H10 card lines (§3.8): max → min px; the fit loop steps every line down by 1 px together. */
+const FIT = { name: [64, 30], addr: [34, 20], postal: [64, 40], zh: [32, 22] } as const;
+type FitKey = keyof typeof FIT;
+/** The rotate hint shows the first time per app session only (memory, not storage). */
+let rotateShown = false;
+const digits = (s: string) => s.split('').join(' ');
+
+/**
+ * 2.0 H10 Show the driver (STYLE-GUIDE v2.0 §3.8, H10): full bleed, always white, ignores the app text size (px only),
+ * keeps the screen awake. The card is fitted: every line steps down 1 px from its max until no word overflows its
+ * line and the card ends above the switch row, so the postal code (saffron) is always above the fold.
+ * Under the card: the switch row naming the other two cards, then the taxi hand-off (below the fold).
+ * 1.2 back-fill (QA-72): a Home / destination without a postal code gets its full address from the reverse geocoder
+ * once, shown and cached back into the saved place.
+ */
 export function DriverSheet() {
   const { router, store, platform, api } = useServices();
   const t = useT();
-  const t5 = useT5();
+  const c = useC20();
+  const lang = store.settings.value.lang;
   const trip = store.trip.value;
   const home = store.places.value.home;
-  // 6f.6 L6: offline, 我在哪里 shows the last known address (with its time) or says there is none; never "loading".
   const offline = !online.value;
   const last = offline ? lastAddress.value : null;
   const data = (router.sheetData.value ?? {}) as { tab?: DriverTab };
   const [tab, setTab] = useState<DriverTab>(data.tab === 'dest' && !trip ? 'home' : (data.tab ?? 'home'));
-  const tabs = (['dest', 'home', 'here'] as DriverTab[]).filter((x) => x !== 'dest' || trip);
+  const tabs = (['dest', 'home', 'here'] as DriverTab[]).filter((x) => x !== tab && (x !== 'dest' || trip));
+  const [hint] = useState(() => !rotateShown && (rotateShown = true));
   useEffect(() => {
     log(`state:driver-${tab}`);
-    // QA-38 (AC 36): always a fresh fix + address — a cached one may be from somewhere else (or a trip fix with
-    // no address). Offline, the address lookup fails and the coordinates fallback shows instead.
+    // QA-38 (AC 36): always a fresh fix + address for "here".
     if (tab === 'here') void locate(platform, api);
   }, [tab]);
   useEffect(() => {
@@ -151,8 +168,6 @@ export function DriverSheet() {
     const h = last ?? here.value;
     p = h ? { name: h.label ?? '', lat: h.lat, lng: h.lng, ...(h.address ? { address: h.address } : {}), ...(h.postal ? { postal: h.postal } : {}) } : null;
   }
-  // QA-72 (1.2): a saved Home / destination without a block or postal code ("Admiralty Grove") → reverse
-  // geocode its point once, show the full address, and cache it back into the saved place.
   const [filled, setFilled] = useState<{ key: string; address: string; postal: string } | null>(null);
   const fillKey = p && tab !== 'here' && !hasPostal(p) ? `${p.lat},${p.lng}` : '';
   useEffect(() => {
@@ -173,69 +188,109 @@ export function DriverSheet() {
     };
   }, [fillKey, offline]);
   if (p && tab !== 'here' && filled && filled.key === `${p.lat},${p.lng}` && !hasPostal(p)) p = { ...p, ...filled };
-  const noAddr = tab === 'here' && offline && !last;
-  // QA-59: sample mode has no address for the real position → "My location · 我的位置" on the bilingual driver card + a sample note.
+  // QA-59: sample mode has no address for the real position → "My location" (never an invented place name).
   const sampleHere = tab === 'here' && !last && !!here.value?.sample && !here.value.label;
-  const hereLines = sampleHere ? { lines: ['My location · 我的位置'], near: null } : tab === 'here' && p ? whereAmILines(p) : null;
-  const street = streetLine(p?.address);
-  const lines = hereLines ? hereLines.lines : p ? [p.name, street && street.toLowerCase() !== p.name.toLowerCase() ? street : ''].filter(Boolean) : [];
-  const postal = p?.postal ?? /\b(\d{6})\b/.exec(p?.address ?? '')?.[1];
-  const head = tab === 'here' ? ['I am here', '我现在在这里'] : ['Please take me to', '请送我去'];
+  let name = '';
+  let addr = '';
+  if (tab === 'here' && p) {
+    const w = sampleHere ? { lines: ['My location'], near: null } : whereAmILines(p);
+    name = w.near ?? w.lines[0] ?? '';
+    addr = w.near ? (w.lines[0] ?? '') : '';
+    if (!name && !addr) name = `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
+  } else if (p) {
+    name = p.name;
+    const street = streetLine(p.address);
+    addr = street && street.toLowerCase() !== p.name.toLowerCase() ? street : '';
+  }
+  if (p && (addr || tab !== 'here')) addr = addr ? `${addr}, Singapore` : 'Singapore';
+  const postal = p ? (postalOf(p) ?? '') : '';
+  const zhName = tab !== 'here' ? (p?.zh ?? '') : '';
+  const lead = tab === 'here' ? '我在这里 · I am here' : '请载我到 · Please take me to';
+  const srLead = tab === 'here' ? (lang === 'en' ? 'I am here' : '我在这里') : lang === 'en' ? 'Please take me to' : '请载我到';
+  const sr = [srLead, name, addr, postal ? `${lang === 'en' ? 'postal code' : '邮区'} ${digits(postal)}` : '', zhName].filter(Boolean).join('，');
+
+  // Fit loop (§3.8): px only, so the card is identical at every app text size (AC 51, AC 74).
+  const card = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = card.current;
+    if (!el) return;
+    const fit = () => {
+      const avail = innerHeight - (row.current?.offsetHeight ?? 0) - 24;
+      for (let s = 0; s <= 34; s++) {
+        for (const k of Object.keys(FIT) as FitKey[]) el.style.setProperty(`--fs-${k}`, `${Math.max(FIT[k][1], FIT[k][0] - s)}px`);
+        const wraps = [...el.querySelectorAll<HTMLElement>('[data-fit]')].some((l) => l.scrollWidth > l.clientWidth + 1);
+        if (!wraps && el.getBoundingClientRect().bottom <= avail) return;
+      }
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    addEventListener('resize', fit);
+    return () => removeEventListener('resize', fit);
+  }, [tab, name, addr, postal, zhName]);
+
+  const noHome = tab === 'home' && !home;
+  const label = (x: DriverTab) => c(x === 'dest' ? 'd_dest' : x === 'home' ? 'd_home' : 'd_here');
   return (
-    <div class="fullsheet" role="dialog" aria-modal="true" aria-labelledby="drv-t" data-testid="sheet-driver">
-      <Bar>
-        <h1 class="t-label" id="drv-t" style={{ margin: 0 }}>
-          {t('drv_title')}
-        </h1>
-      </Bar>
-      <div class="addr">
-        <div class="seg" role="group" style={{ marginBottom: '14px' }}>
+    <div class="c-driverwrap" role="dialog" aria-modal="true" aria-label={c('d_title')} data-testid="sheet-driver">
+      <button type="button" class="c-dclose" data-testid="driver-close" aria-label={v2t(lang, 'close')} onClick={() => router.closeSheet()}>
+        <Icon name="close" />
+      </button>
+      {noHome ? (
+        <div class="c-dnone" data-testid="driver-nohome">
+          <p>{c('d_nohome')}</p>
+          <Button variant="hero" testid="driver-sethome" onClick={() => router.navigate('/search?mode=home')}>
+            {c('d_sethome')}
+          </Button>
+        </div>
+      ) : (
+        <div class="driver" ref={card} data-testid="driver-card" lang="en">
+          <span class="sr">{sr}</span>
+          <div aria-hidden="true">
+            <p class="dlead">{lead}</p>
+            {name && (
+              <p class="dname" data-fit data-testid="driver-name">
+                {name}
+              </p>
+            )}
+            {addr && (
+              <p class="daddr" data-fit data-testid="driver-addr">
+                {addr}
+              </p>
+            )}
+            {postal && (
+              <p class="dpostal" data-testid="driver-postal">
+                <span data-fit>{postal}</span>
+              </p>
+            )}
+            {zhName && (
+              <p class="dzh" lang="zh" data-fit data-testid="driver-zh">
+                {zhName}
+              </p>
+            )}
+            {!p && <p class="daddr">{t('loading')}</p>}
+          </div>
+        </div>
+      )}
+      <div class="c-dbelow">
+        <div class="c-dswitch" ref={row}>
           {tabs.map((x) => (
-            <button type="button" aria-pressed={tab === x} data-testid={`driver-tab-${x}`} onClick={() => setTab(x)}>
-              {t(x === 'dest' ? 'drv_dest' : x === 'home' ? 'drv_home' : 'drv_here')}
-            </button>
+            <Button variant="sec" testid={`driver-switch-${x}`} onClick={() => setTab(x)}>
+              {label(x)}
+            </Button>
           ))}
         </div>
-        {noAddr ? (
-          <p class="t-body" role="status" data-testid="here-none">
-            {t5('drv_here_none')}
-          </p>
-        ) : (
-          <div class="card2" lang="en" data-testid="driver-card">
-            <div class="please">
-              {head[0]}
-              <small lang="zh">{head[1]}</small>
-            </div>
-            <div class="lines">
-              {lines.length ? lines.map((l, i) => (i ? [<br />, l] : l)) : t(tab === 'home' ? 'set_your_home' : 'loading')}
-            </div>
-            {postal && (
-              <div>
-                <span class="postal num">Singapore {postal}</span>
-              </div>
-            )}
-            {hereLines?.near && (
-              <div class="zh" data-testid="here-near">
-                Near · <span lang="zh">附近：</span>
-                {hereLines.near}
-              </div>
-            )}
-          </div>
-        )}
-        {sampleHere && !noAddr && (
-          <p class="t-caption" style={{ color: 'var(--c-ink-2)', margin: 'var(--s-2) 0 0' }} data-testid="here-sample">
-            {t5('drv_here_sample')}
-          </p>
-        )}
         {tab === 'here' && last && (
-          <p class="t-caption" style={{ color: 'var(--c-ink-2)', margin: 'var(--s-2) 0 0' }} data-testid="here-at">
-            {t5('drv_here_at', { time: clock(last.at, store.settings.value.lang) })}
+          <p class="c-cap" data-testid="here-at">
+            {c('w_at', { time: clock(last.at, lang) })}
           </p>
         )}
-        {/* QA-57 (M4 AC 36 + 6f.6 L6): offline with a position but no remembered address → the coordinates to show,
-            under the no-address line. Online, only when the fix has no label. */}
-        {tab === 'here' && !last && here.value && (noAddr || !here.value.label) && <HereFallback lat={here.value.lat} lng={here.value.lng} />}
-        {tab === 'here' && p && !noAddr && <SendMyLocation place={p} />}
+        {hint && (
+          <p class="c-cap c-ic" data-testid="driver-rotate">
+            <Icon name="refresh" />
+            <span>{c('d_rotate')}</span>
+          </p>
+        )}
         <TaxiButtons />
       </div>
     </div>

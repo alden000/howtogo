@@ -12,6 +12,7 @@ import { Icon, Sheet, showToast } from '../ui/kit';
 import { clock } from './present';
 import { tf } from '../i18n/ui';
 import { failKind, type FailKind } from '../api/errors';
+import { c20 } from '../i18n/other20';
 
 import { afterSend, openExternal, senderFor, setSharedWith, sharedWithName, smsUrl, waUrl } from './shareUtil';
 export { afterSend, openExternal, senderFor, setSharedWith, sharedWithName, smsUrl, waUrl };
@@ -80,66 +81,79 @@ export function ShareSheet() {
     }
   };
 
-  const btn = (ch: Channel, cls: string, icon: 'msg' | 'share' | 'copy' | null, label: string) => (
-    <button type="button" class={cls} data-testid={`share-${ch}`} aria-busy={busy === ch} disabled={!!busy} onClick={() => void send(ch)}>
-      {busy === ch ? <span class="spin" aria-hidden="true" /> : icon ? <Icon name={icon} /> : <WaIcon />}
+  const TID: Record<Channel, string> = { wa: 'share-send', sms: 'share-sms', more: 'share-other', copy: 'share-link' };
+  const btn = (ch: Channel, variant: 'jade' | 'sec' | 'quiet', icon: 'msg' | 'share' | 'copy', label: string, hero = false) => (
+    <button type="button" class={`bt ${variant}${hero ? ' hero' : ''}`} data-testid={TID[ch]} aria-busy={busy === ch} disabled={!!busy} onClick={() => void send(ch)}>
+      {busy === ch ? <span class="spin" aria-hidden="true" /> : <Icon name={icon} />}
       {busy === ch ? t('sh_preparing') : label}
     </button>
   );
+  const who = pick >= 0 ? contacts[pick] : undefined;
 
   return (
     <Sheet id="share" title={t('sh_title')}>
-      <p class="t-body">{t('sh_lead')}</p>
-      <div role="radiogroup" aria-label={t('sh_title')} data-testid="share-who">
-        {contacts.map((c, i) => (
-          <button type="button" role="radio" class="radio" aria-checked={pick === i} data-testid={`share-contact-${i}`} onClick={() => setPick(i)}>
-            <span class="av contact-av" aria-hidden="true">
-              {[...c.name][0]}
+      <div role="radiogroup" aria-label={t('sh_title')} class="c-who" data-testid="share-who">
+        {contacts.map((ct, i) => (
+          <button type="button" role="radio" class="c-radio c-person" aria-checked={pick === i} data-testid={`share-contact-${i}`} onClick={() => setPick(i)}>
+            <span class="c-av x-big" aria-hidden="true">
+              {[...ct.name][0]}
             </span>
-            <span class="tx">
-              <b>{c.name}</b> <span>{t(`rel_${c.relation}`)}</span>
+            <span class="c-rl">
+              <span class="c-rn">{ct.name}</span>
+              <span class="c-rs">{t(`rel_${ct.relation}`)}</span>
             </span>
             <RadioMark on={pick === i} />
           </button>
         ))}
         {!contacts.length && (
-          <button type="button" class="radio dashed" data-testid="share-add" onClick={() => router.navigate('/family/edit')}>
+          <button type="button" class="c-radio c-dashed" data-testid="share-add" onClick={() => router.navigate('/family/edit')}>
             <Icon name="plus" />
-            {t('sh_add')}
+            <span class="c-rl">
+              <span class="c-rn">{t('sh_add')}</span>
+            </span>
           </button>
         )}
-        <button type="button" role="radio" class="radio" aria-checked={pick === -1} data-testid="share-someone" onClick={() => setPick(-1)}>
-          <Icon name="person" />
-          <span class="tx">{t('sh_someone')}</span>
+        <button type="button" role="radio" class="c-radio c-person" aria-checked={pick === -1} data-testid="share-someone" onClick={() => setPick(-1)}>
+          <span class="c-av quiet x-big" aria-hidden="true">
+            <Icon name="person" />
+          </span>
+          <span class="c-rl">
+            <span class="c-rn">{t('sh_someone')}</span>
+          </span>
           <RadioMark on={pick === -1} />
         </button>
       </div>
       {failed ? (
-        <div class="statepanel" role="alert" data-testid="share-failed">
-          <b>{t('sh_fail_t')}</b>
+        <div class="c-card" role="alert" data-testid="share-failed">
+          <p class="c-rn">{t('sh_fail_t')}</p>
           {/* QA-45 (AC 47): a rate-limited create says "try again in a minute", not "check your internet". */}
-          <p>{failed === 'rate' ? t('err_rate') : t('sh_fail_b')}</p>
-          <button type="button" class="btn btn-primary" data-testid="share-retry" onClick={() => setFailed(null)}>
-            {t('try_again')}
-          </button>
-          {pick >= 0 && contacts[pick] && (
-            <button type="button" class="btn btn-secondary" data-testid="share-fail-call" onClick={() => openExternal(`tel:${contacts[pick]!.phone}`)}>
-              <Icon name="phone" />
-              {t('sh_call', { fam: contacts[pick]!.name })}
+          <p class="c-lead">{failed === 'rate' ? t('err_rate') : t('sh_fail_b')}</p>
+          <div class="c-stack">
+            <button type="button" class="bt primary hero" data-testid="share-retry" onClick={() => setFailed(null)}>
+              {t('try_again')}
             </button>
-          )}
+            {who && (
+              <button type="button" class="bt sec" data-testid="share-fail-call" onClick={() => openExternal(`tel:${who.phone}`)}>
+                <Icon name="phone" />
+                {t('sh_call', { fam: who.name })}
+              </button>
+            )}
+          </div>
         </div>
       ) : (
-        <div class="stack" style={{ marginTop: '12px' }}>
-          {btn('wa', 'btn btn-jade btn-hero', null, t('sh_wa'))}
-          {btn('sms', 'btn btn-secondary', 'msg', t('sh_sms'))}
-          {canShare && btn('more', 'btn btn-secondary', 'share', t('sh_more'))}
-          {btn('copy', 'btn btn-quiet', 'copy', t('sh_copy'))}
+        <div class="c-stack">
+          {btn('wa', 'jade', 'msg', who ? c20(lang, 's_send', { fam: who.name }) : c20(lang, 's_send_any'), true)}
+          <p class="c-lead" data-testid="share-honest">
+            {who ? c20(lang, 's_honest', { fam: who.name }) : c20(lang, 's_honest_any')}
+          </p>
+          {btn('sms', 'sec', 'msg', t('sh_sms'))}
+          {canShare && btn('more', 'sec', 'share', c20(lang, 's_other'))}
+          {btn('copy', 'quiet', 'copy', c20(lang, 's_link'))}
         </div>
       )}
-      <p class="t-caption" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+      <p class="c-cap c-ic">
         <Icon name="lock" />
-        {t('sh_lock')}
+        <span>{c20(lang, 's_lock')}</span>
       </p>
     </Sheet>
   );
@@ -161,23 +175,23 @@ export function SharingSheet() {
   const first = family.contacts.value.find((c) => c.name === sharedWithName()) ?? null;
   return (
     <Sheet id="share" title={t('sh_sharing_t', { fam: famName(t) })}>
-      <p class="t-body">{t('sh_sharing_lead', { t: share.expiresAt ? clock(Date.parse(share.expiresAt), lang) : '' })}</p>
-      <div class="stack">
-        <button type="button" class="btn btn-secondary" data-testid="share-preview" onClick={() => openExternal(url)}>
+      <p class="c-lead">{t('sh_sharing_lead', { t: share.expiresAt ? clock(Date.parse(share.expiresAt), lang) : '' })}</p>
+      <div class="c-stack">
+        <button type="button" class="bt sec" data-testid="share-preview" onClick={() => openExternal(url)}>
           <Icon name="eye" />
           {t('sh_preview')}
         </button>
-        <button type="button" class="btn btn-secondary" data-testid="share-again" onClick={() => openExternal(waUrl(msgOf(url, first?.lang ?? lang, t), first))}>
+        <button type="button" class="bt sec" data-testid="share-again" onClick={() => openExternal(waUrl(msgOf(url, first?.lang ?? lang, t), first))}>
           <Icon name="msg" />
           {t('sh_again')}
         </button>
-        <button type="button" class="btn btn-secondary" data-testid="share-also" onClick={() => router.openSheet('share', { also: true })}>
+        <button type="button" class="bt sec" data-testid="share-also" onClick={() => router.openSheet('share', { also: true })}>
           <Icon name="family" />
           {t('sh_also')}
         </button>
         <button
           type="button"
-          class="btn btn-secondary"
+          class="bt primary hero"
           data-testid="share-stop"
           onClick={() => {
             const who = famName(t);
