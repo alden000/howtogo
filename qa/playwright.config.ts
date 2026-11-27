@@ -8,6 +8,7 @@ export const QA_WORKER_PORT = Number(process.env.QA_WORKER_PORT ?? 18797);
 export const QA_SHARE_TTL_S = Number(process.env.QA_SHARE_TTL_S ?? 40);
 export default defineConfig({
   testDir: 'tests',
+  testIgnore: ['**/v20/**'], // the 2.0 suite runs in its own gate step (playwright.v20.config.ts)
   outputDir: '.out/qa-results',
   timeout: 45_000,
   fullyParallel: true,

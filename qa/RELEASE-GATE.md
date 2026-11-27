@@ -9,6 +9,25 @@ The gate is **read-only for `src/`**:
 
 `SKIP=lighthouse,qa-e2e qa/gate.sh` skips steps. A skipped step counts as not passed.
 
+## 2.0.0 "Calm and big" (M7): what changes in the gate
+
+Spec: `docs/requirements/M7-2.0-calm-and-big.md` (80 ACs, Must 69). Plan, AC → test map and the DEFERRED (real-device) list: **`qa/reports/2.0-plan.md`**. Selector contract the screen rounds must adopt: **`qa/tests/v20/SELECTORS.md`** (aligned with the frozen `docs/process/2.0-ui-contract.md`).
+
+New / changed steps (all wired into `qa/gate.sh`; order: … `secrets` → **`v20-static`** → **`v13-build`** → `dev-e2e` → `qa-e2e` → **`v20-e2e`** → `lighthouse` → `artifact`):
+
+| Step | What it proves | Pass rule | M7 AC |
+|---|---|---|---|
+| `build` (unchanged script) | budgets: Home entry ≤ 100 KB, app JS excl. MapLibre ≤ 250 KB, viewer ≤ 60 KB, CSS ≤ 30 KB (gzip) | budget held | 66 |
+| **`v20-static`** (`qa/scripts/v20-static.mjs`) | no 1.x hex literal in `src/web/src/styles` (1.x set read from `v1.3.0:tokens.css`, minus brand constants and every STYLE-GUIDE v2.0 hex); no font weight > 600 (CSS + inline); Lexend 400/600 self-hosted, ≤ 20 KB each / ≤ 40 KB total, Atkinson files + `@font-face` gone, exactly one font preload = Lexend 600, no third-party font URL; budgets again + **lazy-chunk rule** (no sign-card / step-card / timeline / answer-card / Other routes / Trip detail / More help / driver / map chunk statically reachable from the Home entry; Home static JS graph ≤ 100 KB gz) | `v20-static ok` | 1, 2, 3, 66 |
+| **`v13-build`** (`qa/scripts/build-v13.sh`) | builds tag `v1.3.0` once into `qa/.out/dist-13` (temporary detached worktree under `qa/.out`, removed after) for the two-build upgrade/downgrade test | built or cached | 63 |
+| `qa-e2e` | the 1.x QA suites, **ignoring `tests/v20/`** (they run in `v20-e2e`). Their 1.x selectors get ported per AC 78 when the 2.0 screens land; until then a 1.x failure caused only by a renamed or removed 1.x element is logged as "port", not as a 2.0 bug | all pass | 78 |
+| **`v20-e2e`** (`qa/playwright.v20.config.ts`, preview on **:4187**, no Worker, every `/api` call stubbed per test) | `qa/tests/v20/*.spec.ts`: one test per browser-testable AC (titles `M7 AC n …`), the parity table (data-driven, tap budgets), Back (browser + in-app) and deep links, migration (1.3.0 seed → 2.0; two-build upgrade with an active trip + downgrade drill), big text 85/100/150/200 % × 360/390 (fold rules, no h-scroll, targets 56/80/96), AAA contrast walk (render.js audit method, light + dark), axe, reduce motion, offline, sign cards incl. the missing-data fixture and "never invent", What's new once | all pass | see plan |
+| `lighthouse` | unchanged URLs; CLS rule tightened to **< 0.05** (was ≤). `/routes` (fixture) joins via `LH_PATHS` once round B gives it a seeded demo URL | perf ≥ 90, a11y ≥ 95; LCP ≤ 2.5 s, TBT ≤ 200 ms on `/` | 67, 68 |
+
+2.0 thresholds (on top of the M5 table below): Lexend ≤ 20 KB per weight and ≤ 40 KB total (replaces "Latin font ≤ 30 KB"); targets 56 px every control, **80 px heroes, 96 px call family**, 8 px apart, at 85/100/150/200 % and 360/390; **AAA text contrast ≥ 7 : 1** for every visible text node on every scanned screen in both themes; axe also runs the WCAG 2.2 AA tags; CLS < 0.05 (Lighthouse and the Home/Settings layout-shift e2e).
+
+Expected state before the screen rounds land: `v20-static` and `v20-e2e` FAIL on missing 2.0 UI (each failing e2e says `2.0 UI missing: [data-testid=…]`). The gate can't PASS for 2.0.0 until both are green.
+
 ## Checklist
 
 | # | Step (`gate.sh` name) | What it proves | Pass rule | AC |
