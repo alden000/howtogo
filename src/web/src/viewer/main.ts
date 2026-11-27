@@ -32,6 +32,9 @@ let near: { key: string; name: string | null } | null = null;
 let map: ViewerMap | null = null;
 let mapLoading = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** V item 6: phone map card; open by default when the viewport is ≥ 700 px tall; desktop (≥ 1000 px) always shown. */
+const desktop = matchMedia('(min-width: 1000px)');
+let mapOpen: boolean | null = null;
 
 const app = $('app');
 const set = (el: HTMLElement, html: string) => {
@@ -107,11 +110,17 @@ function render() {
   set($('upd'), P.upd);
   set($('call'), P.call);
   set($('foot'), P.foot);
-  $('maparea').hidden = !P.map;
+  if (mapOpen === null && P.map) mapOpen = innerHeight >= 700;
+  const showMap = P.map && (desktop.matches || !!mapOpen);
+  $('maparea').hidden = !showMap;
   app.classList.toggle('nomap', !P.map);
+  const mt = $('maptoggle');
+  mt.hidden = !P.map || desktop.matches;
+  mt.textContent = mapOpen ? P.hideMap : P.showMap;
+  mt.setAttribute('aria-expanded', String(!!mapOpen));
   $('mapimg').setAttribute('aria-label', P.mapLabel);
   $('locate').setAttribute('aria-label', P.locate);
-  if (P.map && v.pos) {
+  if (showMap && v.pos) {
     ensureMap();
     map?.resize();
     map?.setPuck({ ...v.pos, grey: v.greyPuck });
@@ -131,6 +140,12 @@ function render() {
   }
 }
 
+$('maptoggle').addEventListener('click', () => {
+  mapOpen = !mapOpen;
+  render();
+});
+desktop.addEventListener?.('change', () => render());
+
 $('lang').addEventListener('click', () => {
   lang = lang === 'zh' ? 'en' : 'zh';
   chosenLang = lang;
@@ -138,7 +153,19 @@ $('lang').addEventListener('click', () => {
   render();
 });
 
-if (!SHARE_ID_RE.test(id)) {
+/** `?demo=1` on a fixture id (LhFixture…): one fictional bus-ride share, no network (QA AC 54/55, previews). */
+const demo = new URLSearchParams(location.search).get('demo') === '1' && /^LhFixture/.test(id);
+
+if (demo) {
+  const t0 = Date.now();
+  const at = (min: number) => new Date(t0 + min * 60_000).toISOString();
+  mem = applyShare(mem, {
+    destName: '陈笃生医院', lang: 'zh', senderName: '妈妈', senderPhone: '+6590000000', status: 'travelling',
+    lat: 1.3204, lng: 103.8436, acc: 15, heading: null, etaISO: at(9), stepText: null, step: { k: 'bus', svc: '139', stops: 3 },
+    updatedAt: at(0), positionAt: at(0), helpAt: null, expiresAt: at(240),
+  }, t0);
+  render();
+} else if (!SHARE_ID_RE.test(id)) {
   mem = { ...mem, terminal: 'invalid' };
   render();
 } else {

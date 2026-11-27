@@ -1,6 +1,6 @@
 /**
  * Viewer states with a mocked API (GET + the live WebSocket are intercepted): one baseline per state
- * at 390 and 1440 (STYLE-GUIDE §6e.2 baselines `M4-V-{state}-{light|dark}-{390|1440}-{zh|en}`), plus
+ * at 390 and 1440 (STYLE-GUIDE §6e.2 baselines `v2-V-{state}-{light|dark}-{390|1440}-{zh|en}`), plus
  * 200 % text and dark checks for no clipping and no horizontal scroll. The map canvas is masked
  * (WebGL output is not pixel-stable); OneMap tiles are blocked.
  */
@@ -96,13 +96,13 @@ for (const state of Object.keys(MOCKS)) {
       await page.setViewportSize({ width: 390, height: 844 });
       await open(page, state);
       await expectNoClipping(page);
-      await shot(page, `M4-V-${state}-light-390-zh`);
+      await shot(page, `v2-V-${state}-light-390-zh`);
     });
     test(`1440 baseline`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(page, state);
       await expectNoClipping(page);
-      await shot(page, `M4-V-${state}-light-1440-zh`);
+      await shot(page, `v2-V-${state}-light-1440-zh`);
     });
   });
 }
@@ -114,7 +114,7 @@ for (const state of ['bus', 'help', 'nosignal', 'arrived', 'waiting', 'offline']
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, state, { lang: 'en' });
     await page.evaluate(() => document.documentElement.setAttribute('data-text-size', 'xxlarge'));
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('40px');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('44px');
     await expectNoClipping(page);
     // Review P1 #1: the card and the ETA text fit their boxes.
     const over = await page.evaluate(() =>
@@ -124,7 +124,7 @@ for (const state of ['bus', 'help', 'nosignal', 'arrived', 'waiting', 'offline']
     const call = page.getByTestId('viewer-call');
     if (await call.count()) expect((await call.boundingBox())!.width).toBeGreaterThan(300); // stays full width
     if (await page.locator('#maparea').isVisible()) expect((await page.locator('.map').boundingBox())!.height).toBeGreaterThanOrEqual(240);
-    if (['bus', 'help', 'nosignal'].includes(state)) await shot(page, `M4-V-${state}-dark-390-200-en`);
+    if (['bus', 'help', 'nosignal'].includes(state)) await shot(page, `v2-V-${state}-dark-390-200-en`);
   });
 }
 
@@ -135,9 +135,9 @@ test('language toggle switches copy and <html lang>, and is remembered', async (
   await expect(toggle).toHaveAccessibleName('Switch to English');
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-SG');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('妈妈 is on the way to 陈笃生医院');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('妈妈 is on bus 139, 3 stops to go');
   // Structured step: the pill follows the viewer's language (review ruling).
-  await expect(page.getByTestId('viewer-pill')).toHaveText('On bus 139, 3 stops to go');
+  await expect(page.getByTestId('viewer-pill')).toHaveText('Now: On bus 139, 3 stops to go');
   await expect(toggle).toHaveAccessibleName('切换到中文');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-SG');

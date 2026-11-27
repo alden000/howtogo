@@ -80,6 +80,9 @@ const LocExplainNative = m6('LocExplainNative');
 // ── 2.0 round B (Routes + Guidance) lazy views: add below, keep this line ──
 
 // ── 2.0 round C (Help, Driver, Viewer, Settings, other) lazy views: add below, keep this line ──
+const SettingsSub = lazyView(() => settings().then((m) => m.SettingsSub));
+const MoreHelpSheet = lazyView(() => import('./views/moreHelp').then((m) => m.MoreHelpSheet));
+const NotFound = lazyView(() => import('./views/notFound').then((m) => m.NotFound));
 
 // ── end of 2.0 round blocks (lazy views) ──
 
@@ -172,8 +175,6 @@ export function App() {
       view = <Home />;
       break;
     case 'settings':
-    // 2.0 Settings subpages: the Settings round splits SettingsScreen per subpage; until then the 1.x page.
-    case 'settings_sub':
       view = <SettingsScreen />;
       break;
     case 'about':
@@ -211,7 +212,6 @@ export function App() {
       view = <Viewer id={r.params.id!} />;
       break;
     case 'help':
-    // 2.0 H10w Where am I: the Help round adds the screen; until then the 1.x Help page.
     case 'where':
       view = <Help />;
       break;
@@ -241,17 +241,13 @@ export function App() {
     // ── 2.0 round B (Routes + Guidance) route cases: add below, keep this line ──
 
     // ── 2.0 round C (Help, Driver, Viewer, Settings, other) route cases: add below, keep this line ──
+    case 'settings_sub':
+      view = <SettingsSub />;
+      break;
 
     // ── end of 2.0 round blocks (route cases) ──
     default:
-      view = (
-        <main class="scroll">
-          <h1 class="t-title">404</h1>
-          <button type="button" class="btn btn-secondary" data-testid="go-home" onClick={() => router.navigate('/', { replace: true })}>
-            {t('app_name')}
-          </button>
-        </main>
-      );
+      view = <NotFound />;
   }
   return (
     <div class="stage" ref={stage}>
@@ -317,6 +313,7 @@ export function App() {
       {/* ── 2.0 round B (Routes + Guidance) sheets: add below, keep this line ── */}
 
       {/* ── 2.0 round C (Help, Driver, Viewer, Settings, other) sheets: add below, keep this line ── */}
+      {sheet === 'more-help' && <MoreHelpSheet />}
 
       {/* ── end of 2.0 round blocks (sheets) ── */}
       <Toast />
