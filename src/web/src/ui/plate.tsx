@@ -74,7 +74,7 @@ export function PlacePlate(p: PlacePlateProps) {
   const T = p.tag ?? 'div';
   const codes = p.codes !== false && v !== 'title' && v !== 'sun' && hasCodes(p);
   return (
-    <T class={`pl ${v}`} data-testid={p.testid}>
+    <T class={`pl ${v === 'row' || v === 'answer' ? 'pl-' + v : v}`} data-testid={p.testid}>
       <span class="sr">{plateSr(p.lang, p)}</span>
       <span class="z kp" lang={l.mainLang} aria-hidden="true">
         {l.main}

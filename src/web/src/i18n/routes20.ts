@@ -41,11 +41,6 @@ const zh = {
   r_retry: '再试一次',
   r_driver: '给司机看地址',
   // timeline rows; [[…]] = dropped at big-text (one drawing of each bus number / line tag)
-  t_walk: '走 {m} 分钟',
-  t_walk_to: '走 {m} 分钟[[到{to}]]',
-  t_bus: '坐 {bus}[[ 号巴士]]，{s} 站',
-  t_train: '坐 {line}[[ {name}，往 {towards} 方向]]，{s} 站',
-  t_train_nt: '坐 {line}[[ {name}]]，{s} 站',
   // H3a Other ways
   o_title: '别的路',
   alt_faster: '最快',
@@ -159,11 +154,6 @@ const en: typeof zh = {
   r_taxi: 'Get a taxi',
   r_retry: 'Try again',
   r_driver: 'Show a driver the address',
-  t_walk: 'Walk {m} min',
-  t_walk_to: 'Walk {m} min[[ to {to}]]',
-  t_bus: 'Bus {bus}, {s} stops',
-  t_train: '[[Take the ]]{line}[[ {name} towards {towards}]], {s} stops',
-  t_train_nt: '[[Take the ]]{line}[[ {name}]], {s} stops',
   o_title: 'Other ways',
   alt_faster: 'Fastest',
   alt_fewer_transfers: 'Fewest changes',

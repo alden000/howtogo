@@ -68,9 +68,9 @@
 .pl .e{font-size:.95rem;font-weight:600;line-height:1.2;color:var(--c-ink-2);margin-top:2px}
 .codes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .code{display:inline-flex;align-items:center;font-size:.8rem;font-weight:600;letter-spacing:.04em;line-height:1.3;border:2px solid var(--c-ink-2);border-radius:var(--r-xs);padding:0 .4em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pl.answer .z{font-size:1.9rem}
-.pl.answer .e{font-size:1.15rem;color:var(--c-ink)}
-.pl.answer .code,.pl.answer .lt{font-size:1rem}
+.pl.pl-answer .z{font-size:1.9rem}
+.pl.pl-answer .e{font-size:1.15rem;color:var(--c-ink)}
+.pl.pl-answer .code,.pl.pl-answer .lt{font-size:1rem}
 .pl.title .z{font-size:1.45rem;line-height:1.2}
 .pl.title .e{font-size:.9rem;font-weight:400}
 .pl.sun{background:var(--sg-sun);color:var(--sg-ink);border-radius:var(--r-sign);padding:var(--s-3) var(--s-4);box-shadow:inset 0 0 0 4px var(--sg-sun),inset 0 0 0 6px var(--sg-ink)}
@@ -110,6 +110,9 @@
 .k-now{background:var(--sg-ink);color:var(--sg-sun);box-shadow:inset 0 0 0 10px var(--sg-sun)}
 .stepfull .stepno{font-size:.9rem;font-weight:600;margin:0;text-align:left;align-self:flex-start;min-height:var(--tap);display:flex;align-items:center}
 .stepfull p.stepno{min-height:0}
+.stepfull .stepno{gap:.3em;padding:0;color:inherit}
+.stepfull .stepno svg.i{width:1em;height:1em}
+.signcard .sl{display:inline-flex}
 .stepfull .instrrow{display:flex;gap:var(--s-3);align-items:flex-start}
 .stepfull .instr{flex:1;min-width:0;font-size:1.6rem;line-height:1.2;font-weight:600;margin:0}
 .stepfull .far{font-size:1.15rem;font-weight:600;margin:0}
@@ -192,9 +195,9 @@
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl .e{font-size:.8rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .code{font-size:.7rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .code.area{display:none}
-:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.answer .z{font-size:1.2rem}
-:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.answer .e{font-size:.9rem}
-:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.answer .code{font-size:.75rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.pl-answer .z{font-size:1.2rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.pl-answer .e{font-size:.9rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.pl-answer .code{font-size:.75rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.title .z{font-size:1.1rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .signcard .sn{font-size:.8rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .signcard .sn svg.i{display:none}

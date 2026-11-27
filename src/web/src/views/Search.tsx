@@ -22,6 +22,7 @@ import { announce, Icon, Sheet, showToast, StatePanel } from '../ui/kit';
 import { TopBar } from '../ui/topbar';
 import { PlacePlate } from '../ui/plate';
 import { Disc } from '../ui/row';
+import { AnswerCard } from '../ui/answerCard';
 import { useA, type AKey } from '../i18n/a20';
 
 /** Loose form for "differs from what was typed": case, spaces and punctuation ignored. */
@@ -189,28 +190,19 @@ export function Search() {
             {a(v.didYouMean ? 'dym_t' : 'is_it')}
           </h1>
           <QuietLine v={v} a={a} lang={lang} voice />
-          <div class="answer" role="group" aria-labelledby="a-cf" data-testid="answer-card">
-            <Disc icon="pin" tone="jade" big />
-            <PlacePlate lang={lang} variant="answer" zh={cand.zh} en={cand.en} postal={cand.postal} />
-          </div>
-          <button type="button" class="bt primary hero" data-testid="answer-yes" onClick={() => pick(cand.index)}>
-            <Icon name="check" />
-            {a(v.confirmKey === 'go_here' ? 'yes_go' : 'thats_it')}
-          </button>
-          <button type="button" class="bt sec" data-testid="answer-no" onClick={no}>
-            {a('no_next')}
-          </button>
-          {others > 0 ? (
-            <button type="button" class="bt quiet count" data-testid="answer-more" onClick={s.showList}>
-              {a('others', { n: others })}
-            </button>
-          ) : (
-            v.total > 1 && (
-              <p class="count" data-testid="search-count">
-                {a('last')}
-              </p>
-            )
-          )}
+          <AnswerCard
+            lang={lang}
+            labelledBy="a-cf"
+            place={{ ...(cand.zh ? { zh: cand.zh } : {}), en: cand.en, ...(cand.postal ? { postal: cand.postal } : {}) }}
+            onYes={() => pick(cand.index)}
+            yesLabel={a(v.confirmKey === 'go_here' ? 'yes_go' : 'thats_it')}
+            onNo={no}
+            noLabel={a('no_next')}
+            more={others}
+            onMore={s.showList}
+            moreLabel={a('others', { n: others })}
+            {...(v.total > 1 ? { lastLabel: a('last') } : {})}
+          />
         </>
       );
     } else if (ended) {
@@ -339,7 +331,7 @@ export function Search() {
             {m === 'from' && (
               <button type="button" class="prow" data-testid="search-use-here" onClick={useHere}>
                 <Disc icon="loc" />
-                <span class="pl row">
+                <span class="pl pl-row">
                   <span class="z">{a('use_here')}</span>
                 </span>
                 <Icon name="chev" cls="chev" />

@@ -24,7 +24,8 @@ import { shareOnStart } from './share';
 import { EndFirstSheet } from './tripSheets';
 import { confirmPendingStart, requestStart, type StartArgs } from '../trip/startFlow';
 import { timelineRows } from './routesModel';
-import { BTimeline, fetchSigns, hm, routeLegs } from './b20';
+import { fetchSigns, hm, routeLegs } from './b20';
+import { RouteTimeline } from '../ui/timeline';
 import { rt } from '../i18n/routes20';
 
 export type { StartArgs } from '../trip/startFlow';
@@ -85,7 +86,7 @@ function SingleOverview({ t }: { t: TFn }) {
           <p class="cap b-why">
             <span class="nb">{rt(lang, 'r_about', { t: hm(it.endTime, lang) })}</span>
           </p>
-          <BTimeline lang={lang} legs={tl} />
+          <RouteTimeline lang={lang} legs={tl} />
         </section>
         <TripFacts it={it} />
         <ExitForTrip itinerary={it} />
@@ -171,7 +172,7 @@ function JourneyOverview({ journey, t }: { journey: Journey; t: TFn }) {
               <div class="way b-compact" data-testid={`segment-${k}`}>
                 <p class="b-label">{t('hj_part', { k: k + 1, p: s.to.name })}</p>
                 {s.arriveAt && <p class="cap">{t('hj_about', { t: hm(s.arriveAt, lang) })}</p>}
-                {s.itinerary && <BTimeline lang={lang} legs={routeLegs(timelineRows(s.itinerary, s.to), lang)} />}
+                {s.itinerary && <RouteTimeline lang={lang} legs={routeLegs(timelineRows(s.itinerary, s.to), lang)} />}
               </div>
             </>
           ))}

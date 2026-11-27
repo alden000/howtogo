@@ -95,15 +95,6 @@ export function SignLead({ lang }: { lang: UiLang }) {
   );
 }
 
-function Frame({ kind, sr, children, pole = true }: { kind: string; sr: string; children: ComponentChildren; pole?: boolean }) {
-  return (
-    <div class={`signcard ${kind}`} role="img" aria-label={sr} data-testid="signcard" data-kind={kind}>
-      {pole && <span class="pole" />}
-      {children}
-    </div>
-  );
-}
-
 function Towards({ lang, x }: { lang: UiLang; x: string }) {
   const [a, b] = v2t(lang, 'sign_towards', { x: '\u0000' }).split('\u0000');
   return (
@@ -115,62 +106,112 @@ function Towards({ lang, x }: { lang: UiLang; x: string }) {
   );
 }
 
-function Body(p: SignCardProps) {
+/** A line chip on a sign (`sign-line`, one per chip). */
+const Line = ({ line, lit }: { line: LineRef; lit?: boolean }) => (
+  <span data-testid="sign-line" class="sl">
+    <LineTag line={line} lit={lit} />
+  </span>
+);
+
+export type SignCardViewProps = SignCardProps & {
+  /** Drawn for H6 "outside the window" (class `inv`). */
+  inv?: boolean;
+  /** Lead line text instead of 你会看到这个牌子： (e.g. 窗外会看到这个牌子). */
+  leadText?: string;
+};
+
+/**
+ * Sign card with its lead line and the QA testids inside (sign-name, sign-code, sign-service + data-lit, sign-more,
+ * sign-road, sign-exit, sign-en, sign-zh, sign-line). Renders nothing when the data is missing (AC 38: never invent).
+ * 2.0 integration: one implementation (round B's local variant folded in).
+ */
+export function SignCard(p: SignCardViewProps) {
+  if (!signCardHasData(p)) return null;
   const sr = signCardSr(p);
+  const frame = (kind: string, body: ComponentChildren, pole = true) => (
+    <div class={`signcard ${kind}${p.inv ? ' inv' : ''}`} role="img" aria-label={sr} data-testid="signcard" data-kind={kind}>
+      {pole && <span class="pole" />}
+      {body}
+    </div>
+  );
+  let card: ComponentChildren;
   switch (p.kind) {
     case 'pole': {
       const s = p.sign;
       const svc = poleServices(s, 6);
-      return (
-        <Frame kind="pole" sr={sr}>
-          <div class="plate">
-            <span class="sn" lang="en">
-              <Icon name="bus" />
-              {s.name.trim()}
+      card = frame(
+        'pole',
+        <div class="plate">
+          <span class="sn" lang="en">
+            <Icon name="bus" />
+            <span data-testid="sign-name">{s.name.trim()}</span>
+          </span>
+          {t(s.code) && (
+            <span class="sc" data-testid="sign-code">
+              {s.code}
             </span>
-            {t(s.code) && <span class="sc">{s.code}</span>}
-            {svc.shown.length > 0 && (
-              <span class="svc">
-                {svc.shown.map((n) => (
-                  <span key={n} class={n === s.highlight ? 'me' : 'x-big'}>
-                    {n}
-                  </span>
-                ))}
-                {svc.more > 0 && <span class="more x-big">{v2t(p.lang, 'sign_more', { n: svc.more })}</span>}
-              </span>
-            )}
-          </div>
-        </Frame>
+          )}
+          {svc.shown.length > 0 && (
+            <span class="svc">
+              {svc.shown.map((n) => (
+                <span key={n} class={n === s.highlight ? 'me' : 'x-big'} data-testid="sign-service" data-lit={n === s.highlight ? '1' : undefined}>
+                  {n}
+                </span>
+              ))}
+              {svc.more > 0 && (
+                <span class="more x-big" data-testid="sign-more">
+                  {v2t(p.lang, 'sign_more', { n: svc.more })}
+                </span>
+              )}
+            </span>
+          )}
+          {t(s.road) && (
+            <span class="sc x-big" lang="en" data-testid="sign-road">
+              {s.road!.trim()}
+            </span>
+          )}
+        </div>,
       );
+      break;
     }
     case 'platform': {
       const s = p.sign;
-      const station = [t(s.en), t(s.zh)].filter(Boolean).join(' · ');
-      return (
-        <Frame kind="platform" sr={sr}>
-          <div class="plate">
-            <span class="chg">
-              <LineTag line={s.rideLine!} />
-              {t(p.lineName) && <span>{p.lineName}</span>}
+      card = frame(
+        'platform',
+        <div class="plate">
+          <span class="chg">
+            <Line line={s.rideLine!} />
+            {t(p.lineName) && <span class="x-big">{p.lineName}</span>}
+          </span>
+          {t(p.towards) && (
+            <span class="tw">
+              <Towards lang={p.lang} x={p.towards!.trim()} />
             </span>
-            {t(p.towards) && (
-              <span class="tw">
-                <Towards lang={p.lang} x={p.towards!.trim()} />
-              </span>
+          )}
+          <span class="sc">
+            <span lang="en" data-testid="sign-en">
+              {s.en.trim()}
+            </span>
+            {t(s.zh) && (
+              <>
+                {' · '}
+                <span lang="zh-CN" data-testid="sign-zh">
+                  {s.zh}
+                </span>
+              </>
             )}
-            <span class="sc">
-              {station}
-              {t(s.code) && <> {s.code}</>}
-            </span>
-          </div>
-        </Frame>
+            {t(s.code) && <> {s.code}</>}
+          </span>
+        </div>,
       );
+      break;
     }
     case 'exit': {
       const code = p.sign.exit!.code.trim();
-      return (
-        <Frame kind="exit" sr={sr} pole={false}>
-          <span class="exitbox" lang="en">
+      card = frame(
+        'exit',
+        <>
+          <span class="exitbox" lang="en" data-testid="sign-exit">
             {code}
           </span>
           <div class="plate">
@@ -179,42 +220,40 @@ function Body(p: SignCardProps) {
               {t(p.text) && <> · {p.text!.trim()}</>}
             </span>
           </div>
-        </Frame>
+        </>,
+        false,
       );
+      break;
     }
     case 'change':
-      return (
-        <Frame kind="change" sr={sr}>
-          <div class="plate">
-            <span class="chg">
-              <LineTag line={p.from} /> <span aria-hidden="true">→</span> <LineTag line={p.to} lit />
+      card = frame(
+        'change',
+        <div class="plate">
+          <span class="chg">
+            <Line line={p.from} /> <span aria-hidden="true">→</span> <Line line={p.to} lit />
+          </span>
+          {(t(p.to.name) || t(p.towards)) && (
+            <span class="tw">
+              {t(p.to.name)}
+              {t(p.to.name) && t(p.towards) && ' · '}
+              {t(p.towards) && <Towards lang={p.lang} x={p.towards!.trim()} />}
             </span>
-            {(t(p.to.name) || t(p.towards)) && (
-              <span class="tw">
-                {t(p.to.name)}
-                {t(p.to.name) && t(p.towards) && ' · '}
-                {t(p.towards) && <Towards lang={p.lang} x={p.towards!.trim()} />}
-              </span>
-            )}
-          </div>
-        </Frame>
+          )}
+        </div>,
       );
+      break;
     case 'dest':
-      return (
+      card = (
         <div class="signcard dest" role="img" aria-label={sr} data-testid="signcard" data-kind="dest">
           <PlacePlate lang={p.lang} zh={p.zh} en={p.en} variant="sun" tag="span" />
         </div>
       );
+      break;
   }
-}
-
-/** Sign card with its lead line. Renders nothing when the data is missing (AC 38: never invent). */
-export function SignCard(p: SignCardProps) {
-  if (!signCardHasData(p)) return null;
   return (
     <>
-      {p.lead !== false && <SignLead lang={p.lang} />}
-      <Body {...p} />
+      {p.lead !== false && (p.leadText ? <p class="see">{p.leadText}</p> : <SignLead lang={p.lang} />)}
+      {card}
     </>
   );
 }

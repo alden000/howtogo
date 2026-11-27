@@ -24,6 +24,13 @@ export interface AnswerCardProps {
   /** Places left after this one (count line shown when ≥ 1). */
   more?: number;
   onMore?: () => void;
+  /** Hero label: default 对，去这里; search modes pass 对，就是这里 (2.0 integration, round A ask). */
+  yesLabel?: string;
+  noLabel?: string;
+  /** Count-line text when the screen words it itself (e.g. 还有 N 个 from the search copy). */
+  moreLabel?: string;
+  /** No places left: this line instead (这是最后一个了), `search-count`. */
+  lastLabel?: string;
 }
 
 /** "在 {area}，邮区 {postal}" when the plate shows no code boxes (falls back to the road; nothing without a postal code). */
@@ -39,7 +46,7 @@ export function AnswerCard(p: AnswerCardProps) {
   const more = p.more ?? 0;
   return (
     <>
-      <div class="answer" role="group" aria-labelledby={p.labelledBy} data-testid="answer">
+      <div class="answer" role="group" aria-labelledby={p.labelledBy} data-testid="answer-card">
         <Disc icon={p.icon ?? 'pin'} tone={p.tone ?? 'jade'} big />
         <PlacePlate lang={p.lang} variant="answer" {...p.place} codes={p.codes} />
         {hint && <p class="cap">{hint}</p>}
@@ -47,24 +54,29 @@ export function AnswerCard(p: AnswerCardProps) {
       {p.onYes && (
         <button type="button" class="bt primary hero" data-testid="answer-yes" onClick={p.onYes}>
           <Icon name="check" />
-          {v2t(p.lang, 'yes_go')}
+          {p.yesLabel ?? v2t(p.lang, 'yes_go')}
         </button>
       )}
       {p.onNo && (
         <button type="button" class="bt sec" data-testid="answer-no" onClick={p.onNo}>
-          {v2t(p.lang, 'no_next')}
+          {p.noLabel ?? v2t(p.lang, 'no_next')}
         </button>
       )}
       {more > 0 &&
         (p.onMore ? (
           <button type="button" class="bt quiet count" data-testid="answer-more" onClick={p.onMore}>
-            {v2t(p.lang, 'ans_more', { n: more })}
+            {p.moreLabel ?? v2t(p.lang, 'ans_more', { n: more })}
           </button>
         ) : (
           <p class="count" data-testid="answer-more">
-            {v2t(p.lang, 'ans_more', { n: more })}
+            {p.moreLabel ?? v2t(p.lang, 'ans_more', { n: more })}
           </p>
         ))}
+      {more <= 0 && p.lastLabel && (
+        <p class="count" data-testid="search-count">
+          {p.lastLabel}
+        </p>
+      )}
     </>
   );
 }

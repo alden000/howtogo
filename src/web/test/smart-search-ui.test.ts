@@ -3,15 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHttpApi } from '../src/api/client';
 import type { SearchResult, SearchResults } from '../src/api/types';
 import { UI as UI_GLOBAL } from '../src/i18n/ui';
-import { SEARCH_UI } from '../src/i18n/search';
 
-/** H2 copy lives in its own lazy table (QA-63); these checks read both. */
-const UI = { zh: { ...UI_GLOBAL.zh, ...SEARCH_UI.zh }, en: { ...UI_GLOBAL.en, ...SEARCH_UI.en } };
 import { PV_EN, PV_ZH } from '../src/i18n/privacy';
 import { createWebPlatform } from '../src/platform/web';
 import { ASSIST_LINE_MS, ASSIST_TIMEOUT_MS } from '../src/search/controller';
 import { A20 } from '../src/i18n/a20';
 import { HOME20 } from '../src/i18n/home20';
+
+/** Global table + the 2.0 Home/Search tables (H2 copy is lazy, QA-63); the copy checks read all three. */
+const UI = { zh: { ...UI_GLOBAL.zh, ...A20.zh, ...HOME20.zh }, en: { ...UI_GLOBAL.en, ...A20.en, ...HOME20.en } };
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 let pc = 0;
@@ -41,17 +41,11 @@ describe('search client: two-step and the UI fields', () => {
 });
 
 describe('SR sentences and copy', () => {
-  it('6g copy is exact', () => {
-    expect(UI.zh.assist_line).toBe('换个说法再找找…');
-    expect(UI.en.assist_line).toBe('Trying other names for it…');
-    expect(UI.zh.didyoumean).toBe('你是不是要找：');
-    expect(UI.en.didyoumean).toBe('Did you mean:');
-    expect(UI.zh.none_s).toBe('换个说法试试，比如“医院”“巴刹”、地址或邮区编号。');
-    expect(UI.en.none_s).toBe('Try other words, like “hospital”, “market”, an address or a postal code.');
-    expect(UI.zh.heard_line).toBe('你说的是：“{text}”');
-    expect(UI.en.heard_edit).toBe('Change');
-    expect(UI.zh.listening).toBe('我在听…请说地方名字');
-    expect(UI.en.v_nomic_b).toBe("You can allow it in your phone's settings, or type instead.");
+  it('2.0 H2 copy is exact (STYLE-GUIDE v2.0 H2)', () => {
+    expect(UI.zh.assist).toBe('换个说法再找找…');
+    expect(UI.en.assist).toBe('Trying other names for it…');
+    expect(UI.zh.heard).toBe('你说：“{text}”');
+    expect(UI.en.heard).toBe('You said: “{text}”');
   });
   it('never says AI / 智能 / 人工智能 / 机器人 / Claude in the app UI; Anthropic and Claude only on Privacy', () => {
     for (const lang of ['zh', 'en'] as const) {

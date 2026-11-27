@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-/** Round B local parts (views/b20.tsx) and the tolerant bus-arrival read (api/client.ts). */
+/** Shared sign card / timeline with the round B testids (folded into ui/ at integration), views/b20.tsx helpers and the tolerant bus-arrival read (api/client.ts). */
 import { h, render, type VNode } from 'preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { BusStopSign, StationSign } from '@howtogo/shared/signs';
-import { BSign, BTimeline, routeLegs, signProps } from '../src/views/b20';
+import { routeLegs, signProps } from '../src/views/b20';
+import { SignCard as BSign } from '../src/ui/signCard';
+import { RouteTimeline as BTimeline } from '../src/ui/timeline';
 import { normalizeArrival } from '../src/transit/m3';
 import type { BusArrival } from '../src/api/types';
 
@@ -43,7 +45,7 @@ describe('BSign (testids, road, never invent)', () => {
     expect(signProps('zh', st)!.kind).toBe('platform');
     expect(signProps('zh', { ...st, exit: { code: 'B', source: 'onemap' } })!.kind).toBe('exit');
     expect(signProps('zh', undefined)).toBeNull();
-    const el = mount(h(BSign, signProps('zh', st)!));
+    const el = mount(h(BSign, signProps('zh', st)! as never));
     expect(el.querySelector('[data-testid=sign-line]')!.textContent).toContain('NS');
     expect(el.querySelector('[data-testid=sign-exit]')).toBeNull();
   });

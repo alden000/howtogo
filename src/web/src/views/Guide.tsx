@@ -32,7 +32,9 @@ import { lazyView } from '../ui/lazy';
 const DemoControls = lazyView(() => import('./tripSheets').then((m) => m.DemoControls), { idle: false });
 import { alertCopy, nextStopName, pickNote, pocketText, stepActions, stepGroup, stopDots, walkMinutes, type NoteId } from './guideModel';
 import { guidanceModel, type StepCardModel } from './guidanceModel';
-import { BSign, BStepCard, hm, signProps } from './b20';
+import { hm, signProps } from './b20';
+import { SignCard } from '../ui/signCard';
+import { StepCard } from '../ui/stepCard';
 import { rraw, rt } from '../i18n/routes20';
 import { toLang } from '../state/store';
 import { family } from '../state/family';
@@ -357,7 +359,7 @@ function StepView(p: {
   // ---- body: sign card / arrival line / stops
   const signFor = (o: Parameters<typeof signProps>[2] = {}) => {
     const sp = signProps(lang, sign, o);
-    return sp ? <BSign {...sp} /> : null;
+    return sp ? <SignCard {...sp} /> : null;
   };
   let body: ComponentChildren = null;
   switch (cm.kind) {
@@ -423,18 +425,18 @@ function StepView(p: {
             <p class="cap">{rt(lang, 'g_exit_sub', { x: sign.exit.code })}</p>
           </>
         ) : dest ? (
-          <BSign kind="dest" lang={lang} en={dest.name} {...(dest.zh ? { zh: dest.zh } : {})} />
+          <SignCard kind="dest" lang={lang} en={dest.name} {...(dest.zh ? { zh: dest.zh } : {})} />
         ) : null;
       break;
     case 'last-walk':
-      body = cm.destPlate ? <BSign kind="dest" lang={lang} en={cm.destPlate.name} {...(cm.destPlate.zh ? { zh: cm.destPlate.zh } : {})} /> : null;
+      body = cm.destPlate ? <SignCard kind="dest" lang={lang} en={cm.destPlate.name} {...(cm.destPlate.zh ? { zh: cm.destPlate.zh } : {})} /> : null;
       break;
   }
 
   const walking = cm.kind === 'walk' || cm.kind === 'transfer' || cm.kind === 'exit' || cm.kind === 'last-walk';
   const prefix = cm.kind === 'transfer' ? `${t('tr_meta')} · ` : undefined;
   return (
-    <BStepCard
+    <StepCard
       lang={lang}
       kind={cm.kind}
       n={g.stepIndex + 1}
@@ -462,7 +464,7 @@ function StepView(p: {
       {...(p.pocket ? { onPocket: p.pocket } : {})}
     >
       {body}
-    </BStepCard>
+    </StepCard>
   );
 }
 
@@ -682,7 +684,7 @@ function GetOffAlert({ alert, cm, lang, t, onAgain }: { alert: AlertState; cm: S
           {!now && <p class="b-ahero">{lineText}</p>}
           <div data-testid="getoff-sign">
             {sp ? (
-              <BSign {...sp} leadText={rt(lang, 'g_see_out')} />
+              <SignCard {...sp} leadText={rt(lang, 'g_see_out')} />
             ) : (
               <>
                 <p class="see">{rt(lang, 'g_see_out')}</p>

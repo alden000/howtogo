@@ -119,13 +119,8 @@
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-offline,
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-assist{font-size:.9rem}
 
-/* The plate's `row` variant meets the 1.x `.row` card rule (app.css) on the same element: undo it inside round A
-   rows until the integration round retires `.row` (dev-log ask). */
-.prow .pl.row,.lrow .pl.row,.sheet .pl.row{display:flex;align-items:stretch;gap:0;width:auto;min-height:0;padding:0;border-radius:0;background:none;box-shadow:none;text-align:left}
 .a-step{margin:0}
 /* Column screens: a scroll container's items keep their height (a .bt's min-height would otherwise let it shrink). */
 .a-home>*,.a-voice>*,.a-list2>*,.a-fr>*,.a-state>*,.a-listen>*{flex-shrink:0}
 .a-fr p{margin:0}
 .bt.a-from{justify-content:flex-start;text-align:left;min-height:var(--tap)}
-/* The plate's `answer` variant meets the answer card's own `.answer` rule (ui.css): only the outer card is a card. */
-.a-voice .answer .pl.answer,.sheet .pl.answer{flex:none;background:none;box-shadow:none;padding:0;border-radius:0;justify-content:flex-start}

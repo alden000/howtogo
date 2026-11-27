@@ -334,7 +334,7 @@ export function Home() {
 function Plate({ lang, zh, en }: { lang: 'zh' | 'en'; zh?: string | undefined; en: string }) {
   const [main, second] = lang === 'zh' ? [zh ?? en, zh && zh !== en ? en : undefined] : [en, zh && zh !== en ? zh : undefined];
   return (
-    <span class="pl row">
+    <span class="pl pl-row">
       <span class="z kp" lang={main === en ? 'en' : 'zh-CN'}>
         {main}
       </span>

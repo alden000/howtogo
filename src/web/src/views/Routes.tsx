@@ -29,7 +29,8 @@ import { goThisWay } from '../trip/startFlow';
 import { paths } from '../router/flow';
 import { rt, type RKey } from '../i18n/routes20';
 import { routesModel, type AltCard, type RouteCard, type RoutesModel } from './routesModel';
-import { BTimeline, fetchSigns, hm, routeLegs } from './b20';
+import { fetchSigns, hm, routeLegs } from './b20';
+import { RouteTimeline } from '../ui/timeline';
 export { hm } from './b20';
 import { ArrivalLine } from './transit';
 import { shareOnStart } from './share';
@@ -422,7 +423,7 @@ function WayCard(p: { lang: UiLang; card: RouteCard; why?: string; label?: strin
         <span class="nb">{rt(lang, 'r_about', { t: hm(card.arriveAt, lang) })}</span>
         {p.why && <span class="x-big"> · {p.why}</span>}
       </p>
-      <BTimeline lang={lang} legs={legs} />
+      <RouteTimeline lang={lang} legs={legs} />
       {p.drop && (
         <p class="b-drop" data-testid="drop-note">
           <Icon name="train-off" />

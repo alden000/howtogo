@@ -223,12 +223,13 @@ describe('StepCard (§3.3)', () => {
     mount(
       h(StepCard, { lang: 'zh', kind: 'walk', n: 1, total: 4, arrive: '11:56', instruction: '走到这个巴士站', instructionShort: '走到巴士站', distance: '还有 120 米', onAgain: again, onPrev: () => {}, onNext: () => {}, onPocket: () => {} }, h('div', { class: 'body' })),
     );
-    const card = $('[data-testid=stepfull]')!;
+    const card = $('[data-testid=stepcard]')!;
     expect(card.className).toBe('stepfull k-walk');
     expect(card.getAttribute('aria-label')).toBe('走到这个巴士站');
     const order = [...card.children].map((c) => c.className || c.tagName);
     expect(order).toEqual(['stepno', 'instrrow', 'far', 'body', 'spacer', 'bt again hero', 'two three']);
     expect($('.stepno')!.textContent).toBe('第 1 步，共 4 步 · 11:56 到');
+    expect($('.stepno')!.tagName).toBe('P');
     expect($('.stepno .x-big')!.textContent).toBe(' · 11:56 到');
     expect($('.instr .only-big')!.textContent).toBe('走到巴士站');
     expect($$('.two button').map((b) => b.dataset.testid)).toEqual(['prev', 'next', 'pocket']);
@@ -259,8 +260,9 @@ describe('RouteTimeline (§3.6)', () => {
     expect($$('.tl li').map((l) => l.className)).toEqual(['w', 'r', 'r', 'w', 'w']);
     const bus = $$('.tl li')[1]!;
     expect(bus.querySelector('.busno')!.textContent).toBe('139');
-    expect(bus.querySelector('.not-big')!.textContent).toBe('坐 139 号巴士，6 站');
-    expect(bus.querySelector('.only-big')!.textContent).toBe('坐 139，6 站');
+    expect(bus.querySelectorAll('.busno')).toHaveLength(1);
+    expect(bus.querySelector('.t')!.textContent).toBe('坐 139 号巴士，6 站');
+    expect(bus.querySelector('.x-big')!.textContent).toBe(' 号巴士');
     expect($$('.tl li')[2]!.querySelector('.lt')!.textContent).toBe('NS');
   });
   it('fillParts keeps unknown placeholders', () => {
@@ -280,7 +282,7 @@ describe('AnswerCard (§3.5)', () => {
     const yes = vi.fn();
     mount(h(AnswerCard, { lang: 'zh', place: { zh: '陈笃生医院', en: 'Tan Tock Seng Hospital', postal: '308433' }, onYes: yes, onNo: () => {}, more: 2, labelledBy: 't' }));
     expect($('.answer')!.getAttribute('role')).toBe('group');
-    expect($('.answer .pl.answer')).not.toBeNull();
+    expect($('.answer .pl.pl-answer')).not.toBeNull();
     expect($('[data-testid=answer-yes]')!.className).toBe('bt primary hero');
     expect($('[data-testid=answer-more]')!.textContent).toBe('还有 2 个差不多的地方');
     $('[data-testid=answer-yes]')!.click();

@@ -1,7 +1,7 @@
 /**
  * 2.0 route timeline (STYLE-GUIDE v2.0 §3.6, `.tl`): one row per leg, words never bare numbers (audit #8).
  *   走 4 分钟 · 坐 [139] 号巴士，6 站 · 坐 [NS] 南北线，往 Marina South Pier 方向，3 站 · 在 Newton 换 [DT] 滨海市区线
- * 46 px dot tinted by kind (walk sage, ride sky) with its glyph, 4 px rail. Big-text: short forms (drop the vehicle word).
+ * 46 px dot tinted by kind (walk sage, ride sky) with its glyph, 4 px rail. Big-text: the long-only words hide (.x-big).
  * The visible list is aria-hidden; screen readers get one sentence ("走 4 分钟，然后坐 139 号巴士，6 站，然后…").
  * Bus numbers always sit in a .busno, lines always in a line tag.
  */
@@ -30,29 +30,23 @@ export function fillParts(template: string, nodes: Record<string, ComponentChild
   return out;
 }
 
-interface LegCopy {
-  long: V2Key;
-  short?: V2Key;
-  params: Record<string, string | number>;
-}
-
-function legCopy(l: TimelineLeg): LegCopy {
+function legCopy(l: TimelineLeg): { key: V2Key; params: Record<string, string | number> } {
   switch (l.kind) {
     case 'walk':
-      return l.to ? { long: 'tl_walk_to', short: 'tl_walk', params: { m: l.minutes, to: l.to } } : { long: 'tl_walk', params: { m: l.minutes } };
+      return l.to ? { key: 'tl_walk_to', params: { m: l.minutes, to: l.to } } : { key: 'tl_walk', params: { m: l.minutes } };
     case 'bus':
-      return { long: 'tl_bus', short: 'tl_bus_s', params: { bus: l.bus, s: l.stops } };
+      return { key: 'tl_bus', params: { bus: l.bus, s: l.stops } };
     case 'train':
-      return { long: l.towards ? 'tl_train' : 'tl_train_nt', short: 'tl_train_s', params: { line: l.line.code, name: l.name ?? '', towards: l.towards ?? '', s: l.stops } };
+      return { key: l.towards ? 'tl_train' : 'tl_train_nt', params: { line: l.line.code, name: l.name ?? '', towards: l.towards ?? '', s: l.stops } };
     case 'change':
-      return { long: 'tl_change', short: 'tl_change_s', params: { at: l.at, line: l.line.code, name: l.name ?? '' } };
+      return { key: 'tl_change', params: { at: l.at, line: l.line.code, name: l.name ?? '' } };
   }
 }
 
-/** Plain text of one leg (long form), used for the SR sentence. */
+/** Plain text of one leg (long form: the [[…]] marks dropped), used for the SR sentence. */
 export function legText(lang: UiLang, l: TimelineLeg): string {
   const c = legCopy(l);
-  return v2t(lang, c.long, c.params).replace(/\s{2,}/g, ' ').replace(/\s+([，,])/g, '$1').trim();
+  return v2t(lang, c.key, c.params).replace(/\[\[|\]\]/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([，,])/g, '$1').trim();
 }
 
 /** The whole route as one sentence (§3.6 SR). */
@@ -76,13 +70,16 @@ function legNodes(l: TimelineLeg): Record<string, ComponentChildren> {
 
 const glyph = (l: TimelineLeg): IconName => (l.kind === 'bus' ? 'bus' : l.kind === 'train' ? 'train' : 'walk');
 
+/**
+ * One drawing per row: the words only the long form has sit in `.x-big` (hidden at big-text), so each bus number and
+ * line tag exists once (`.busno` is unique per row). 2.0 integration: round B's local variant folded in.
+ */
 export function RouteTimeline({ lang, legs, testid }: { lang: UiLang; legs: readonly TimelineLeg[]; testid?: string }) {
   return (
     <div class="tlwrap" data-testid={testid ?? 'timeline'}>
       <p class="sr">{timelineSentence(lang, legs)}</p>
       <ol class="tl" aria-hidden="true">
         {legs.map((l, i) => {
-          const c = legCopy(l);
           const nodes = legNodes(l);
           const ride = l.kind === 'bus' || l.kind === 'train';
           return (
@@ -91,14 +88,9 @@ export function RouteTimeline({ lang, legs, testid }: { lang: UiLang; legs: read
                 <Icon name={glyph(l)} />
               </span>
               <span class="t">
-                {c.short ? (
-                  <>
-                    <span class="not-big">{fillParts(v2t(lang, c.long, {}), nodes)}</span>
-                    <span class="only-big">{fillParts(v2t(lang, c.short, {}), nodes)}</span>
-                  </>
-                ) : (
-                  fillParts(v2t(lang, c.long, {}), nodes)
-                )}
+                {v2t(lang, legCopy(l).key, {})
+                  .split(/\[\[(.*?)\]\]/)
+                  .map((seg, k) => (k % 2 ? <span class="x-big">{fillParts(seg, nodes)}</span> : fillParts(seg, nodes)))}
               </span>
             </li>
           );

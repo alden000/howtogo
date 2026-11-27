@@ -49,8 +49,6 @@
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull .tripnote b{font-size:.75rem}
 .b-botrow{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
 .b-botrow .bt{color:var(--c-ink);padding:0 var(--s-2)}
-.stepfull .stepno{gap:.3em;padding:0;color:inherit}
-.stepfull .stepno svg.i{width:1em;height:1em}
 .stepfull .tripnote{margin-bottom:0}
 .b-notes{display:flex;flex-direction:column;gap:var(--s-2)}
 .b-notes:empty{display:none}
@@ -62,7 +60,6 @@
 .b-check{margin:0;font-weight:600}
 .b-next{font-size:1.15rem;font-weight:600;margin:0}
 .b-tell,.b-seg{margin:0}
-.b-sl{display:inline-flex}
 .b-jade{background:var(--c-jade);color:var(--c-on-jade);box-shadow:none}
 /* H6 / H6b: the step card turns saffron / ink */
 .b-alertin{flex:1;display:flex;flex-direction:column;gap:var(--s-4)}

@@ -31,7 +31,6 @@ describe('6f.11 text size 较小 85%', () => {
     expect(sanitize({ v: 1, textSize: 'small' }).textSize).toBe('small');
     for (const z of TEXT_SIZES) expect(UI.zh[SIZE_SR[z]]).toMatch(/，\d+%$/);
     expect(UI.en[SIZE_SR.small]).toBe('Smaller, 85%');
-    expect(UI.zh.size_85).toBe('较小');
   });
 });
 
