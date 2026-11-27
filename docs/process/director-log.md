@@ -340,3 +340,11 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-27 — Owner request: deep creative run (aesthetics + user-friendliness)
 - Plan: (1) Creative audit of the live 1.2.2 web app (every screen/state, light/dark, 100/200 %, zh/en, real situations; senior-UX heuristics + published guidance), ranked findings incl. owner-reported issues; (2) three concept directions (Refine / Calmer & bigger / Bold) with rendered key screens + a clickable prototype; the owner picks; (3) build rounds → QA → live. No product code before the owner's choice. 1.3 (zh DB + typo matching, engine) proceeds in parallel; its UI follows the chosen direction.
+
+## 2026-11-27 — Creative run: audit + three directions (creative/redesign efd39ff)
+- Audit (07f0149): 358 shots; top: last-walk-step icon bug (hotfix 1.2.3), 200 % step/route/search/driver layouts, map sliver, End vs Back, banners crowding.
+- Concepts: A Refine (≈53 h), B Calm & big (≈112 h), C Signboard (≈144 h). Creative recommends A's fixes now (1.3.x), then B's structure as 2.0 with C's bilingual plate for place names. Self-audit: 192 renders, 0 issues. Fonts OFL only.
+- Published for the owner (private): https://claude.ai/artifact/ETorjznR6iazGyFmmHKuyP. Owner decision pending (direction + 4 open questions: one-at-a-time search, C navy vs operator colours, a senior user test before choosing, seal corner).
+
+## 2026-11-27 — v1.2.3 LIVE (web only)
+- 6bba787: the arrival-screen rule scoped to :where(main).arrive; the last-step icon is back to 72 px; laststep-123 e2e fails on the old CSS (188 px). Preview 39/39; production smoke:deploy 40/40, smoke:live 11/11.

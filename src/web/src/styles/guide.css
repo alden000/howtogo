@@ -121,16 +121,18 @@
 
 /* ============ G3 waypoint / H12 arrival ============ */
 .wpscreen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--c-canvas)}
-.arrive{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:24px var(--s-5);overflow-y:auto;overflow-x:hidden;position:relative}
-.arrive::before,.arrive::after{content:"";flex:1 1 0}
-.arrive .mark{width:180px;height:180px;margin-bottom:8px;flex:none}
-.arrive h1{margin:0;font-size:3rem;font-weight:900;line-height:1.05}
-.arrive .dest{margin-top:10px;font-size:1.3rem;font-weight:700;overflow-wrap:anywhere}
-.arrive .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.arrive .stats span{padding:8px 16px;border-radius:var(--r-pill);background:var(--c-surface);box-shadow:var(--e-1);font-weight:700;font-size:.95rem}
-.arrive.wp h1{font-size:2.1rem;overflow-wrap:anywhere}
-.arrive.wp .eyebrow{color:var(--c-ink-2);margin:0 0 8px}
-.arrive.wp .sbody{margin-top:10px}
+/* 1.2.3 (Creative audit): scoped to the arrival screen's <main> — the bare .arrive also matched the last step's
+   .stepicon.arrive (flex:1, padding) and stretched it. :where() keeps the old specificity, so H12/G3 look the same. */
+:where(main).arrive{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:24px var(--s-5);overflow-y:auto;overflow-x:hidden;position:relative}
+:where(main).arrive::before,:where(main).arrive::after{content:"";flex:1 1 0}
+:where(main).arrive .mark{width:180px;height:180px;margin-bottom:8px;flex:none}
+:where(main).arrive h1{margin:0;font-size:3rem;font-weight:900;line-height:1.05}
+:where(main).arrive .dest{margin-top:10px;font-size:1.3rem;font-weight:700;overflow-wrap:anywhere}
+:where(main).arrive .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+:where(main).arrive .stats span{padding:8px 16px;border-radius:var(--r-pill);background:var(--c-surface);box-shadow:var(--e-1);font-weight:700;font-size:.95rem}
+:where(main).arrive.wp h1{font-size:2.1rem;overflow-wrap:anywhere}
+:where(main).arrive.wp .eyebrow{color:var(--c-ink-2);margin:0 0 8px}
+:where(main).arrive.wp .sbody{margin-top:10px}
 .wpmark{width:200px;height:120px;flex:none}
 .nextcard{margin-top:18px;align-self:stretch;padding:16px 18px;border-radius:var(--r-l);background:var(--c-surface);box-shadow:var(--e-1);text-align:left}
 .nextcard b{display:block;font-size:1.2rem;overflow-wrap:anywhere}
