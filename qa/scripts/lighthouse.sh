@@ -7,7 +7,7 @@
 # noindex by design (M4 AC 17), which Lighthouse's SEO category always marks down (Director ruling pending).
 # /privacy and /route (fixture route list) join the default list in the M5 UI round (they need the new page /
 # a seeded plan).
-# Lighthouse ≥ 12 has no PWA category → installability is covered by tests/pwa.spec.ts (Chrome's own verdict).
+# Lighthouse ≥ 12 has no PWA category → installability is covered by tests/v20/regression-pwa.spec.ts (Chrome's own verdict).
 set -uo pipefail
 QA="$(cd "$(dirname "$0")/.." && { pwd -W 2>/dev/null || pwd; })"; PORT=${LH_PORT:-4186}; OUT="$QA/.out/lighthouse"; mkdir -p "$OUT"
 DIST="${LH_DIST:-$QA/.out/dist}"

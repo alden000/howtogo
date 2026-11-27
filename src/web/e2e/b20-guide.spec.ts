@@ -8,6 +8,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { hermetic, onboarded } from './util';
+import { stableGuidance } from './stable';
 
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
 
@@ -23,16 +24,8 @@ async function toRoutes(
   o: { lang?: 'zh' | 'en'; size?: 100 | 200; theme?: 'light' | 'dark'; scn?: string; reduce?: boolean; voices?: 'none'; to?: To; family?: boolean } = {},
 ) {
   await hermetic(page);
-  // QA-87 / review M-1: H5 baselines must not depend on the host's voice list (Docker's Chromium has no zh voice,
-  // which shows the no-voice note). A zh + en voice is stubbed; `voices: 'none'` stubs an empty list (the note).
-  await page.addInitScript((none) => {
-    const list = none ? [] : [{ lang: 'zh-CN', name: 'zh', voiceURI: 'zh', default: true, localService: true }, { lang: 'en-SG', name: 'en', voiceURI: 'en', default: false, localService: true }];
-    try {
-      if (window.speechSynthesis) Object.defineProperty(window.speechSynthesis, 'getVoices', { configurable: true, value: () => list });
-    } catch {
-      /* ignore */
-    }
-  }, o.voices === 'none');
+  // QA-87 / review M-1: zh + en voices (no 1.5 s trip-note race; `voices: 'none'` = empty list, the note), clock pinned ("HH:MM 到")
+  await stableGuidance(page, { voices: o.voices });
   if (o.family) await page.addInitScript((c) => localStorage.getItem('howtogo.family.v1') || localStorage.setItem('howtogo.family.v1', JSON.stringify(c)), FAM);
   if (o.theme) await page.emulateMedia({ colorScheme: o.theme, reducedMotion: o.reduce ? 'reduce' : 'no-preference' });
   await onboarded(page, { lang: o.lang ?? 'zh', textSize: o.size === 200 ? 'xxlarge' : 'standard', motion: 'off', theme: o.theme ?? 'light' });

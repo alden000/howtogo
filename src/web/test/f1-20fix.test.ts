@@ -30,7 +30,8 @@ describe('M-3 train rows keep 往…方向', () => {
     const legs = routeLegs(timelineRows(itinerary('bishanToRafflesPlace', 0), RQ), 'zh');
     const train = legs.find((l) => l.kind === 'train');
     expect(train).toMatchObject({ towards: 'Marina South Pier' });
-    expect(timelineSentence('zh', legs)).toMatch(/往 Marina South Pier 方向，9 站/);
+    // M-9 typesetting puts U+2009 at Han/Latin joins and U+00A0 before units: compare on plain spaces.
+    expect(timelineSentence('zh', legs).replace(/[  ]/g, ' ')).toMatch(/往 Marina South Pier 方向，9 站/);
   });
 });
 

@@ -71,9 +71,9 @@ test.describe('M7 §D Route options', () => {
   test('M7 AC 31 Trip detail facts reachable: live bus chip 实时/约, fare, 开始 80 px, share-before-start', async ({ page }) => {
     await boot20(page, { contacts: CONTACTS });
     await toRoute(page);
-    const whole = tid(page, 'see-whole-trip');
-    const go = tid(page, 'go-this-way');
-    await (await whole.isVisible().catch(() => false) ? whole : go).click();
+    // Review M-7 (2.0 F1/F2): the 看全程 row is removed from H3; the facts are reached through 走这条.
+    await expect(tid(page, 'see-whole-trip')).toHaveCount(0);
+    await tid(page, 'go-this-way').click();
     await need(page, 'arrchip');
     await expect(tid(page, 'arrchip')).toContainText(/实时|约|按时间表/);
     await need(page, 'fare');
@@ -212,7 +212,7 @@ test.describe('M7 §E Guidance + sign cards', () => {
         for (const z of t.match(/[一-鿿]{2,}(医院|站|窑|娜)/g) ?? []) expect([...allowedZh].some((a) => z.includes(a)), `invented zh "${z}"`).toBe(true);
         expect(t, 'no invented exit letter on a bus route').not.toMatch(/Exit [A-Z]\d?|[A-Z]\d? 出口/);
       }
-      await page.unroute('**/api/**');
+      // Keep the stubs routed: the next boot20 registers its own handler, which Playwright tries first (QA fix round).
     }
   });
 
@@ -233,12 +233,15 @@ test.describe('M7 §E Guidance + sign cards', () => {
     await expect(page.locator('.maplibregl-map:visible'), 'never a strip under the card').toHaveCount(0);
   });
 
-  test('M7 AC 40 wait step: pole card, live arrival line, bus-number check line; ride: stops left + 坐着就好 + next stop', async ({ page }) => {
+  test('M7 AC 40 wait step: pole card, live arrival line (bus-check line optional since H-4); ride: stops left + 坐着就好 + next stop', async ({ page }) => {
     await boot20(page);
     await toGuide(page);
     await next(page, 'wait-bus');
     await expect(await need(page, 'arrival-line')).toContainText(/139.*(实时|约)/);
-    await expect(await need(page, 'bus-check')).toContainText('上车前看清楚：139');
+    // Creative review H-4: the 上车前看清楚：{bus} line leaves the wait step (the check moves to the arriving chip sentence),
+    // so either form is accepted; the bus number itself is on the pole card and the arrival line.
+    const chk = tid(page, 'bus-check');
+    if (await chk.count()) await expect(chk).toContainText('139');
     await expect(page.locator('[data-testid=signcard][data-kind=pole]')).toBeVisible();
     await next(page, 'ride-bus');
     await expect(tid(page, 'instr')).toHaveText(/坐着就好/);
@@ -254,6 +257,11 @@ test.describe('M7 §E Guidance + sign cards', () => {
     await expect(tid(page, STEP).first(), 'the NS → NE change is a transfer step').toHaveAttribute('data-kind', 'transfer');
     await expect(tid(page, 'instr')).toContainText('换车');
     await expect(page.locator('[data-testid=signcard][data-kind=change]')).toBeVisible();
+    // Director ruling (2.0 fix round): the change card replaces the boarding step and keeps 我上车了;
+    // there is no separate wait-train step after it.
+    await expect(tid(page, 'im-on'), 'the change card keeps 我上车了').toBeVisible();
+    await tid(page, 'next').click();
+    await expect(tid(page, STEP).first(), 'no separate wait-train step after the change').not.toHaveAttribute('data-kind', 'wait-train');
   });
 
   test('M7 AC 42 banners in guidance are one sentence inside the card; re-route says where to go', async ({ page }) => {

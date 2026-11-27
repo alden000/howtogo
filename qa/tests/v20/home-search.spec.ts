@@ -62,7 +62,7 @@ test.describe('M7 §B Home', () => {
     await expect(page.getByRole('heading', { name: /找你的家/ })).toBeVisible();
   });
 
-  test('M7 AC 10 place rows: tap → Route options; long-press and 改 → rename/remove sheet; + add when < 6 (QA-78)', async ({ page }) => {
+  test('M7 AC 10 place rows: tap → Route options; long-press → rename/remove sheet; 改常去的地方 → S-places (M-6/M-10); + add when < 6 (QA-78)', async ({ page }) => {
     await boot20(page);
     await (await need(page, 'place-row-0')).click();
     await need(page, 'route-card');
@@ -76,10 +76,13 @@ test.describe('M7 §B Home', () => {
     await need(page, 'sheet-placemenu');
     for (const id of ['pm-rename', 'pm-remove', 'pm-cancel']) await need(page, id);
     await tid(page, 'pm-cancel').click();
-    await (await need(page, 'place-edit-0')).click();
-    await need(page, 'sheet-placemenu');
-    await page.keyboard.press('Escape');
+    // Review M-6 (2.0 F1/F2): the row's 改 button is gone (rows end in a chevron); long-press + 改常去的地方 stay.
+    await expect(tid(page, 'place-edit-0')).toHaveCount(0);
     await need(page, 'home-place-add');
+    await (await need(page, 'home-edit-places')).click();
+    // M-10 S-places: every place is a labelled row with 改名字 · ↑ · ↓ · 删掉.
+    await need(page, 'places');
+    for (const id of ['place-rename-0', 'place-up-0', 'place-down-0', 'place-remove-0']) await need(page, id);
   });
 
   test('M7 AC 11 header on one line at 360 × 125 %: seal, 帮忙, 设置; no AA / language toggle on Home', async ({ page }) => {

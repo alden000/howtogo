@@ -324,7 +324,8 @@ test.describe('Pages', () => {
     await shot(page, 'v2-L2-live-light-100-zh');
     await tid(page, 'whatsnew-row').click();
     await expect(tid(page, 'sheet-whatsnew')).toContainText('怎么去? 换了新样子');
-    await shot(page, 'v2-L3-whatsnew2-light-100-zh');
+    // QA-86: L2 name (over About); a20 owns v2-L3-whatsnew2-light-100-zh (over Home). Same file name made one always fail.
+    await shot(page, 'v2-L2-whatsnew2-light-100-zh');
   });
   test('X1 not found → 回到首页', async ({ page }) => {
     await boot(page, '/no-such-page');
