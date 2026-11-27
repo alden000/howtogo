@@ -1,6 +1,6 @@
 # 怎么去? — Roadmap
 
-PM · 2026-11-17 · Estimates are wall-clock hours "if run straight through". They exclude owner waits (decisions, credential registration, a real-phone walk test), fix rounds beyond one, and usage-limit pauses.
+PM · 2026-11-17 (M7 added 2026-11-27) · Estimates are wall-clock hours "if run straight through". They exclude owner waits (decisions, credential registration, a real-phone walk test), fix rounds beyond one, and usage-limit pauses.
 
 | M | Name | Est. | Depends on |
 |---|---|---|---|
@@ -11,7 +11,8 @@ PM · 2026-11-17 · Estimates are wall-clock hours "if run straight through". Th
 | M4 | Share & safety | 8–10 h | M2 |
 | M5 | 1.0 hardening & launch (web) | 7–9 h | M2–M4 |
 | M6 | Android app (Capacitor) | 7–9 h | M2 (can start after M2, parallel with M3–M5); release after M5 |
-| | **Total** | **~41–51 h** (+ M0 3 h) | |
+| M7 | 2.0 "Calm and big" (web redesign, direction B) | 14.5–17.5 h | v1.3.0 live; Creative STYLE-GUIDE v2.0 (parallel); owner decision 2026-11-27 |
+| | **Total** | **~41–51 h** (+ M0 3 h) to 1.0/M6; M7 adds 14.5–17.5 h | |
 
 ---
 
@@ -122,3 +123,19 @@ Added 2026-11-17 at the owner's request (director-log D-4/D-5). Spec: `M6-androi
 - **Testability:** an emulator with a mocked GPS route (adb `emu geo fix` script) and the screen locked; then a real-device walk/bus test with the owner's phone under the device rules.
 - **Exit:** a locked-screen bus trip on a real phone gives voice and lock-screen "get off next stop" at the right stop; the release APK passes the gate; no battery drain above budget (≤ 8%/h during guidance).
 - **Later:** an iOS app via the same Capacitor shell (needs a Mac or cloud macOS, plus TestFlight).
+
+## M7 — 2.0 "Calm and big" (web)
+Added 2026-11-27 after the owner chose redesign direction B (director-log). Spec: `M7-2.0-calm-and-big.md` (80 ACs). Web only: no APK until the owner says "build".
+- **Goal:** one question or one instruction per screen, with one huge action, for the core user (Chinese at 200 %). Nothing the 1.3 app can do is lost (entry-point parity table), and stored data survives.
+- **Scope:**
+  - B tokens, Lexend 400/600 self-hosted (≤ 40 KB), base 22 px, big-text layout at ≥ 150 %, typesetting pass;
+  - Home: voice hero, 打字, 回家, 常去的地方 rows (QA-78 My places edit/remove);
+  - search: voice confirms one place at a time ("是这里吗？"), typed search shows a 3-row list; bilingual place plate (zh from stations + the 1.3 zh DB high/medium rows, English sign name from OneMap/LTA, never machine-translated; fixes QA-80); QA-83 Historic Site demotion;
+  - one recommended route (pick honours preference, wheelchair/lift-friendly, disruptions) + "看看别的路";
+  - full-height guidance step cards with **sign cards** (bus pole name/code/services from a daily LTA BusStops/BusRoutes index, MRT station/exit from existing data; missing data is left out, never invented); map as a full-screen view;
+  - restyled get-off (structure kept), arrival, Help (3 + more help), driver card that ignores text size, share, family viewer, Settings in 5 groups, first run;
+  - migration (schema 2, additive; downgrade-safe), What's new 2.0; budgets (Home JS ≤ 100 KB gz, LCP ≤ 2.5 s, CLS < 0.05); AAA text contrast; 56/80/96 px targets.
+- **Testability:** Playwright in Docker baselines at 360/390 × 85/100/200 %, parity and Back e2e, GPS replays with alert-timing parity vs 1.3.0, upgrade and downgrade tests; real-phone checks (Web Speech zh, CJK weights, standalone safe area, TalkBack); a senior user test on the preview (2 × 15 min).
+- **Rollout:** preview RC → owner check + senior test ‖ QA gate → fix round → production by straight cut-over (no feature flag); rollback = `wrangler rollback` to the recorded 1.3.x version.
+- **Exit:** gate green on every Must AC; senior-test success bar met (or waived by the owner); `smoke:deploy` + `smoke:live` PASS on production; `v2.0.0` tagged.
+- **Later (from the audit):** landmark cues, rehearsal ("先走一遍"), recorded family voice, arrival by purpose, weather-aware Home, viewer timeline.
