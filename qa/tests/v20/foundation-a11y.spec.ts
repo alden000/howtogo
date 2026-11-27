@@ -162,7 +162,8 @@ test.describe('M7 §M Accessibility scans over the screen matrix', () => {
 
   for (const how of ['os', 'setting'] as const)
     test(`M7 AC 73 reduce motion (${how === 'os' ? 'prefers-reduced-motion' : '画面动作 少一点'}): no running animation on Home, listening, guidance`, async ({ page }) => {
-      await boot20(page, how === 'os' ? { reducedMotion: true } : { motion: 'off' });
+      // settings.motion 'on' = reduce motion forced on (state/store.ts, H13); 'off' = forced off.
+      await boot20(page, how === 'os' ? { reducedMotion: true } : { motion: 'on' });
       await need(page, 'home-voice');
       await page.waitForTimeout(400);
       expect(await runningMotion(page), 'Home').toEqual([]);

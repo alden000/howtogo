@@ -41,6 +41,8 @@ test.describe('M7 §B Home', () => {
   });
 
   test('M7 AC 9 回家: one tap → Route options to Home; no Home → set-your-Home; offline → disabled look', async ({ page, context }) => {
+    // The default device fix is ~180 m from HOME (inside the "already near home" radius) → stand far away (TTSH, ~1.6 km).
+    await context.setGeolocation({ latitude: TTSH.lat, longitude: TTSH.lng, accuracy: 10 });
     await boot20(page);
     await (await need(page, 'go-home')).click();
     await need(page, 'route-card');
@@ -93,9 +95,21 @@ test.describe('M7 §B Home', () => {
 
   test('M7 AC 12 Home keeps continue-trip, recent trips + remove, disruption, offline band, nudge, from line', async ({ page, context }) => {
     await boot20(page, {
-      places: { home: { ...HOME, postal: undefined }, others: [] },
+      // QA-72 nudge: a Home with no 6-digit postal anywhere (hasPostal reads the field AND the address).
+      places: { home: { ...HOME, postal: undefined, address: '79 Lorong 4 Toa Payoh' }, others: [] },
       recents: [{ to: TTSH, date: '2026-11-17', done: true, lines: ['NE'] }],
-      api: { alerts: { status: 200, body: { lines: [{ line: 'NE', status: 2, text: '东北线有些站暂时没有地铁。' }] } } },
+      // The Worker's /api/alerts shape (status 'disrupted' on a line a recent trip used → the Home strip).
+      api: {
+        alerts: {
+          status: 200,
+          body: {
+            status: 'disrupted',
+            minor: false,
+            lines: [{ line: 'NEL', direction: 'Both', stations: ['NE6', 'NE8'], freePublicBus: [], freeShuttle: [], freeBusIslandWide: false, shuttleDirection: 'Both' }],
+            messages: [{ text: '东北线有些站暂时没有地铁。', createdAt: '2026-11-18T09:50:00+08:00' }],
+          },
+        },
+      },
     });
     await need(page, 'from-line');
     await need(page, 'home-nudge');
@@ -141,6 +155,12 @@ test.describe('M7 §C Search', () => {
     await partial(page, '陈笃');
     await expect(tid(page, 'search-partial')).toContainText('陈笃');
     await minHeight(page, 'search-stop', 56);
+    // The adapter keeps words already heard when speech stops (6g.4: interim words count as heard), so the silence
+    // case listens again with no words at all — only a session with no final and no interim words is "没听清楚".
+    await page.goto('/');
+    await (await need(page, 'home-voice')).click();
+    await need(page, 'search-listening');
+    await page.waitForFunction(() => !!(window as unknown as { __sr?: unknown }).__sr);
     await silence(page);
     const err = await need(page, 'voice-error');
     await expect(err).toContainText(/没听清楚|没听到声音/);
@@ -318,8 +338,9 @@ test.describe('M7 §C Search', () => {
     await page.setViewportSize(VIEWPORTS[360]);
     await boot20(page, { lang: 'en', size: 200 });
     await typedSearch(page);
-    await expect(tid(page, 'search-result-1').locator('.pl .z, .pl .e').first()).toContainText('Tan Tock Seng Hospital');
-    await expect(tid(page, 'search-result-1').locator('[lang=zh]')).toContainText('陈笃生医院');
+    // The default search fixture lists TTSH first → row 0.
+    await expect(tid(page, 'search-result-0').locator('.pl .z, .pl .e').first()).toContainText('Tan Tock Seng Hospital');
+    await expect(tid(page, 'search-result-0').locator('[lang=zh]')).toContainText('陈笃生医院');
     expect(await layoutProblems(page)).toEqual([]);
   });
 

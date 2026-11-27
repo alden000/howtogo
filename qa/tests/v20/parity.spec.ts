@@ -47,7 +47,7 @@ const ROWS: Row[] = [
   { feature: 'Saved places · Settings → My places', max: 2, reach: async (t, p) => (await t.tap('nav-settings'), await t.tap('setting-row-places'), void (await need(p, 'place-add,home-place-add'))) },
   { feature: 'Set Home', max: 3, boot: { places: { others: [] } }, reach: async (t, p) => (await t.tap('set-your-home'), void (await need(p, 'search-input'))) },
   { feature: 'Recent trips + remove', max: 1, boot: { recents: [{ to: TTSH, date: '2026-11-17', done: true }] }, reach: async (t, p) => (await t.tap('rtrip-remove-0'), void (await expect(tid(p, 'recent-trip-0')).toHaveCount(0))) },
-  { feature: 'Continue trip', max: 1, inTrip: true, reach: async (t, p) => (await p.goto('/'), await t.tap('continue-trip'), void (await need(p, STEP))) },
+  { feature: 'Continue trip', max: 1, inTrip: true, reach: async (t, p) => (await p.goto('/'), void (await need(p, STEP))) }, // ruling: `/` with a live trip opens guidance (0 taps)
   { feature: 'From / use my location / swap', max: 2, reach: async (t, p) => (await typeTo(t, p), t.n--, await t.tap('routes-from'), void (await need(p, 'search-input'))) },
   { feature: 'Multi-stop journey', max: 2, reach: async (t, p) => {
       await typeTo(t, p);
