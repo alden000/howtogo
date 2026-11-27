@@ -292,7 +292,7 @@ export async function layoutProblems(page: Page) {
     const vis = (el: Element) => {
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0' && !el.closest('.sr,.sr-only,[hidden],.maplibregl-map');
+      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0' && !el.closest('.sr,.sr-only,[hidden],.maplibregl-map') && !(r.width <= 1 && r.height <= 1); // 1 px = visually hidden (e.g. .sr-big at big text)
     };
     const name = (el: Element) => `${el.tagName.toLowerCase()}[${el.getAttribute('data-testid') ?? (el.className || '').toString().slice(0, 24)}] "${(el.textContent ?? '').trim().slice(0, 16)}"`;
     if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`h-scroll ${document.documentElement.scrollWidth}>${innerWidth}`);

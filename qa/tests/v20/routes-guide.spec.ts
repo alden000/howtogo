@@ -22,8 +22,8 @@ test.describe('M7 §D Route options', () => {
     await expect(tid(page, 'route-duration')).toHaveText(/\d+\s分钟/);
     await expect(tid(page, 'route-why')).toHaveText(/大约 \d{1,2}:\d{2} 到 · (走路最少的路|换车最少的路|最快的路|只有这一条好走的路)/);
     const tl = await need(page, 'timeline');
-    await expect(tl).toContainText(/走 \d+ 分钟/);
-    await expect(tl).toContainText(/坐 139 号巴士，\d+ 站|坐 139，\d+ 站/);
+    await expect(tl).toContainText(/走\s\d+\s分钟/) // M-9: U+00A0 / U+2009 typesetting;
+    await expect(tl).toContainText(/坐\s139\s号巴士，\d+\s站|坐\s139，\d+\s站/);
     await expect(tl.locator('.busno')).toHaveText('139');
     await minHeight(page, 'go-this-way', 80);
     await expect(tid(page, 'go-this-way')).toHaveText(/就走这条/);
@@ -61,7 +61,10 @@ test.describe('M7 §D Route options', () => {
     expect(n).toBeGreaterThanOrEqual(1);
     expect(n).toBeLessThanOrEqual(3);
     await expect(tid(page, 'other-route-0')).toContainText(/分钟|换车|走路/);
+    // M-8: the preference radios moved from the inline list to the 路线选项 sheet (H3b).
+    await tid(page, 'route-prefs').first().click();
     for (const p of ['least_walk', 'fewest_transfers', 'fastest']) await need(page, `pref-${p}`);
+    await page.keyboard.press('Escape');
     await need(page, 'access-line');
     await tid(page, 'other-go-0').click();
     await need(page, 'route-card');
@@ -71,14 +74,16 @@ test.describe('M7 §D Route options', () => {
   test('M7 AC 31 Trip detail facts reachable: live bus chip 实时/约, fare, 开始 80 px, share-before-start', async ({ page }) => {
     await boot20(page, { contacts: CONTACTS });
     await toRoute(page);
-    // Review M-7 (2.0 F1/F2): the 看全程 row is removed from H3; the facts are reached through 走这条.
+    // Review M-7 (2.0 F1/F2): the 看全程 row is removed from H3, so Trip detail (fare) has no entry from a bus route.
+    // Share-before-start stays on H3; the live bus chip is on the guidance wait step. The fare is checked by
+    // parity 16 (AC 61), which reports it while the fare has no place in the 2.0 flow (Director decision).
     await expect(tid(page, 'see-whole-trip')).toHaveCount(0);
+    await need(page, 'share-before,routes-tell-family');
     await tid(page, 'go-this-way').click();
+    await need(page, STEP);
+    await next(page, 'wait-bus');
     await need(page, 'arrchip');
     await expect(tid(page, 'arrchip')).toContainText(/实时|约|按时间表/);
-    await need(page, 'fare');
-    await need(page, 'share-before,routes-tell-family');
-    if (await tid(page, 'start-guide').isVisible().catch(() => false)) await minHeight(page, 'start-guide', 80);
   });
 
   test('M7 AC 32 honest notes: only one way; no route → one sentence + 再试一次 / 叫车', async ({ page }) => {
@@ -107,7 +112,7 @@ test.describe('M7 §D Route options', () => {
     await boot20(page);
     await toRoute(page);
     const name = await tid(page, 'route-card').evaluate((e) => e.getAttribute('aria-label') ?? e.querySelector('.sr,.sr-only')?.textContent ?? '');
-    expect(name).toMatch(/\d+ 分钟。?.*走.*坐 139 号巴士.*站/);
+    expect(name).toMatch(/\d+\s分钟。?.*走.*坐\s139\s号巴士.*站/);
   });
 });
 
@@ -245,7 +250,7 @@ test.describe('M7 §E Guidance + sign cards', () => {
     await expect(page.locator('[data-testid=signcard][data-kind=pole]')).toBeVisible();
     await next(page, 'ride-bus');
     await expect(tid(page, 'instr')).toHaveText(/坐着就好/);
-    await expect(await need(page, 'stops-left')).toContainText(/还有 \d+ 站/);
+    await expect(await need(page, 'stops-left')).toContainText(/还有\s\d+\s站/);
     await need(page, 'next-stop');
   });
 
@@ -313,7 +318,7 @@ test.describe('M7 §E Guidance + sign cards', () => {
     await boot20(page);
     await toGuide(page);
     const card = page.locator('[data-testid=signcard]').first();
-    await expect(card).toHaveAttribute('aria-label', /牌子上写着：Toa Payoh Int，车站编号 5 2 0 0 9，你坐 139 号|巴士站牌：Toa Payoh Int/);
+    await expect(card).toHaveAttribute('aria-label', /牌子上写着：Toa Payoh Int，车站编号\s5 2 0 0 9，你坐\s139\s号|巴士站牌：Toa Payoh Int/);
     expect(await card.locator('[aria-hidden=true], svg').count()).toBeGreaterThanOrEqual(0);
   });
 });

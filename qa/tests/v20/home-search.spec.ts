@@ -19,7 +19,7 @@ test.describe('M7 §B Home', () => {
       await page.setViewportSize(VIEWPORTS[w]);
       await page.evaluate(() => localStorage.setItem('howtogo.settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('howtogo.settings')!), textSize: 'xxlarge' })));
       await page.reload();
-      await expect(tid(page, 'greeting'), 'greeting is one line at big-text').toHaveText(/早上好，林阿姨 · 星期三/);
+      await expect(tid(page, 'greeting'), 'greeting is one line at big-text').toHaveText(/^早上好，林阿姨$/); // review M-6: greeting only, no weekday
       for (const id of ['home-voice', 'home-type', 'go-home']) await aboveFold(page, id);
     }
   });
@@ -115,7 +115,7 @@ test.describe('M7 §B Home', () => {
         },
       },
     });
-    await need(page, 'from-line');
+    await expect(tid(page, 'from-line'), 'review M-6: the from-line left H1 (H3 shows routes-from)').toHaveCount(0);
     await need(page, 'home-nudge');
     await need(page, 'recent-trip-0');
     await need(page, 'rtrip-remove-0');
@@ -194,7 +194,7 @@ test.describe('M7 §C Search', () => {
     await minHeight(page, 'answer-no', 56);
     await expect(tid(page, 'answer-yes')).toHaveText(/对，去这里/);
     await expect(tid(page, 'answer-no')).toHaveText(/不是，看下一个/);
-    await expect(tid(page, 'answer-more')).toHaveText(/还有 2 个差不多的地方/);
+    await expect(tid(page, 'answer-more')).toHaveText(/还有\s2\s个差不多的地方/);
   });
 
   test('M7 AC 17 single exact voice hit still asks 是这里吗？ once; 对，去这里 → Route options', async ({ page }) => {
@@ -332,7 +332,7 @@ test.describe('M7 §C Search', () => {
     await voiceSearch(page);
     await tid(page, 'answer-no').click();
     await expect(tid(page, 'answer-card')).toContainText('Novena MRT Station');
-    await expect(tid(page, 'answer-more')).toHaveText(/还有 1 个/);
+    await expect(tid(page, 'answer-more')).toHaveText(/还有\s1\s个/);
     await tid(page, 'answer-no').click();
     await expect(tid(page, 'answer-card')).toContainText('Tan Tock Seng Medical Centre');
     await expect(tid(page, 'route-card')).toHaveCount(0);
