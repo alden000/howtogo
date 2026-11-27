@@ -19,11 +19,15 @@ for (const s of SCREENS)
         expect([...(await layoutProblems(page)), ...(await heroProblems(page))]).toEqual([]);
       });
 
-test('M7 AC 74 400 % zoom (320 CSS px) reflows without horizontal scroll', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  for (const s of SCREENS.slice(0, 5)) {
-    await s.go(page, { size: 200 });
-    await noHScroll(page);
-    await page.unroute('**/api/**');
-  }
+test.describe('M7 AC 74 400 % zoom', () => {
+  // Several boots in one page: the service worker installed by the first boot would answer /api past page.route.
+  test.use({ serviceWorkers: 'block' });
+  test('M7 AC 74 400 % zoom (320 CSS px) reflows without horizontal scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const s of SCREENS.slice(0, 5)) {
+      await s.go(page, { size: 200 });
+      await noHScroll(page);
+      await page.unroute('**/api/**');
+    }
+  });
 });

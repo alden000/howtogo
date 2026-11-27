@@ -247,10 +247,11 @@ test.describe('M7 §E Guidance + sign cards', () => {
   });
 
   test('M7 AC 41 transfer step: 换车 + change sign card + walking time', async ({ page }) => {
-    await boot20(page, { api: { route: () => ({ status: 200, body: routeBody('bishanToRafflesPlace') }) } });
-    await toGuide(page, 'raffles');
-    for (let i = 0; i < 8 && (await tid(page, STEP).first().getAttribute('data-kind')) !== 'transfer'; i++) await tid(page, 'next').click();
-    test.skip((await tid(page, STEP).first().getAttribute('data-kind')) !== 'transfer', 'fixture has no transfer: covered by the MRT GPS replay in dev e2e');
+    // qa/tests/v20/fixtures20.ts: bus 139 → NS → walk change at Dhoby Ghaut → NE (one option, always picked).
+    await boot20(page, { api: { route: () => ({ status: 200, body: routeBody('busMrtTransfer') }) } });
+    await toGuide(page);
+    for (let i = 0; i < 12 && (await tid(page, STEP).first().getAttribute('data-kind')) !== 'transfer'; i++) await tid(page, 'next').click();
+    await expect(tid(page, STEP).first(), 'the NS → NE change is a transfer step').toHaveAttribute('data-kind', 'transfer');
     await expect(tid(page, 'instr')).toContainText('换车');
     await expect(page.locator('[data-testid=signcard][data-kind=change]')).toBeVisible();
   });
@@ -286,8 +287,8 @@ test.describe('M7 §E Guidance + sign cards', () => {
     expect(stopsCalls).toHaveLength(1);
     expect(stopsCalls[0]).toMatch(/codes=.*52009/);
     expect(stopsCalls[0]).toMatch(/50111/);
-    const trip = await lsJSON<{ signs?: { stops: unknown[] } }>(page, 'trip.v1');
-    expect(trip?.signs?.stops?.length).toBe(2);
+    // The reply may land just after the trip starts (fetchSigns retries the write): poll the stored trip.
+    await expect.poll(async () => (await lsJSON<{ signs?: { stops: unknown[] } }>(page, 'trip.v1'))?.signs?.stops?.length, { timeout: 8000 }).toBe(2);
     await context.setOffline(true);
     await page.reload();
     await need(page, STEP);

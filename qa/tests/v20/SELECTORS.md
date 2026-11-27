@@ -37,7 +37,7 @@ Rules:
 | `home-edit-places` | 改常去的地方 quiet button | |
 | `nav-settings` | 我 / Me (SR 设置) (kept) | |
 | `home-recent-{i}` | recent destination row (AC 14) | |
-| `continue-trip` | continue-trip card (kept) | |
+| `continue-trip` | continue-trip card (kept) | Ruling: `/` with a live trip opens guidance directly (no card tap) |
 | `recent-trips`, `recent-trip-{i}`, `rtrip-remove-{i}` | recent trips + remove (kept) | |
 | `from-line` | "📍 你在 … 附近 · 换" | |
 | `disruption`, `offline-notice`, `install-card`, `update-banner`, `home-nudge`, `iab-bar` | kept 1.x ids on the restyled notes | |

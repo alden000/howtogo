@@ -24,6 +24,8 @@ interface Row {
   max: number | null; // null = "—" (inside guidance, no Home budget)
   boot?: Boot20;
   inTrip?: boolean;
+  /** Stand far from Home (the default fix is ~180 m away, inside the "already near home" radius). */
+  far?: boolean;
   reach: (t: Taps, page: Page) => Promise<void>;
 }
 const typeTo = async (t: Taps, page: Page) => {
@@ -41,13 +43,13 @@ const ROWS: Row[] = [
       await t.tap('none-postal');
       await need(p, 'postal-input');
     } },
-  { feature: 'Take me home', max: 1, reach: async (t, p) => (await t.tap('go-home'), void (await need(p, 'route-card'))) },
+  { feature: 'Take me home', max: 1, far: true, reach: async (t, p) => (await t.tap('go-home'), void (await need(p, 'route-card'))) },
   { feature: 'Saved places', max: 1, reach: async (t, p) => (await t.tap('place-row-0'), void (await need(p, 'route-card'))) },
   { feature: 'Saved places · long-press / Edit', max: 1, reach: async (t, p) => (await t.longPress('place-row-0'), void (await need(p, 'sheet-placemenu'))) },
   { feature: 'Saved places · Settings → My places', max: 2, reach: async (t, p) => (await t.tap('nav-settings'), await t.tap('setting-row-places'), void (await need(p, 'place-add,home-place-add'))) },
   { feature: 'Set Home', max: 3, boot: { places: { others: [] } }, reach: async (t, p) => (await t.tap('set-your-home'), void (await need(p, 'search-input'))) },
   { feature: 'Recent trips + remove', max: 1, boot: { recents: [{ to: TTSH, date: '2026-11-17', done: true }] }, reach: async (t, p) => (await t.tap('rtrip-remove-0'), void (await expect(tid(p, 'recent-trip-0')).toHaveCount(0))) },
-  { feature: 'Continue trip', max: 1, inTrip: true, reach: async (t, p) => (await p.goto('/'), await t.tap('continue-trip'), void (await need(p, STEP))) },
+  { feature: 'Continue trip', max: 1, inTrip: true, reach: async (t, p) => (await p.goto('/'), void (await need(p, STEP))) }, // ruling: `/` with a live trip opens guidance (0 taps)
   { feature: 'From / use my location / swap', max: 2, reach: async (t, p) => (await typeTo(t, p), t.n--, await t.tap('routes-from'), void (await need(p, 'search-input'))) },
   { feature: 'Multi-stop journey', max: 2, reach: async (t, p) => {
       await typeTo(t, p);
@@ -102,6 +104,7 @@ test('M7 AC 61 parity table has every spec row (35 features in the M7 table; som
 
 for (const [i, r] of ROWS.entries())
   test(`M7 AC 61 parity ${String(i + 1).padStart(2, '0')} · ${r.feature} · ≤ ${r.max ?? '—'} taps`, async ({ page }) => {
+    if (r.far) await page.context().setGeolocation({ latitude: TTSH.lat, longitude: TTSH.lng, accuracy: 10 });
     await boot20(page, r.boot ?? {});
     if (r.inTrip) await toGuide(page);
     const t = new Taps(page);

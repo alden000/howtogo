@@ -86,7 +86,10 @@ test.describe('M7 §A Foundation', () => {
     expect(await page.locator('.nb').count(), 'numbers + units wrapped in .nb').toBeGreaterThan(0);
   });
 
-  test('M7 AC 5 big-text layout switches on at --ts ≥ 1.5: secondary lines dropped, short form shown, SR keeps the long form', async ({ page }) => {
+  test.describe('AC 5 (service worker blocked)', () => {
+    // Three boots in one page: block the service worker, or the first boot's SW answers /api past page.route.
+    test.use({ serviceWorkers: 'block' });
+    test('M7 AC 5 big-text layout switches on at --ts ≥ 1.5: secondary lines dropped, short form shown, SR keeps the long form', async ({ page }) => {
     for (const [size, big] of [[125, false], [150, true], [200, true]] as const) {
       await boot20(page, { size });
       await toGuide(page);
@@ -100,6 +103,7 @@ test.describe('M7 §A Foundation', () => {
       } else await expect(instr).toContainText('走到这个巴士站');
       await page.unroute('**/api/**');
     }
+    });
   });
 
   test('M7 AC 69 repeat visit with the SW: voice hero focusable ≤ 1.0 s', async ({ page }) => {
@@ -162,7 +166,8 @@ test.describe('M7 §M Accessibility scans over the screen matrix', () => {
 
   for (const how of ['os', 'setting'] as const)
     test(`M7 AC 73 reduce motion (${how === 'os' ? 'prefers-reduced-motion' : '画面动作 少一点'}): no running animation on Home, listening, guidance`, async ({ page }) => {
-      await boot20(page, how === 'os' ? { reducedMotion: true } : { motion: 'off' });
+      // settings.motion 'on' = reduce motion forced on (state/store.ts, H13); 'off' = forced off.
+      await boot20(page, how === 'os' ? { reducedMotion: true } : { motion: 'on' });
       await need(page, 'home-voice');
       await page.waitForTimeout(400);
       expect(await runningMotion(page), 'Home').toEqual([]);

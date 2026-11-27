@@ -11,6 +11,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { FIXTURES, FIXTURE_T0 } from '../../../src/shared/test/fixtures/index';
+import { busMrtTransfer } from './fixtures20';
 
 export const FIXED = new Date('2026-11-18T10:15:00+08:00'); // a Wednesday morning → 早上好 · 星期三
 export const SIZES = { 85: 'small', 100: 'standard', 125: 'large', 150: 'xlarge', 200: 'xxlarge' } as const;
@@ -54,7 +55,9 @@ export const STOPS_NONE = { asOf: null, stops: [] };
 
 const shift = <T>(b: T, d: number): T =>
   JSON.parse(JSON.stringify(b), (k, v) => (typeof v === 'number' && /(startTime|endTime|arrival|departure|date)$/i.test(k) && v > 1e12 ? v + d : v));
-export const routeBody = (name: keyof typeof FIXTURES = 'toaPayohToTTSH') => shift(FIXTURES[name], FIXED.getTime() + 60_000 - FIXTURE_T0);
+const QA_FIXTURES = { busMrtTransfer };
+export const routeBody = (name: keyof typeof FIXTURES | keyof typeof QA_FIXTURES = 'toaPayohToTTSH') =>
+  shift(name in QA_FIXTURES ? QA_FIXTURES[name as keyof typeof QA_FIXTURES] : FIXTURES[name as keyof typeof FIXTURES], FIXED.getTime() + 60_000 - FIXTURE_T0);
 
 type Reply = { status: number; body?: unknown; delayMs?: number };
 export interface Api20 {
