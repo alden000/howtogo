@@ -401,3 +401,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-28 — QA-90 fixed in rc.3 (8e36744)
 - Root cause: the number of requests before first paint (18 entry chunks, 9 tiny) under Lighthouse's simulated slow 4G; bytes/CPU/font were not the cause (the Lexend preload was tried and reverted). Fix: two chunk groups (core, ui20) → 8 entry chunks; Home 94.3 KB. LCP / 2288 vs 1.3.0 2369; /settings 2572 vs 2604 (load 24–51 %); TBT ~150 ms; CLS 0. rc.3 on the PREVIEW (smoke 32/32). QA independent confirmation running; then the owner phone check → production.
+
+## 2026-11-28 — rc.3 QA confirmation (0fa164b): PASS WITH NOTES
+- Release build: LCP / 2457 vs 1.3.0 2562; /settings 2568 vs 2729; TBT 157; CLS 0; v20 322/322, regression 13/13, upgrade/fresh 10/10. Notes: a 43 ms LCP margin; QA-93 (the gate's Lighthouse + zip use the gallery build — measure the release build; fix in 2.0.1); QA-94 dev-e2e flakes. Ruling: ship the release build at 2.0.0 after the owner's phone OK. Merged into the session branch (rc.3); production NOT deployed yet.
