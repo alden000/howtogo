@@ -19,7 +19,7 @@ import './styles/routes-guide.css'; // 2.0 round B
 import './styles/help-settings.css'; // 2.0 round C
 import { render } from 'preact';
 import { effect, untracked } from '@preact/signals';
-import { App, Search } from './app';
+import { App, preloadFirstView, Search } from './app';
 import { createHttpApi } from './api/client';
 import { offlineAware, watchOnline } from './api/offline';
 import type { Api } from './api/types';
@@ -65,6 +65,7 @@ function firstVisit(): boolean {
 
 async function boot() {
   const first = (location.pathname === '/' || location.pathname === '/welcome') && firstVisit();
+  preloadFirstView(location.pathname, first);
   const q = new URLSearchParams(location.search);
   // Caregiver setup: keep the fragment key in memory before the router rewrites the URL (never stored, never sent).
   if (/^\/s\//.test(location.pathname) && /#k=/.test(location.hash)) (globalThis as { __setupKey?: string }).__setupKey = /#k=([A-Za-z0-9_-]+)/.exec(location.hash)![1];

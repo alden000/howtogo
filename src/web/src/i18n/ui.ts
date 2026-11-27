@@ -335,6 +335,7 @@ const zh = {
   // 1.2 fixes (QA-73): Home from "use where I am now" (the Which-block copy is lazy: i18n/v12.ts)
   home_pick_other: '不对？换一个',
 };
+import { fillText } from '../ui/text';
 
 const en: typeof zh = {
   app_name: '怎么去?',
@@ -667,4 +668,4 @@ export const UI: Record<UiLang, Record<UiKey, string>> = { zh, en };
 export const tr = (lang: UiLang, key: UiKey): string => UI[lang][key];
 /** Translate and fill `{name}` placeholders. */
 export const tf = (lang: UiLang, key: UiKey, params: Record<string, string | number> = {}): string =>
-  UI[lang][key].replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m));
+  fillText(UI[lang][key], params);

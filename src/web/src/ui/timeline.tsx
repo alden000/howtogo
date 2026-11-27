@@ -10,6 +10,7 @@ import type { UiLang } from '../state/store';
 import { v2t, type V2Key } from '../i18n/v20ui';
 import { Icon, type IconName } from './icons';
 import { BusNo, LineTag, type LineRef } from './plate';
+import { NBSP, needsThin, THIN, typeset, UNIT_AFTER } from './text';
 
 export type TimelineLeg =
   | { kind: 'walk'; minutes: number; to?: string }
@@ -17,16 +18,48 @@ export type TimelineLeg =
   | { kind: 'train'; line: LineRef; name?: string; towards?: string; stops: number }
   | { kind: 'change'; at: string; line: LineRef; name?: string };
 
-/** Fill a copy template with nodes: "坐 {bus} 号巴士" + {bus: <BusNo/>} → ["坐 ", <BusNo/>, " 号巴士"]. */
+/**
+ * Fill a copy template with nodes: "坐 {bus} 号巴士" + {bus: <BusNo/>} → ["坐 ", <BusNo/>, " 号巴士"].
+ * Typesetting (M-9, ui/text.ts): a node followed by its unit (" 站", " 分钟", " stops") is wrapped with the unit in
+ * one `.nb`; a string param that meets Chinese gets a thin space ("到{to}" → "到 Raffles Place").
+ */
 export function fillParts(template: string, nodes: Record<string, ComponentChildren>): ComponentChildren[] {
   const out: ComponentChildren[] = [];
+  let pending: { node: ComponentChildren } | null = null;
+  const pushText = (raw: string) => {
+    let t = typeset(raw);
+    if (pending) {
+      const u = UNIT_AFTER.exec(t);
+      if (u) {
+        out.push(
+          <span class="nb">
+            {pending.node}
+            {NBSP + u[0].slice(1)}
+          </span>,
+        );
+        t = t.slice(u[0].length);
+      } else out.push(pending.node);
+      pending = null;
+    }
+    const prev = out[out.length - 1];
+    if (t && typeof prev === 'string' && needsThin(prev, t)) t = THIN + t;
+    if (t) out.push(t);
+  };
+  const flush = () => {
+    if (pending) out.push(pending.node);
+    pending = null;
+  };
   let last = 0;
   for (const m of template.matchAll(/\{(\w+)\}/g)) {
-    if (m.index! > last) out.push(template.slice(last, m.index));
-    out.push(m[1]! in nodes ? nodes[m[1]!] : m[0]);
+    if (m.index! > last) pushText(template.slice(last, m.index));
+    const v = m[1]! in nodes ? nodes[m[1]!] : m[0];
+    flush();
+    if (typeof v === 'string' || typeof v === 'number') pushText(String(v));
+    else pending = { node: v };
     last = m.index! + m[0].length;
   }
-  if (last < template.length) out.push(template.slice(last));
+  if (last < template.length) pushText(template.slice(last));
+  flush();
   return out;
 }
 

@@ -17,13 +17,14 @@
 .b-skel{height:260px;border-radius:var(--r-xl);margin-top:var(--s-4)}
 /* route card (.way, §3.6) */
 .way{background:var(--c-surface);color:var(--c-ink);border-radius:var(--r-xl);box-shadow:var(--e-1);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-2)}
-.way .b-whole{align-self:flex-start;padding:0 var(--s-2);margin:0 calc(-1 * var(--s-2)) calc(-1 * var(--s-2))}
 .way.b-compact{padding:var(--s-5)}
 .b-dur{font-size:2rem;line-height:1;font-weight:600;margin:0}
 .b-compact .b-dur{font-size:1.6rem}
 .b-why{margin:0}
 .b-label{font-size:.9rem;font-weight:600;margin:0;color:var(--c-ink-2)}
 .b-drop,.b-fact,.b-access{display:flex;gap:var(--s-2);align-items:flex-start;margin:0}
+.arr-h3{display:inline-flex;gap:var(--s-2);align-items:flex-start}
+.arr-h3 .busno{vertical-align:baseline}
 .b-drop svg.i,.b-fact svg.i,.b-access svg.i{width:24px;height:24px;flex:none;margin-top:2px}
 .b-drop{background:var(--c-saffron-soft);color:var(--c-on-saffron-soft);border-radius:var(--r-m);padding:var(--s-2) var(--s-3);font-size:.95rem}
 .b-facts{display:flex;flex-direction:column;gap:var(--s-3)}

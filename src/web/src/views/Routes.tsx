@@ -19,7 +19,8 @@ import { announce, Seal, Sheet, StatePanel, useStateHook } from '../ui/kit';
 import { Icon } from '../ui/icons';
 import { TopBar } from '../ui/topbar';
 import { Button } from '../ui/button';
-import { timelineSentence } from '../ui/timeline';
+import { fillParts, timelineSentence } from '../ui/timeline';
+import { BusNo } from '../ui/plate';
 import { noteRouteView } from '../pwa/launch';
 import { alerts, lifts, refreshAlerts, refreshLifts } from '../transit/live';
 import { fareText, lineName } from '../transit/m3';
@@ -27,7 +28,7 @@ import { family } from '../state/family';
 import { toLang, type UiLang } from '../state/store';
 import { goThisWay } from '../trip/startFlow';
 import { paths } from '../router/flow';
-import { rt, type RKey } from '../i18n/routes20';
+import { rraw, rt, type RKey } from '../i18n/routes20';
 import { routesModel, type AltCard, type RouteCard, type RoutesModel } from './routesModel';
 import { fetchSigns, hm, routeLegs } from './b20';
 import { RouteTimeline } from '../ui/timeline';
@@ -246,6 +247,17 @@ function BestWay() {
           {plan.to.name}
         </p>
       )}
+      {/* M-7 (H3 item 3): the from line sits between the title and the card; it is the card's context. */}
+      <button
+        type="button"
+        class="bt quiet inline b-from"
+        data-testid="routes-from"
+        aria-label={rt(lang, 'r_from_sr', { p: from?.name ?? t('my_location') })}
+        onClick={() => router.navigate('/search?field=from')}
+      >
+        <Icon name="loc" />
+        <span class="kp">{from ? rt(lang, 'r_from', { p: from.name }) : rt(lang, 'r_from_here')}</span>
+      </button>
     </>
   );
 
@@ -331,11 +343,15 @@ function BestWay() {
         )}
         {shown && (
           <>
-            <WayCard lang={lang} card={shown.card} why={shown.chosen ? rt(lang, 'why_chosen') : rt(lang, m.best!.whyKey as RKey)} drop={shown.chosen ? null : dropSentence(m, lang)} dest={destName(plan.to, lang)}>
-              <Button variant="quiet" inline cls="b-whole" testid="see-whole-trip" icon="route" onClick={() => (store.setPlan({ selected: shown.card.index }), router.navigate('/trip'))}>
-                {rt(lang, 'r_whole')}
-              </Button>
-            </WayCard>
+            {/* M-7: no 看全程 row (G-all opens from the step number in guidance). After 走这条 on H3a the why is the
+                alternative's own reason, never 你选的路. */}
+            <WayCard
+              lang={lang}
+              card={shown.card}
+              why={shown.chosen ? altWhy(shown.card as AltCard, lang) : rt(lang, m.best!.whyKey as RKey)}
+              drop={shown.chosen ? null : dropSentence(m, lang)}
+              dest={destName(plan.to, lang)}
+            />
             <Button
               variant="hero"
               testid="go-this-way"
@@ -352,16 +368,6 @@ function BestWay() {
               </Button>
             )}
             <div class="b-quiet" role="group">
-              <button
-                type="button"
-                class="bt quiet inline b-from"
-                data-testid="routes-from"
-                aria-label={rt(lang, 'r_from_sr', { p: from?.name ?? t('my_location') })}
-                onClick={() => router.navigate('/search?field=from')}
-              >
-                <Icon name="loc" />
-                <span class="kp">{from ? rt(lang, 'r_from', { p: from.name }) : rt(lang, 'r_from_here')}</span>
-              </button>
               <Button
                 variant="quiet"
                 inline
@@ -432,7 +438,12 @@ function WayCard(p: { lang: UiLang; card: RouteCard; why?: string; label?: strin
       )}
       {!p.compact && bus && firstLeg && (
         <p class="cap x-big b-fact">
-          <ArrivalLine stop={firstLeg.from.code} svc={bus} />
+          {/* M-7: 下一班 [139]：4 分钟 · 实时 (badge, qualifier; icon gap s-2 via .arr-h3). */}
+          <ArrivalLine
+            stop={firstLeg.from.code}
+            svc={bus}
+            render={(state, n) => fillParts(rraw(lang, state === 'live' ? 'r_next' : 'r_next_est'), { svc: <BusNo n={bus} />, n: <span class="nb">{n}</span> })}
+          />
         </p>
       )}
       {p.children}
@@ -445,8 +456,26 @@ const ALT_KEY: Record<AltCard['whyKey'], RKey> = {
   alt_fewer_transfers: 'alt_fewer_transfers',
   alt_less_walk: 'alt_less_walk',
   alt_no_changes: 'alt_no_changes',
-  alt_other: 'alt_other',
+  alt_other: 'alt_longer',
 };
+
+/** M-8: an H3a card label from the set only; with no comparative reason, the duration difference (多 6 分钟). */
+export function altLabel(a: AltCard, bestMinutes: number | undefined, lang: UiLang): string {
+  return rt(lang, ALT_KEY[a.whyKey], { n: Math.max(1, a.minutes - (bestMinutes ?? a.minutes)) });
+}
+
+/** M-7: H3's {why} after 走这条 on H3a is the alternative's own reason (最快的路 / 换车最少的路 / 走路最少的路). */
+const ALT_WHY: Record<AltCard['whyKey'], RKey | null> = {
+  alt_faster: 'why_fastest',
+  alt_fewer_transfers: 'why_fewest_transfers',
+  alt_no_changes: 'why_fewest_transfers',
+  alt_less_walk: 'why_least_walk',
+  alt_other: null,
+};
+export function altWhy(a: AltCard, lang: UiLang): string | undefined {
+  const k = ALT_WHY[a.whyKey];
+  return k ? rt(lang, k) : undefined;
+}
 
 /** H3a Other ways (看看别的路): ≤ 2 other options + the preference control + access line. */
 export function OtherWays() {
@@ -472,7 +501,7 @@ export function OtherWays() {
         <h1 class="b-title">{rt(lang, 'o_title')}</h1>
         {m.alternatives.length === 0 && <p class="b-lead">{rt(lang, 'o_none')}</p>}
         {m.alternatives.map((a, i) => {
-          const label = rt(lang, ALT_KEY[a.whyKey]);
+          const label = altLabel(a, m.best?.minutes, lang);
           return (
             <WayCard key={a.index} lang={lang} card={a} label={label} dest={destName(plan.to, lang)} testid={`other-route-${i}`} compact>
               <p class="cap x-big">{rt(lang, 'o_walk_total', { n: a.walkMinutes })}</p>
@@ -482,7 +511,10 @@ export function OtherWays() {
             </WayCard>
           );
         })}
-        <PrefRadios />
+        {/* M-8: one quiet 路线选项 button opens the H3b sheet (no inline option list). */}
+        <Button variant="quiet" testid="route-prefs" icon="sliders" onClick={() => router.openSheet('route-prefs')}>
+          {rt(lang, 'r_prefs')}
+        </Button>
         <p class="cap b-access" data-testid="access-line">
           <Icon name={prefs.wheelchair ? 'wheelchair' : 'info'} />
           <span>{rt(lang, prefs.wheelchair ? 'acc_wc' : prefs.liftFriendly ? 'acc_lift' : 'acc_off')}</span>

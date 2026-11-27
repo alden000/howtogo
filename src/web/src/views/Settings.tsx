@@ -342,6 +342,10 @@ function MorePage() {
   return (
     <Page title={c('st_more')} testid="settings-more" frame="S-more">
       <Sect>{c('mo_see')}</Sect>
+      {/* M-11: the radio group's own visible label line (画面动作 / Screen motion). */}
+      <p class="c-glabel" data-testid="motion-label" aria-hidden="true">
+        {c('mo_motion')}
+      </p>
       <RadioList
         label={c('mo_motion')}
         value={s.motion}

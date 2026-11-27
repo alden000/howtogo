@@ -14,13 +14,10 @@ export const defaultMe = (lang: Lang) => (lang === 'zh' ? '你的家人' : 'your
 
 const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 
-export function timeText(lang: Lang, t: number): string {
+/** M-12 (STYLE-GUIDE v2.0 §1.2 rule 5): the viewer shows 24-hour times, "10:39" / "14:05", in both languages. */
+export function timeText(_lang: Lang, t: number): string {
   const d = new Date(t);
-  const h = d.getHours();
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  if (lang === 'zh') return `${h < 12 ? '上午' : '下午'} ${h12}:${mm}`;
-  return `${h12}:${mm} ${h < 12 ? 'am' : 'pm'}`;
+  return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
 /** A rail station code ("NS17") in the viewer's language; anything else as sent. */

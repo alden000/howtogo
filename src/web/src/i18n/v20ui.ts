@@ -5,6 +5,7 @@
  * Frozen with ui/ after the foundation round: changes go through the Director (docs/process/2.0-ui-contract.md).
  */
 import type { UiLang } from '../state/store';
+import { fillText } from '../ui/text';
 
 const zh = {
   back: '返回',
@@ -102,7 +103,7 @@ const V2: Record<UiLang, Record<V2Key, string>> = { zh, en };
 
 /** Translate a shared-component string and fill `{name}` placeholders. */
 export function v2t(lang: UiLang, key: V2Key, params: Record<string, string | number> = {}): string {
-  return V2[lang][key].replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m));
+  return fillText(V2[lang][key], params);
 }
 
 /** Codes and numbers are read digit by digit (§3.1 SR): "52009" → "5 2 0 0 9". */

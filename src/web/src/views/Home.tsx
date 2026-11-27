@@ -60,7 +60,6 @@ export function Home() {
   const trip = store.trip.value;
   const native = !!platform.capabilities.native;
   const near = here.value;
-  const plan = store.plan.value;
   const off = !online.value;
   const stt = !!platform.recognition;
   const typeRef = useRef<HTMLButtonElement>(null);
@@ -109,9 +108,7 @@ export function Home() {
   };
 
   const greet = t(greetingKey(sgHour()));
-  const day = new Date().toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-SG', { weekday: 'long', timeZone: 'Asia/Singapore' });
   const named = s.name ? t('greet_named', { g: greet, n: s.name }) : greet;
-  const fromText = plan.from ? h('from_set', { p: plan.from.name }) : nearHome ? h('from_near', { p: h('home') }) : near?.label ? h('from_near', { p: near.label }) : h('from_here');
   const need = off ? <NeedNet text={t('need_net')} /> : null;
   // AC 14: last 3 destinations (each place once).
   const recents: Place[] = [];
@@ -149,7 +146,8 @@ export function Home() {
         <SetupUndo />
         <DisruptionBanner where="home" />
         <h1 class="a-greet kp" data-testid="greeting">
-          <span class="nb">{named}</span> <span class="nb">· {day}</span>
+          {/* M-6: greeting only, no weekday (one line at 200 %). */}
+          <span class="nb">{named}</span>
         </h1>
         {trip && trip.guidance.status !== 'arrived' && (
           <button type="button" class="bt sec" data-testid="continue-trip" onClick={() => router.enterGuide()}>
@@ -215,12 +213,6 @@ export function Home() {
           </button>
         )}
         {nudge && <HomeNudge onAdd={() => (pendingHome.value = { ...home })} />}
-        <button type="button" class="bt quiet a-from" data-testid="from-line" aria-label={h('from_sr', { p: fromText })} onClick={() => router.navigate('/search?field=from')}>
-          <Icon name="pin" />
-          <span class="kp">
-            {fromText} · <b>{h('change')}</b>
-          </span>
-        </button>
         {others.length > 0 ? (
           <section class="a-list" aria-labelledby="a-places-h">
             <h2 class="a-sect" id="a-places-h">
@@ -246,9 +238,8 @@ export function Home() {
                       <span class="n kp">{p.label}</span>
                       {off ? need : p.label !== sub && <span class="sub x-big kp">{sub}</span>}
                     </span>
-                  </button>
-                  <button type="button" class="bt sec inline a-edit" data-testid={`place-edit-${i}`} aria-label={h('edit_sr', { p: p.label })} onClick={() => menu({ kind: 'place', i })}>
-                    {h('edit')}
+                    {/* M-6: a chevron, not an 改 button; edits via long-press and 改常去的地方 at the end. */}
+                    <Icon name="chev" cls="chev" />
                   </button>
                 </div>
               );

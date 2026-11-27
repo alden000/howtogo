@@ -7,7 +7,9 @@ import { useState } from 'preact/hooks';
 import { useServices, useT } from '../context';
 import { log } from '../log';
 import { canAdd, LABEL_MAX, movePlace, placeKind, removePlace, renamePlace, type PlaceKind } from '../state/places';
-import { announce, Bar, Icon, Sheet, showToast, type IconName } from '../ui/kit';
+import { announce, Icon, Sheet, showToast, type IconName } from '../ui/kit';
+import { TopBar } from '../ui/topbar';
+import { PlacePlate } from '../ui/plate';
 import { useTick } from './viewUtil';
 import { HomeConfirm } from './HomeConfirm';
 import { PlaceBlockAsk } from './blockPick';
@@ -31,9 +33,11 @@ export function PlacesScreen() {
     announce(t('jb_moved', { p: others[i]!.label, n: j + 1 + (home ? 1 : 0) }));
     focus(`place-${d < 0 ? 'up' : 'down'}-${j}`);
   };
+  const lang = store.settings.value.lang;
   return (
     <>
-      <Bar />
+      {/* M-10: 帮忙 in the bar, as on every S page (principle 7). */}
+      <TopBar lang={lang} onBack={() => router.back()} onHelp={() => router.openSheet('help')} />
       <main class="scroll" data-testid="places">
         <h1 class="t-title" style={{ margin: 0 }}>
           {t('my_places')}
@@ -52,7 +56,7 @@ export function PlacesScreen() {
                 </span>
                 <div class="nm">
                   <b>{t('home_tile')}</b>
-                  <span>{home.name}</span>
+                  <PlacePlate lang={lang} zh={home.zh} en={home.name} postal={home.postal} />
                 </div>
                 <button type="button" class="iconbtn" data-testid="place-home-edit" aria-label={t('pl_change_home_sr')} onClick={() => router.openSheet('home')}>
                   <Icon name="edit" />
@@ -78,25 +82,26 @@ export function PlacesScreen() {
                   </span>
                   <div class="nm">
                     <b>{p.label}</b>
-                    {p.label !== p.name && <span>{p.name}</span>}
+                    {/* M-10: the place as a plate--row (zh name / sign name / postal box) under the label. */}
+                    <PlacePlate lang={lang} zh={p.zh} en={p.name} postal={p.postal} />
                   </div>
                 </div>
-                <div class="ctl">
+                {/* M-10: buttons with words; a disabled arrow stays at full ink (aria-disabled, no opacity). */}
+                <div class="ctl pl-ctl">
                   <button type="button" class="dwell" data-testid={`place-rename-${i}`} aria-label={t('pl_rename_sr', { p: p.label })} onClick={() => router.openSheet('place-rename', { i })}>
                     <Icon name="edit" />
                     {t('pl_rename')}
                   </button>
-                  <span class="mv">
-                    <button type="button" class="iconbtn" data-testid={`place-up-${i}`} aria-label={t('jb_up_sr', { p: p.label })} aria-disabled={i === 0} onClick={() => move(i, -1)}>
-                      <Icon name="arrow-up" />
-                    </button>
-                    <button type="button" class="iconbtn" data-testid={`place-down-${i}`} aria-label={t('jb_down_sr', { p: p.label })} aria-disabled={last} onClick={() => move(i, 1)}>
-                      <Icon name="arrow-down" />
-                    </button>
-                    <button type="button" class="iconbtn" data-testid={`place-remove-${i}`} aria-label={t('pl_remove_sr', { p: p.label })} onClick={() => router.openSheet('place-remove', { i })}>
-                      <Icon name="trash" />
-                    </button>
-                  </span>
+                  <button type="button" class="dwell" data-testid={`place-up-${i}`} aria-label={t('jb_up_sr', { p: p.label })} aria-disabled={i === 0} onClick={() => move(i, -1)}>
+                    {t('pl_up')}
+                  </button>
+                  <button type="button" class="dwell" data-testid={`place-down-${i}`} aria-label={t('jb_down_sr', { p: p.label })} aria-disabled={last} onClick={() => move(i, 1)}>
+                    {t('pl_down')}
+                  </button>
+                  <button type="button" class="dwell" data-testid={`place-remove-${i}`} aria-label={t('pl_remove_sr', { p: p.label })} onClick={() => router.openSheet('place-remove', { i })}>
+                    <Icon name="trash" />
+                    {t('pl_remove')}
+                  </button>
                 </div>
               </li>
             );
@@ -112,6 +117,9 @@ export function PlacesScreen() {
             {t('pl_max')}
           </p>
         )}
+        <p class="t-caption pl-tip" data-testid="place-tip">
+          {t('pl_tip')}
+        </p>
       </main>
     </>
   );

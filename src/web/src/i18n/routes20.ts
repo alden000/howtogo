@@ -4,6 +4,7 @@
  * with nodes (BusNo / LineTag) by the screens; the plain-text forms (SR, voice) pass the code as text.
  */
 import type { UiLang } from '../state/store';
+import { fillText } from '../ui/text';
 
 const zh = {
   // H3 Route: one best way
@@ -19,7 +20,6 @@ const zh = {
   why_fewest_transfers: '换车最少的路',
   why_fastest: '最快的路',
   why_balanced: '推荐的路',
-  why_chosen: '你选的路',
   r_fare: '车费约 ${f}（成人卡）',
   r_fare_conc: '车费约 ${f}，乐龄卡更便宜',
   r_go: '就走这条',
@@ -27,7 +27,6 @@ const zh = {
   r_other: '看看别的路',
   r_tell: '出发前告诉家人',
   r_map: '看地图',
-  r_whole: '看全程',
   r_more: '更多',
   r_more_t: '更多',
   r_prefs: '路线选项',
@@ -47,7 +46,9 @@ const zh = {
   alt_fewer_transfers: '换车最少',
   alt_less_walk: '走路最少',
   alt_no_changes: '不用换车',
-  alt_other: '另一条路',
+  alt_longer: '多 {n} 分钟',
+  r_next: '下一班 {svc}：{n} 分钟 · 实时',
+  r_next_est: '下一班 {svc}：约 {n} 分钟',
   o_walk_total: '一共走 {n} 分钟',
   o_go: '走这条',
   o_go_sr: '走这条，{why}，{n} 分钟',
@@ -133,7 +134,6 @@ const en: typeof zh = {
   why_fewest_transfers: 'The fewest changes',
   why_fastest: 'The fastest',
   why_balanced: 'The way I recommend',
-  why_chosen: 'The way you chose',
   r_fare: 'Fare about ${f} (adult card)',
   r_fare_conc: 'Fare about ${f}, less with a senior card',
   r_go: 'Go this way',
@@ -141,7 +141,6 @@ const en: typeof zh = {
   r_other: 'See other ways',
   r_tell: 'Tell family first',
   r_map: 'Show map',
-  r_whole: 'Whole trip',
   r_more: 'More',
   r_more_t: 'More',
   r_prefs: 'Route options',
@@ -159,7 +158,9 @@ const en: typeof zh = {
   alt_fewer_transfers: 'Fewest changes',
   alt_less_walk: 'Least walking',
   alt_no_changes: 'No changes',
-  alt_other: 'Another way',
+  alt_longer: '{n} min longer',
+  r_next: 'Next {svc}: {n} min · Live',
+  r_next_est: 'Next {svc}: about {n} min',
   o_walk_total: '{n} min walking in all',
   o_go: 'Go this way',
   o_go_sr: 'Go this way, {why}, {n} min',
@@ -231,7 +232,7 @@ const R: Record<UiLang, Record<RKey, string>> = { zh, en };
 
 /** Round B string with `{name}` placeholders filled. */
 export function rt(lang: UiLang, key: RKey, params: Record<string, string | number> = {}): string {
-  return R[lang][key].replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m));
+  return fillText(R[lang][key], params);
 }
 /** Raw template (for fillParts with nodes). */
 export const rraw = (lang: UiLang, key: RKey) => R[lang][key];

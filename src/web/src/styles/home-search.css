@@ -19,9 +19,6 @@
 .a-hbar .bt{font-size:calc(21px * var(--tc))}
 .a-home{display:flex;flex-direction:column;gap:var(--s-3)}
 .a-greet{font-size:1.3rem;line-height:1.25;font-weight:600;margin:var(--s-2) 0 0}
-.a-from{justify-content:flex-start;padding:0;color:var(--c-ink-2);font-weight:400;font-size:.9rem;text-align:left}
-.a-from svg.i{color:var(--c-ink);flex:none}
-.a-from b{color:var(--c-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .voice{flex:1 0 auto;min-height:240px;max-height:420px;width:100%;border-radius:var(--r-xl);background:var(--c-primary);color:var(--c-on-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-4);padding:var(--s-6);text-align:center}
 .voice:active{transform:scale(.98)}
 .voice .ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:0 0 0 14px color-mix(in srgb,currentColor 7%,transparent)}
@@ -32,7 +29,7 @@
 .a-list .a-sect{margin:var(--s-3) 0 0}
 .a-prow{display:flex;gap:var(--s-2);align-items:stretch}
 .a-prow>.lrow{flex:1;min-width:0}
-.a-prow>.roundb,.a-prow>.a-edit{align-self:center}
+.a-prow>.roundb{align-self:center}
 .a-add{background:transparent;box-shadow:none;border:2px dashed var(--c-line)}
 .lrow[aria-disabled=true]{cursor:default}
 .lrow .pl .z{font-size:1.15rem}
@@ -102,7 +99,6 @@
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .voice .ring{width:96px;height:96px}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .voice b{font-size:1rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .voice .a-need{font-size:.8rem}
-:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-from{font-size:.8rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .lrow .pl .z{font-size:1rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .prow{min-height:80px;padding:var(--s-2) var(--s-3)}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .prow .disc,
@@ -123,4 +119,3 @@
 /* Column screens: a scroll container's items keep their height (a .bt's min-height would otherwise let it shrink). */
 .a-home>*,.a-voice>*,.a-list2>*,.a-fr>*,.a-state>*,.a-listen>*{flex-shrink:0}
 .a-fr p{margin:0}
-.bt.a-from{justify-content:flex-start;text-align:left;min-height:var(--tap)}

@@ -7,7 +7,8 @@
 //   hashed assets     every /assets/* referenced by index.html: 200 + `public, max-age=31536000, immutable`
 //   /sw.js            200 JavaScript, no-cache, precache list injected
 //   manifest          200, valid JSON, name/start_url/scope/display, 192 + 512 icons reachable, no-cache
-//   /api/health       {ok, fixtureMode, onemap, lta, version}; version matches; no-store
+//   /api/health       {ai, ok, fixtureMode, onemap, lta, stops, version}; version matches; no-store
+//   /api/stops        bad codes → 400 invalid_codes; live only: the shape for two fixed stops (SKIP in fixture mode)
 //                     (--expect-live: fixtureMode must be false and onemap "ok" — production)
 //   /t/<random>       200 family page with noindex + no-referrer (the page itself shows "not found");
 //                     /api/share/<random> → 404 share_not_found
@@ -38,6 +39,8 @@ const expected = opt("--version") ?? JSON.parse(readFileSync(new URL("../src/web
 const UA = `howtogo-smoke/${expected}`;
 const https = base.startsWith("https:");
 const results = [];
+/** Two fixed public LTA bus stops (Toa Payoh Int, Hotel Grand Pacific) for the /api/stops shape check. */
+const STOP_CODES = ["52009", "01012"];
 
 const check = (name, ok, note = "") => {
   results.push({ name, ok: !!ok, note });
@@ -128,12 +131,34 @@ try {
   health = hr.ok ? await hr.json() : {};
 } catch {}
 const keys = Object.keys(health).sort().join(",");
-check("/api/health shape {ai, fixtureMode, lta, ok, onemap, version}", hr.status === 200 && keys === "ai,fixtureMode,lta,ok,onemap,version" && (health.ai === "on" || health.ai === "off"), `status ${hr.status}, keys ${keys || "-"}`); // 1.1: + ai on|off
+// 1.1: + ai on|off. 2.0 (AC 80): + stops = {asOf, count} (the stop index build) or null (no index yet).
+const stopsOk = (s) => s === null || (!!s && typeof s === "object" && typeof s.asOf === "string" && Number.isInteger(s.count) && s.count >= 0);
+check("/api/health shape {ai, fixtureMode, lta, ok, onemap, stops, version}", hr.status === 200 && keys === "ai,fixtureMode,lta,ok,onemap,stops,version" && (health.ai === "on" || health.ai === "off") && stopsOk(health.stops), `status ${hr.status}, keys ${keys || "-"}`);
 check(`/api/health version = ${expected}`, health.version === expected, `got ${health.version ?? "-"}`);
 check("/api/health no-store", /no-store/.test(cc(hr)), cc(hr));
 check("/api/health exposes no token expiry", !/expir|token/i.test(JSON.stringify(health)));
-console.log(`info  fixtureMode=${health.fixtureMode} onemap=${health.onemap} lta=${health.lta}`);
+console.log(`info  fixtureMode=${health.fixtureMode} onemap=${health.onemap} lta=${health.lta} stops=${health.stops ? `${health.stops.count}@${health.stops.asOf.slice(0, 10)}` : "none"}`);
 if (flag("--expect-live")) check("live mode (production): fixtureMode false, onemap ok", health.fixtureMode === false && health.onemap === "ok");
+
+// 6a. stop index (2.0, AC 80): bad codes → 400 always; the shape of two fixed public stops on a live Worker.
+const badStops = await get("/api/stops?codes=12");
+let badBody = {};
+try {
+  badBody = await badStops.json();
+} catch {}
+check("/api/stops?codes=<bad> → 400 invalid_codes", badStops.status === 400 && badBody?.error?.code === "invalid_codes", `status ${badStops.status}`);
+if (health.fixtureMode !== false) {
+  console.log("SKIP  /api/stops shape — fixture mode (synthetic index)");
+} else {
+  const sr = await get(`/api/stops?codes=${STOP_CODES.join(",")}`);
+  let sb = {};
+  try {
+    sb = await sr.json();
+  } catch {}
+  const card = (c) => !!c && STOP_CODES.includes(c.code) && typeof c.name === "string" && c.name.length > 0 && (c.road === undefined || typeof c.road === "string") && (c.services === undefined || (Array.isArray(c.services) && c.services.every((v) => typeof v === "string")));
+  const shape = sr.status === 200 && Array.isArray(sb.stops) && sb.stops.every(card) && (sb.asOf === null ? sb.stops.length === 0 : typeof sb.asOf === "string");
+  check(`/api/stops?codes=${STOP_CODES.join(",")} shape {asOf, stops[{code, name, road?, services?}]}`, shape, `status ${sr.status}, ${Array.isArray(sb.stops) ? sb.stops.length : "-"} stops${sb.asOf === null ? ", no index yet" : ""}`);
+}
 
 // 7. family page and share API
 const id = rand(12);
