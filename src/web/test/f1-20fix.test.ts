@@ -25,6 +25,15 @@ describe('M-2 direct rail→rail change', () => {
   });
 });
 
+describe('AC 41 on-foot change (rail → walk → board)', () => {
+  it('the walk change and the boarding after it are 换车 cards that keep 我上车了', () => {
+    const legs = [{ mode: 'mrt' }, { mode: 'walk' }, { mode: 'mrt' }] as never;
+    expect(stepKind({ kind: 'walk_transfer', legIndex: 1 } as never, legs)).toBe('transfer');
+    expect(stepKind({ kind: 'board_train', legIndex: 2 } as never, legs)).toBe('transfer');
+    expect(stepKind({ kind: 'board_train', legIndex: 1 } as never, [{ mode: 'walk' }, { mode: 'mrt' }] as never)).toBe('wait-train');
+  });
+});
+
 describe('M-3 train rows keep 往…方向', () => {
   it('towards comes from the engine heading when OneMap gives no headsign', () => {
     const legs = routeLegs(timelineRows(itinerary('bishanToRafflesPlace', 0), RQ), 'zh');

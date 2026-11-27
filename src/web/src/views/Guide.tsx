@@ -126,7 +126,10 @@ function Live({ trip }: { trip: ActiveTrip }) {
   );
   const cm = gm.current;
   const mrt = group === 'ride' && step?.mode !== 'bus' ? ui.mrt : null;
-  const acts = stepActions(group, { manual: ui.manual, gpsWeak: ui.gpsWeak });
+  const acts0 = stepActions(group, { manual: ui.manual, gpsWeak: ui.gpsWeak });
+  // AC 41 (Director ruling): a walk change between stations is the 换车 card and keeps 我上车了 (the model's action);
+  // on_board then skips the boarding step that follows it, straight to the ride.
+  const acts = cm?.action === 'on_board' && acts0.a !== 'im_on' ? { ...acts0, a: 'im_on' as const } : acts0;
   const prog = ui.progress && ui.progress.places > 1 ? ui.progress : null;
   const etaMs = Date.now() + g.remainingS * 1000;
 

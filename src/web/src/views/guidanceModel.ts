@@ -23,7 +23,8 @@ export function stepKind(step: Step, legs: Itinerary['legs']): StepKind {
     case 'board_train':
       // Review M-2: a direct rail→rail change (OneMap gives no walk leg, e.g. NS → NE at Dhoby Ghaut) is the change
       // card, not a second "在月台等". The step keeps its 我上车了 action (it is still the boarding step).
-      return isRail(legs[step.legIndex - 1]?.mode) ? 'transfer' : 'wait-train';
+      // AC 41: the same after an on-foot change (rail → walk → board), so no separate wait-train step follows it.
+      return isTrainChange(step, legs) ? 'transfer' : 'wait-train';
     case 'ride_bus':
       return 'ride-bus';
     case 'ride_train':
@@ -40,8 +41,10 @@ export function stepKind(step: Step, legs: Itinerary['legs']): StepKind {
 /** The step action button (H5 "Step action" column). */
 export type StepAction = 'on_board' | 'got_off' | null;
 const ACTION: Record<StepKind, StepAction> = {
-  walk: null, 'wait-bus': 'on_board', 'wait-train': 'on_board', 'ride-bus': 'got_off', 'ride-train': 'got_off', transfer: null, exit: null, 'last-walk': null,
+  walk: null, 'wait-bus': 'on_board', 'wait-train': 'on_board', 'ride-bus': 'got_off', 'ride-train': 'got_off', transfer: 'on_board', exit: null, 'last-walk': null,
 };
+// AC 41 (Director ruling): every 换车 card keeps 我上车了 — the walk change too (on_board jumps past the next boarding
+// to the ride). `transfer` only comes from a train change (`isTrainChange`).
 const actionFor = (step: Step, kind: StepKind): StepAction => (step.kind === 'board_train' ? 'on_board' : ACTION[kind]);
 
 export interface StepCardModel {

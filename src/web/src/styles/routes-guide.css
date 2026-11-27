@@ -21,7 +21,7 @@
 .way.b-compact{padding:var(--s-5)}
 .b-dur{font-size:2rem;line-height:1;font-weight:600;margin:0}
 .b-compact .b-dur{font-size:1.6rem}
-.b-why{margin:0}
+.b-why,.b-fare{margin:0}
 .b-label{font-size:.9rem;font-weight:600;margin:0;color:var(--c-ink-2)}
 .b-drop,.b-fact,.b-access{display:flex;gap:var(--s-2);align-items:flex-start;margin:0}
 .arr-h3{display:inline-flex;gap:var(--s-2);align-items:flex-start}

@@ -436,6 +436,12 @@ function WayCard(p: { lang: UiLang; card: RouteCard; why?: string; label?: strin
           <span>{p.drop}</span>
         </p>
       )}
+      {typeof card.fare === 'number' && card.fare > 0 && (
+        /* Parity 16 (STYLE-GUIDE H3 §4): quiet fare caption when the itinerary has one; never invented; dropped at big-text. */
+        <p class="cap x-big b-fare" data-testid="route-fare">
+          {rt(lang, family.prefs.value.concession ? 'r_fare_conc' : 'r_fare', { f: fareText(card.fare).slice(1) })}
+        </p>
+      )}
       {!p.compact && bus && firstLeg && (
         <p class="cap x-big b-fact">
           {/* M-7: 下一班 [139]：4 分钟 · 实时 (badge, qualifier; icon gap s-2 via .arr-h3). */}

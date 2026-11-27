@@ -61,7 +61,7 @@ const ROWS: Row[] = [
     } },
   { feature: 'Route preference', max: 3, reach: async (t, p) => (await t.tap('nav-settings'), await t.tap('setting-row-route'), void (await need(p, 'pref-least_walk'))) },
   { feature: 'Alternative routes', max: 2, reach: async (t, p) => (await typeTo(t, p), t.n -= 1, await t.tap('routes-other'), void (await need(p, 'other-routes'))) },
-  { feature: 'Trip detail / fare / bus facts', max: 3, reach: async (t, p) => (await typeTo(t, p), t.n -= 1, await t.tap('see-whole-trip,go-this-way'), void (await need(p, 'fare,arrchip'))) },
+  { feature: 'Trip detail / fare / bus facts', max: 3, reach: async (t, p) => (await typeTo(t, p), void (await need(p, 'route-fare'))) }, // since M-7: fare caption on the H3 card
   { feature: 'Share before start', max: 3, boot: { contacts: CONTACTS }, reach: async (t, p) => (await typeTo(t, p), t.n -= 1, await t.tap('routes-tell-family,share-before'), void (await need(p, 'sheet-share'))) },
   { feature: 'Guidance controls (say again, mute, prev/next, all steps, map, ETA)', max: null, inTrip: true, reach: async (_t, p) => {
       for (const id of ['again', 'guide-mute', 'prev', 'next', 'step-no', 'show-map']) await need(p, id);
