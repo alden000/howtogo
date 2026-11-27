@@ -1,0 +1,5 @@
+/*
+ * 2.0 screen round A (Home + Search: H1, H2, F1 first run, My places).
+ * Owned by that round only (docs/process/2.0-ui-contract.md §5). Tokens only; build on the shared classes in ui.css,
+ * never restyle them here. Imported eagerly by main.tsx (inlined into index.html: watch the 30 KB CSS budget).
+ */

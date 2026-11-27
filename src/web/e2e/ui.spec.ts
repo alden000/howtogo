@@ -140,11 +140,11 @@ test.describe('journeys', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-SG');
     await page.getByTestId('text-size').click();
     await expect(page.getByTestId('text-size')).toHaveAttribute('aria-label', 'Text size: 125%');
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('25px');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('27.5px');
     await page.getByTestId('nav-settings').click();
     await page.getByTestId('setting-theme-dark').click();
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(20, 17, 14)');
+    expect(bg).toBe('rgb(22, 20, 18)'); // 2.0 dark c-canvas #161412
     await page.getByTestId('setting-motion-on').click();
     await expect(page.locator('html')).toHaveClass(/\brm\b/);
   });

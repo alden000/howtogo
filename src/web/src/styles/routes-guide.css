@@ -1,0 +1,5 @@
+/*
+ * 2.0 screen round B (Routes + Guidance: H3/H3a/H3b, H4j, H5–H12, map view, pocket).
+ * Owned by that round only (docs/process/2.0-ui-contract.md §5). Tokens only; build on the shared classes in ui.css,
+ * never restyle them here. Imported eagerly by main.tsx (inlined into index.html: watch the 30 KB CSS budget).
+ */

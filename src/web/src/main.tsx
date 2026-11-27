@@ -13,6 +13,10 @@ import './styles/guide.css';
 import './styles/m34.css';
 import './styles/m5ui1.css'; // M5 UI-1
 import './styles/m5.css'; // M5 UI-2
+import './styles/ui.css'; // 2.0 shared components (frozen; docs/process/2.0-ui-contract.md)
+import './styles/home-search.css'; // 2.0 round A
+import './styles/routes-guide.css'; // 2.0 round B
+import './styles/help-settings.css'; // 2.0 round C
 import { render } from 'preact';
 import { effect, untracked } from '@preact/signals';
 import { App, Search } from './app';
@@ -149,6 +153,10 @@ async function boot() {
   if (mock && q.get('upd') === '1') updateReady.value = true;
   // 1.2.2: size the stage to the really visible area (dvh can run under the nav bar in an installed PWA).
   installViewportHeight();
+  // 2.0 (Lexend): only 600 is preloaded (AC 2). Start the 400 face at boot too: Lexend is the first font of --font,
+  // so once any 400 face is loaded it sets the line box of CJK-only 400 text as well. Loading it at a fixed moment
+  // keeps those heights stable (no late shift, deterministic screenshots) instead of whenever Latin 400 text appears.
+  void document.fonts?.load('400 1em Lexend', 'a').catch(() => {});
   // M5 AC 18: a failed lazy chunk → one clean reload (trip flushed first), never a loop.
   installChunkReload({ beforeReload: () => store.flushTrip() });
   // M5 AC 8: low-battery mode (Settings row + H5 chip come in the UI round).

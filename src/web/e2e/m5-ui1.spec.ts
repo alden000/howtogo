@@ -302,7 +302,7 @@ test.describe('6f.11 smaller text size', () => {
     await expect(page.getByTestId('fr-size-standard')).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('fr-size-small').click();
     await expect(page.locator('html')).toHaveAttribute('data-text-size', 'small');
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('17px');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('18.7px');
     await expect(page.getByTestId('size-85-note')).toHaveText('字会变小。看不清楚，可以在设置里改回来。');
     for (const c of await cards.all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(72);
     expect(await noHScroll(page)).toBe(true);

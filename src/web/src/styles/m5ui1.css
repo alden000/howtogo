@@ -15,7 +15,7 @@
 .pv .famline{margin:var(--s-3) 0 0}
 .pv .pvcontact{margin:var(--s-6) 0 var(--s-2)}
 .pv .pvfoot{margin:var(--s-4) 0 0}
-.inlink.btnlink{background:none;border:0;padding:0;font:inherit;font-weight:700;cursor:pointer}
+.inlink.btnlink{background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer}
 /* Creative M5 review fix 2: inline links keep the 56 px hit area without breaking the sentence. */
 /* A <button> cannot be truly inline (Chrome lays it out as inline-block), so vertical padding there still grew the
    line. The 56 px hit area comes from an invisible ::after instead; the box itself takes no extra room. */
@@ -27,7 +27,7 @@
 .abattrib{background:var(--c-surface);border-radius:var(--r-l);padding:18px}
 .abattrib p{margin:0 0 var(--s-2)}
 .abattrib p:last-child{margin-bottom:0}
-.omline{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;font-weight:700}
+.omline{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;font-weight:600}
 .omline img{flex:none;width:28px;height:28px}
 .omline span{flex:1 1 10rem;min-width:0}
 
@@ -45,7 +45,7 @@
 .seg [role=radio] .tx small{display:block;font-weight:400;font-size:.9rem;line-height:1.35;word-break:normal;overflow-wrap:anywhere}
 
 /* L5 H5 leaf chip (in the step card's meta row; wraps under the step counter at 200 %), G1 caption line. */
-.leafchip{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:4px 10px;border-radius:var(--r-s);background:var(--c-surface-2);color:var(--c-ink);font-size:.9rem;font-weight:700}
+.leafchip{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:4px 10px;border-radius:var(--r-s);background:var(--c-surface-2);color:var(--c-ink);font-size:.9rem;font-weight:600}
 .leafchip svg.i{width:18px;height:18px;flex:none}
 :root[data-text-size="xxlarge"] .leafchip,:root[data-text-size="xlarge"] .leafchip{flex-basis:100%;margin-left:0;width:fit-content}
 .pocket .saver{font-size:.85rem;margin:6px 0 0;color:#CFC3B5}
@@ -56,6 +56,9 @@
 /* L7: the longer "记录：清除最近去过的地方" label wraps; its value "没有记录" stays in one piece. */
 .row[data-testid=row-clear] .tx{flex:1 1 0;max-width:none}
 .row[data-testid=row-clear] .val{flex:none;white-space:nowrap}
+/* 2.0 (22 px base): the value drops under the label when both don't fit. */
+.row[data-testid=row-clear]{flex-wrap:wrap}
+.row[data-testid=row-clear] .tx{flex:1 1 auto}
 .swrow .inlink{min-width:var(--tap)}
 /* Creative M5 review fix 10: the About seal is 72 px (6f.2). */
 .wordmark.wm72 svg{width:72px;height:72px}

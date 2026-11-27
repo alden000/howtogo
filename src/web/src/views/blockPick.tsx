@@ -157,7 +157,7 @@ export function HomeNudge({ onAdd }: { onAdd: () => void }) {
       <button
         type="button"
         class="btn-quiet"
-        style={{ flex: '1 1 10em', textAlign: 'left', fontWeight: 700, minHeight: 'var(--tap)' }}
+        style={{ flex: '1 1 10em', textAlign: 'left', fontWeight: 600, minHeight: 'var(--tap)' }}
         data-testid="home-nudge-add"
         onClick={() => {
           homeNudge.done();

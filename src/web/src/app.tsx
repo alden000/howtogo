@@ -73,6 +73,15 @@ const IabHelpSheet = lazyView(() => launchViews().then((m) => m.IabHelpSheet));
 const m6Views = () => import('./views/m6');
 const m6 = <K extends keyof Awaited<ReturnType<typeof m6Views>>>(k: K) => lazyView(() => m6Views().then((m) => m[k] as never), { idle: false });
 const LocExplainNative = m6('LocExplainNative');
+// 2.0 screen rounds: lazy views (docs/process/2.0-ui-contract.md §6).
+// ── 2.0 round A (Home + Search) lazy views: add below, keep this line ──
+
+// ── 2.0 round B (Routes + Guidance) lazy views: add below, keep this line ──
+
+// ── 2.0 round C (Help, Driver, Viewer, Settings, other) lazy views: add below, keep this line ──
+
+// ── end of 2.0 round blocks (lazy views) ──
+
 const LocDeniedNative = m6('LocDeniedNative');
 const LocApproxSheet = m6('LocApproxSheet');
 const NotifySheet = m6('NotifySheet');
@@ -217,6 +226,13 @@ export function App() {
     case 'setup_import':
       view = <SetupImport code={r.params.code!} />;
       break;
+    // ── 2.0 round A (Home + Search) route cases: add below, keep this line ──
+
+    // ── 2.0 round B (Routes + Guidance) route cases: add below, keep this line ──
+
+    // ── 2.0 round C (Help, Driver, Viewer, Settings, other) route cases: add below, keep this line ──
+
+    // ── end of 2.0 round blocks (route cases) ──
     default:
       view = (
         <main class="scroll">
@@ -284,6 +300,13 @@ export function App() {
       {sheet === 'whatsnew' && <WhatsNewSheet />}
       {sheet === 'install-guide' && <InstallGuideSheet />}
       {sheet === 'iab-help' && <IabHelpSheet />}
+      {/* ── 2.0 round A (Home + Search) sheets: add below, keep this line ── */}
+
+      {/* ── 2.0 round B (Routes + Guidance) sheets: add below, keep this line ── */}
+
+      {/* ── 2.0 round C (Help, Driver, Viewer, Settings, other) sheets: add below, keep this line ── */}
+
+      {/* ── end of 2.0 round blocks (sheets) ── */}
       <Toast />
       <LiveRegion />
       <div class="ghosts over" />

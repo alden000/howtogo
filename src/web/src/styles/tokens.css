@@ -1,79 +1,89 @@
 /*
- * Design tokens — copied verbatim from creative/prototype/index.html :root (STYLE-GUIDE §1–2).
+ * Design tokens 2.0 "Calm and big" = STYLE-GUIDE v2.0 §1 (checked source: creative/redesign/v2/prototype/index.html :root).
  * Do not edit values here without a STYLE-GUIDE change; new tokens need Director approval.
  * Theme: html[data-theme="light|dark|auto"]; auto follows prefers-color-scheme.
- * Text size: html[data-text-size] sets --ts (100/125/150/200 %).
- * Reduce motion: html.rm (OS setting or H13 override, set in main.tsx).
+ * Text size: html[data-text-size] sets --ts (85/100/125/150/200 %); --tc caps chrome at 140 %.
+ * Big-text layout (>= 150 %) lives in styles/ui.css (:root[data-text-size="xlarge"|"xxlarge"]).
+ * Reduce motion: html.rm (OS setting or Settings override, set in main.tsx).
+ * Contract for the screen rounds: docs/process/2.0-ui-contract.md.
  */
 :root{
-  --ts:1;
-  --font:"Atkinson Hyperlegible","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;
-  /* colour — light */
-  --c-canvas:#FBF5EC; --c-surface:#FFFFFF; --c-surface-2:#F3EADC; --c-line:#D9CBB6;
-  --c-ink:#1D1915; --c-ink-2:#4A4038; --c-ink-inv:#FBF5EC;
-  --c-primary:#9A3412; --c-on-primary:#FFFFFF; --c-primary-soft:#FBE3D3; --c-on-primary-soft:#6E2409; --c-primary-text:#8A2E0B;
-  --c-jade:#0E5B49; --c-on-jade:#FFFFFF; --c-jade-soft:#D6EDE4; --c-on-jade-soft:#0A3F33;
-  --c-saffron:#FFD23F; --c-on-saffron:#1D1915; --c-saffron-soft:#FFF1C2;
-  --c-danger:#A4161A; --c-on-danger:#FFFFFF;
-  --c-scrim:rgba(29,25,21,.55); --c-focus:#1D1915;
-  --tint-home:#FBE3D3; --tint-clinic:#D6EDE4; --tint-market:#FFF1C2; --tint-family:#EADFF3;
-  --ink-home:#6E2409; --ink-clinic:#0A3F33; --ink-market:#5C4300; --ink-family:#4B2A63;
+  --ts:1; --tc:min(var(--ts),1.4);
+  --font:"Lexend","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  /* colour — light (§1.1; every text pair AAA) */
+  --c-canvas:#F6F2EA; --c-surface:#FFFFFF; --c-surface-2:#EDE6DA; --c-line:#D8CFC2;
+  --c-ink:#23201B; --c-ink-2:#4D463E; --c-ink-inv:#F6F2EA;
+  --c-primary:#7C3A26; --c-on-primary:#FFFFFF; --c-primary-soft:#F3E2D8; --c-on-primary-soft:#5E2A19;
+  --c-jade:#2E5E52; --c-on-jade:#FFFFFF; --c-jade-soft:#DCEBE4; --c-on-jade-soft:#173F35;
+  --c-walk:#E3ECE4; --c-on-walk:#1F2B24; --c-ride:#E2E9F1; --c-on-ride:#1C2633;
+  --c-saffron:#FFD23F; --c-on-saffron:#23201B; --c-saffron-soft:#FFF0C2; --c-on-saffron-soft:#3B2F00;
+  --c-danger:#931216; --c-on-danger:#FFFFFF;
+  --c-scrim:rgba(35,32,27,.5); --c-focus:#23201B;
+  --c-pocket:#000000;
+  /* sign cards (§3.2): fixed colours, never themed */
+  --sg-ink:#23201B; --sg-paper:#F6F2EA; --sg-sun:#FFD23F; --sg-rule:#CFC6BA; --sg-sub:#E9E2D6;
+  /* transit lines (official, archive §1.1) */
   --line-ns:#D42E12; --line-ew:#009645; --line-ne:#9900AA; --line-cc:#FA9E0D; --line-dt:#005EC4; --line-te:#9D5B25; --line-lrt:#748477;
-  /* map */
+  /* map (archive §1.1, unchanged) */
   --m-land:#F1E9DC; --m-block:#E3D6C2; --m-park:#CFE3C2; --m-water:#B9D9E4; --m-road:#FFFFFF; --m-casing:#D8C8B0; --m-exp:#F6D7A4; --m-label:#4A4038; --m-halo:#F1E9DC; --m-done:#B5A792;
-  /* elevation */
-  --e-1:0 1px 2px rgba(60,40,20,.08),0 2px 8px rgba(60,40,20,.06);
-  --e-2:0 2px 4px rgba(60,40,20,.08),0 8px 24px rgba(60,40,20,.10);
-  --e-3:0 8px 16px rgba(60,40,20,.12),0 24px 56px rgba(60,40,20,.18);
-  /* space (4pt base) */
+  /* elevation: e-1 only in 2.0 (sheets use the scrim) */
+  --e-1:0 1px 3px rgba(60,45,30,.08),0 6px 20px rgba(60,45,30,.06);
+  /* space (4pt base; s-5 = gutter) */
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px;
   /* radii */
-  --r-s:12px; --r-m:20px; --r-l:28px; --r-xl:36px; --r-pill:999px;
-  /* targets */
-  --tap:56px; --tap-hero:72px;
-  /* 6c.2 pocket view background (approved token; OLED pixels off) */
-  --c-pocket:#000000;
-  /* motion */
+  --r-xs:6px; --r-s:12px; --r-sign:16px; --r-m:20px; --r-l:28px; --r-xl:40px; --r-pill:999px;
+  /* targets (px; never scale with --ts) */
+  --tap:56px; --tap-hero:80px; --tap-call:96px;
+  /* motion (§2.1, unchanged) */
   --ease-out:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.34,1.36,.64,1); --ease-in:cubic-bezier(.4,0,1,1);
   --d-fast:160ms; --d-base:280ms; --d-slow:420ms; --d-sheet:460ms;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --c-canvas:#14110E; --c-surface:#1F1A16; --c-surface-2:#2A231D; --c-line:#43392F;
-  --c-ink:#F6EEE4; --c-ink-2:#CFC3B5; --c-ink-inv:#14110E;
-  --c-primary:#FF9466; --c-on-primary:#1D1915; --c-primary-soft:#4A2414; --c-on-primary-soft:#FFD9C6; --c-primary-text:#FFA77F;
-  --c-jade:#5FD3B0; --c-on-jade:#0A1F19; --c-jade-soft:#123A30; --c-on-jade-soft:#BDEFDF;
-  --c-saffron:#FFD23F; --c-on-saffron:#1D1915; --c-saffron-soft:#3D3212;
-  --c-danger:#FF8A80; --c-on-danger:#1D1915;
-  --c-scrim:rgba(0,0,0,.66); --c-focus:#F6EEE4;
-  --tint-home:#4A2414; --tint-clinic:#123A30; --tint-market:#3D3212; --tint-family:#33224A;
-  --ink-home:#FFD9C6; --ink-clinic:#BDEFDF; --ink-market:#FFE9A3; --ink-family:#E6D4F7;
+  --c-canvas:#161412; --c-surface:#211E1A; --c-surface-2:#2B2722; --c-line:#3E3832;
+  --c-ink:#F2ECE3; --c-ink-2:#CFC6BA; --c-ink-inv:#161412;
+  --c-primary:#F0A585; --c-on-primary:#23201B; --c-primary-soft:#3A251C; --c-on-primary-soft:#F7D6C6;
+  --c-jade:#86CDB7; --c-on-jade:#10201B; --c-jade-soft:#173029; --c-on-jade-soft:#C9EDE0;
+  --c-walk:#1D2822; --c-on-walk:#DDEBE1; --c-ride:#1C2430; --c-on-ride:#DCE6F2;
+  --c-saffron:#FFD23F; --c-on-saffron:#23201B; --c-saffron-soft:#3A3112; --c-on-saffron-soft:#FCEBB0;
+  --c-danger:#FF9C93; --c-on-danger:#23201B;
+  --c-scrim:rgba(0,0,0,.7); --c-focus:#F2ECE3;
   --m-land:#1C1815; --m-block:#2B241E; --m-park:#1E2B20; --m-water:#162A33; --m-road:#3B332C; --m-casing:#2B241E; --m-exp:#4A3A22; --m-label:#CFC3B5; --m-halo:#1C1815; --m-done:#5E544A;
-  --e-1:0 1px 2px rgba(0,0,0,.4); --e-2:0 4px 16px rgba(0,0,0,.45); --e-3:0 16px 48px rgba(0,0,0,.6);
+  --e-1:0 2px 10px rgba(0,0,0,.5);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
   :root[data-theme="auto"]{
-    --c-canvas:#14110E; --c-surface:#1F1A16; --c-surface-2:#2A231D; --c-line:#43392F;
-    --c-ink:#F6EEE4; --c-ink-2:#CFC3B5; --c-ink-inv:#14110E;
-    --c-primary:#FF9466; --c-on-primary:#1D1915; --c-primary-soft:#4A2414; --c-on-primary-soft:#FFD9C6; --c-primary-text:#FFA77F;
-    --c-jade:#5FD3B0; --c-on-jade:#0A1F19; --c-jade-soft:#123A30; --c-on-jade-soft:#BDEFDF;
-    --c-saffron:#FFD23F; --c-on-saffron:#1D1915; --c-saffron-soft:#3D3212;
-    --c-danger:#FF8A80; --c-on-danger:#1D1915;
-    --c-scrim:rgba(0,0,0,.66); --c-focus:#F6EEE4;
-    --tint-home:#4A2414; --tint-clinic:#123A30; --tint-market:#3D3212; --tint-family:#33224A;
-    --ink-home:#FFD9C6; --ink-clinic:#BDEFDF; --ink-market:#FFE9A3; --ink-family:#E6D4F7;
+    --c-canvas:#161412; --c-surface:#211E1A; --c-surface-2:#2B2722; --c-line:#3E3832;
+    --c-ink:#F2ECE3; --c-ink-2:#CFC6BA; --c-ink-inv:#161412;
+    --c-primary:#F0A585; --c-on-primary:#23201B; --c-primary-soft:#3A251C; --c-on-primary-soft:#F7D6C6;
+    --c-jade:#86CDB7; --c-on-jade:#10201B; --c-jade-soft:#173029; --c-on-jade-soft:#C9EDE0;
+    --c-walk:#1D2822; --c-on-walk:#DDEBE1; --c-ride:#1C2430; --c-on-ride:#DCE6F2;
+    --c-saffron:#FFD23F; --c-on-saffron:#23201B; --c-saffron-soft:#3A3112; --c-on-saffron-soft:#FCEBB0;
+    --c-danger:#FF9C93; --c-on-danger:#23201B;
+    --c-scrim:rgba(0,0,0,.7); --c-focus:#F2ECE3;
     --m-land:#1C1815; --m-block:#2B241E; --m-park:#1E2B20; --m-water:#162A33; --m-road:#3B332C; --m-casing:#2B241E; --m-exp:#4A3A22; --m-label:#CFC3B5; --m-halo:#1C1815; --m-done:#5E544A;
-    --e-1:0 1px 2px rgba(0,0,0,.4); --e-2:0 4px 16px rgba(0,0,0,.45); --e-3:0 16px 48px rgba(0,0,0,.6);
+    --e-1:0 2px 10px rgba(0,0,0,.5);
     color-scheme:dark;
   }
 }
 
-/* Text size (§1.2: html font-size = 20px × --ts; H13 offers 100/125/150/200 %). */
+/* Text size (§1.2: html font-size = 22px x --ts). 85 % uses the 100 % layout; >= 150 % is big-text (ui.css). */
 :root[data-text-size="small"]{--ts:.85}
 :root[data-text-size="large"]{--ts:1.25}
 :root[data-text-size="xlarge"]{--ts:1.5}
 :root[data-text-size="xxlarge"]{--ts:2}
+
+/*
+ * 1.x aliases, kept ONLY so the 1.x screens keep rendering until the 2.0 screen rounds replace them.
+ * New code must not use them (STYLE-GUIDE §1.1 "Removed"); the integration round deletes this block.
+ */
+:root{
+  --c-primary-text:var(--c-primary);
+  --tint-home:var(--c-primary-soft); --tint-clinic:var(--c-jade-soft); --tint-market:var(--c-saffron-soft); --tint-family:var(--c-ride);
+  --ink-home:var(--c-on-primary-soft); --ink-clinic:var(--c-on-jade-soft); --ink-market:var(--c-on-saffron-soft); --ink-family:var(--c-on-ride);
+  --e-2:var(--e-1); --e-3:var(--e-1);
+}
 
 /*
  * Map tokens read by src/map/map.ts (names from the web-shell TODO-creative list).

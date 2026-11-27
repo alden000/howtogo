@@ -17,17 +17,17 @@ async function toH4(page: Page, q: string) {
   await expect(page.getByTestId('start-guide')).toBeVisible();
 }
 
-test('QA-48: fonts are self-hosted — no third-party font request; the Atkinson face loads from our origin', async ({ page }) => {
+test('QA-48 / M7 AC 2: fonts are self-hosted — no third-party font request; Lexend loads from our origin, only 600 preloaded', async ({ page }) => {
   const foreign: string[] = [];
   page.on('request', (r) => {
     if (/font|woff/i.test(r.url()) && !r.url().startsWith(new URL(page.url() || 'http://localhost').origin)) foreign.push(r.url());
   });
   await boot(page);
-  await expect(page.locator('link[rel=preload][as=font]').first()).toHaveAttribute('href', /^\/assets\/atkinson-hyperlegible-latin-700-normal-.*\.woff2$/);
-  // QA-58: the 400 face is preloaded too (body text and the first-run preview).
-  await expect(page.locator('link[rel=preload][as=font]').nth(1)).toHaveAttribute('href', /^\/assets\/atkinson-hyperlegible-latin-400-normal-.*\.woff2$/);
+  await expect(page.locator('link[rel=preload][as=font]')).toHaveCount(1);
+  await expect(page.locator('link[rel=preload][as=font]').first()).toHaveAttribute('href', /^\/assets\/lexend-latin-600-normal-.*\.woff2$/);
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.fonts.check('700 20px "Atkinson Hyperlegible"', '23'))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('600 22px "Lexend"', '23'))).toBe(true);
+  expect(await page.evaluate(() => [...document.fonts].some((f) => /Atkinson/i.test(f.family)))).toBe(false);
   expect(foreign.filter((u) => !u.startsWith('http://localhost'))).toEqual([]);
   expect(await page.evaluate(() => [...document.querySelectorAll('link[href*="googleapis"],link[href*="gstatic"]')].length)).toBe(0);
 });

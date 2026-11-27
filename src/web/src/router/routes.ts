@@ -20,6 +20,13 @@ export type RouteName =
   | 'setup_import'
   | 'places'
   | 'battery'
+  // ── 2.0 round A (Home + Search) route names: add below, keep this line ──
+
+  // ── 2.0 round B (Routes + Guidance) route names: add below, keep this line ──
+
+  // ── 2.0 round C (Help, Driver, Viewer, Settings, other) route names: add below, keep this line ──
+
+  // ── end of 2.0 round blocks (route names) ──
   | 'not_found';
 
 export interface RouteMatch {
@@ -50,6 +57,13 @@ const TABLE: { name: RouteName; re: RegExp; keys: string[] }[] = [
   { name: 'places', re: /^\/places\/?$/, keys: [] },
   { name: 'battery', re: /^\/battery\/?$/, keys: [] },
   { name: 'setup_import', re: /^\/s\/([A-Za-z0-9]{6,32})\/?$/, keys: ['code'] },
+  // ── 2.0 round A (Home + Search) route table: add below, keep this line ──
+
+  // ── 2.0 round B (Routes + Guidance) route table: add below, keep this line ──
+
+  // ── 2.0 round C (Help, Driver, Viewer, Settings, other) route table: add below, keep this line ──
+
+  // ── end of 2.0 round blocks (route table) ──
 ];
 
 export function matchRoute(url: string): RouteMatch {
