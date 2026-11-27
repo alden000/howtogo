@@ -6,6 +6,8 @@
 import { ALIASES, ABBREVIATIONS, type AliasEntry } from './alias-data';
 import { DIALECT_ALIASES } from './alias-dialect';
 import { STATIONS } from './data/stations';
+import { ZH_PLACES } from './alias-zh';
+import { T2S_PAIRS } from './pinyin-table';
 
 export { ALIASES, ABBREVIATIONS, DIALECT_ALIASES };
 export type { AliasEntry, AliasKind } from './alias-data';
@@ -33,12 +35,15 @@ const T2S: Record<string, string> = {
   鐵: '铁', 站: '站', 轉: '转', 換: '换', 這: '这', 帶: '带', 讓: '让', 歐: '欧', 莊: '庄',
 };
 
+// 1.3: plus every traditional → simplified pair seen in the zh place DB (its zh_trad column).
+for (let i = 0; i + 1 < T2S_PAIRS.length; i += 2) T2S[T2S_PAIRS[i]!] ??= T2S_PAIRS[i + 1]!;
+
 /** QA-70: a polytechnic's name in front of "poly" ("ngee ann poly", "sp" is a curated key). */
 const POLYTECHNIC_HEAD = /\b(ngee ann|temasek|singapore|republic|nanyang) poly\b/g;
 
 /** Speech/typing fillers around a place name ("我要去宏茂桥站" → "宏茂桥"). */
-const ZH_PREFIX = /^(?:请|請)?(?:带我去|帶我去|我要去|我想去|我去|去|到|往)/;
-const ZH_SUFFIX = /(?:地铁站|地鐵站|巴士转换站|巴士轉換站|转换站|轉換站|车站|車站|站)$/;
+export const ZH_PREFIX = /^(?:请|請)?(?:带我去|帶我去|我要去|我想去|我去|去|到|往)/;
+export const ZH_SUFFIX = /(?:地铁站|地鐵站|巴士转换站|巴士轉換站|转换站|轉換站|车站|車站|站)$/;
 
 /**
  * Normalised key: NFKC (full-width → half-width), lower case, traditional → simplified (basic), dots,
@@ -56,13 +61,16 @@ export function normaliseAliasKey(input: string): string {
 }
 
 /** The lookup form: spaces removed, so "kk 医院", "kk医院" and "niu che shui"/"niucheshui" meet. */
-const compact = (s: string) => s.replace(/\s+/g, '');
+export const compact = (s: string) => s.replace(/\s+/g, '');
 
 const railLabel = (lines: readonly string[]) => (lines.every((l) => /^(BP|SE|SW|PE|PW)$/.test(l)) ? 'LRT' : 'MRT');
 
-interface Indexed {
+/** Where an index key came from, in priority order (an earlier source keeps its key). 1.3: + the zh place DB. */
+export type AliasSource = 'curated' | 'station' | 'dialect' | 'zhdb';
+
+export interface Indexed {
   terms: string[];
-  source: 'curated' | 'station' | 'dialect';
+  source: AliasSource;
   /** 1.1 UI (6g.2 a): display names when the entry names exactly one place. */
   display?: AliasDisplay;
   /** 1.2.1: an area name (several places) → the UI shows the hits as a "Did you mean:" list. */
@@ -88,6 +96,24 @@ function zhName(e: AliasEntry): string | undefined {
 
 let index: Map<string, Indexed> | null = null;
 
+/** 1.3: every key that won its slot, in its normalised (spaced) form, for the fuzzy layer. */
+export interface IndexedKey {
+  key: string;
+  entry: Indexed;
+  /** Toneless syllables of an all-Chinese key when the research DB gives them (context readings). */
+  pinyin?: string;
+}
+let keyList: IndexedKey[] = [];
+
+/** 1.3: zh place-DB rows compiled into the index (a row counts when at least one of its keys won). */
+let zhCompiled = 0;
+
+/** Community clubs: elders use either suffix (research note), so each accepts the other. */
+const CC_SUFFIX: [RegExp, string][] = [
+  [/民众俱乐部$/, '民众联络所'],
+  [/民众联络所$/, '民众俱乐部'],
+];
+
 function indexed(e: AliasEntry, source: 'curated' | 'dialect'): Indexed {
   const terms = e.terms.slice(0, MAX_ALIAS_TERMS);
   const zh = zhName(e);
@@ -100,9 +126,14 @@ function indexed(e: AliasEntry, source: 'curated' | 'dialect'): Indexed {
 
 function buildIndex(): Map<string, Indexed> {
   const m = new Map<string, Indexed>();
+  const spaced = new Map<string, { key: string; pinyin?: string }>();
   for (const e of ALIASES) {
     const v = indexed(e, 'curated');
-    for (const k of e.keys) m.set(compact(normaliseAliasKey(k)), v);
+    for (const key of e.keys) {
+      const n = normaliseAliasKey(key);
+      m.set(compact(n), v);
+      spaced.set(compact(n), { key: n });
+    }
   }
   // Official Chinese station names (open stations only); curated entries win.
   for (const st of STATIONS) {
@@ -110,17 +141,68 @@ function buildIndex(): Map<string, Indexed> {
     const k = compact(normaliseAliasKey(st.zh));
     const label = railLabel(st.lines);
     const en = `${st.en} ${label} Station`;
-    if (!m.has(k)) m.set(k, { terms: [en], source: 'station', display: { en, zh: `${st.zh}${label === 'LRT' ? '轻轨站' : '地铁站'}` } });
+    if (!m.has(k)) {
+      m.set(k, { terms: [en], source: 'station', display: { en, zh: `${st.zh}${label === 'LRT' ? '轻轨站' : '地铁站'}` } });
+      spaced.set(k, { key: normaliseAliasKey(st.zh) });
+    }
   }
   // 1.2.1 dialect / old names (generated, HIGH confidence only): a key already taken keeps its meaning.
   for (const e of DIALECT_ALIASES) {
     const v = indexed(e, 'dialect');
     for (const key of e.keys) {
-      const k = compact(normaliseAliasKey(key));
-      if (!m.has(k)) m.set(k, v);
+      const n = normaliseAliasKey(key);
+      const k = compact(n);
+      if (!m.has(k)) {
+        m.set(k, v);
+        spaced.set(k, { key: n });
+      }
     }
   }
+  // 1.3 zh place DB (generated, high + medium): zh name (traditional folds onto it), the CC suffix twin,
+  // and the toneless pinyin — lowest priority, whole-query keys only (the 1.2.1 rule).
+  const pyTargets = new Map<string, Set<string>>();
+  for (const [, py, term] of ZH_PLACES) {
+    const k = compact(py);
+    if (!pyTargets.has(k)) pyTargets.set(k, new Set());
+    pyTargets.get(k)!.add(term.toLowerCase());
+  }
+  zhCompiled = 0;
+  for (const [zh, py, term, en] of ZH_PLACES) {
+    const v: Indexed = { terms: [term], source: 'zhdb', display: { zh, en } };
+    let won = false;
+    // A Latin key (the pinyin, or a name written in Latin such as "JEM") that spells the start of the English
+    // name stays out ("bi shan" = "Bishan": OneMap finds it directly; as an alias it would only add a
+    // "means" line to a plain English search).
+    const lowerNames = [term, en].map((s) => compact(normaliseAliasKey(s)));
+    const put = (key: string, pinyin?: string) => {
+      const n = normaliseAliasKey(key);
+      const k = compact(n);
+      if (!k || m.has(k)) return;
+      if (!/\p{Script=Han}/u.test(k) && lowerNames.some((x) => x.startsWith(k))) return;
+      m.set(k, v);
+      spaced.set(k, pinyin ? { key: n, pinyin } : { key: n });
+      won = true;
+    };
+    put(zh, py);
+    for (const [re, twin] of CC_SUFFIX) if (re.test(zh)) put(zh.replace(re, twin), py);
+    // Pinyin key: 2+ syllables and one target only (homophone names are left to the fuzzy layer).
+    if (py.includes(' ') && pyTargets.get(compact(py))!.size === 1) put(py);
+    if (won) zhCompiled++;
+  }
+  keyList = [...m].map(([k, entry]) => ({ ...spaced.get(k)!, entry }));
   return m;
+}
+
+/** 1.3: every indexed key (normalised, spaced), its entry and (zh DB keys) the research pinyin. */
+export function aliasKeys(): readonly IndexedKey[] {
+  index ??= buildIndex();
+  return keyList;
+}
+
+/** 1.3: how many zh place-DB rows won at least one key (the rest were all taken by earlier sources). */
+export function zhPlacesCompiled(): number {
+  index ??= buildIndex();
+  return zhCompiled;
 }
 
 function lookup(key: string): Indexed | undefined {
@@ -176,7 +258,7 @@ export function expandAliases(query: string): AliasExpansion {
 }
 
 /** Test hook: every indexed key (compact form) → terms. */
-export function aliasIndex(): ReadonlyMap<string, { terms: readonly string[]; source: 'curated' | 'station' | 'dialect'; area?: true }> {
+export function aliasIndex(): ReadonlyMap<string, { terms: readonly string[]; source: AliasSource; area?: true }> {
   index ??= buildIndex();
   return index;
 }

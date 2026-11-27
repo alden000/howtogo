@@ -1,6 +1,6 @@
 # Chinese ↔ OneMap place-name database (research, 2026-11-24)
 
-Data for the smart-search alias layer: what an elder types in Chinese → what to send to OneMap. **Not wired into the app yet.**
+Data for the smart-search alias layer: what an elder types in Chinese → what to send to OneMap. **1.3: the high + medium file is compiled into the Worker alias layer by `src/shared/scripts/gen-zh-aliases.mjs` (→ `src/shared/src/alias-zh.ts`); re-run it after editing the JSON.**
 
 | File | What |
 |---|---|

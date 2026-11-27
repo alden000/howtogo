@@ -8,7 +8,7 @@ export interface SearchResult {
   lat: number;
   lng: number;
   /** 1.1: where the hit came from — typed text ("direct"), the alias table ("alias") or the Claude rewrite ("ai"). Absent in fixture mode / mock. */
-  via?: 'direct' | 'alias' | 'ai';
+  via?: 'direct' | 'alias' | 'ai' | 'fuzzy';
 }
 
 /**

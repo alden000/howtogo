@@ -55,3 +55,49 @@ export function rankPlaces<T extends RankablePlace>(places: readonly T[], query 
     .sort((a, b) => b.s - a.s || a.i - b.i)
     .map((x) => x.p);
 }
+
+const TRANSPORT_TAIL = /\b(mrt station|lrt station|bus interchange)$/;
+/** Street names are not buildings ("Upper Bishan Road" is not a tenant of "Bishan Road"). */
+const STREET_TAIL =
+  /\b(road|rd|street|st|avenue|ave|drive|dr|lane|crescent|cres|close|way|link|walk|place|pl|central|north|south|east|west|ring|grove|rise|view|hill|park|garden|gardens|terrace|boulevard|highway|expressway)$/;
+
+/**
+ * QA-79 (1.3): tenant rows that share a building ("Blood Bank Dhoby Ghaut MRT Station", "Dao Dao Dhoby Ghaut
+ * MRT Station" …) collapse under it so they do not crowd the other results. A row is a tenant of building B
+ * when its name is "<something> B" and B is another row's name (2+ words), or B is a "… MRT/LRT Station" /
+ * "… Bus Interchange" tail (3+ words) that 2+ rows end with. If B is listed (its own row, or rows starting
+ * with its name such as "B (CC1)" or "B Exit A"), all its tenants go
+ * to the end; otherwise the best-ranked tenant stays in place (it stands for B) and the rest go to the end.
+ * Stable; returns a new array.
+ */
+export function collapseTenants<T extends RankablePlace>(places: readonly T[]): T[] {
+  const words = places.map((p) => norm(p.name).split(' ').filter(Boolean));
+  const names = new Set(words.map((w) => w.join(' ')));
+  const tailCount = new Map<string, number>();
+  for (const w of words)
+    for (let k = 3; k < w.length; k++) {
+      const tail = w.slice(-k).join(' ');
+      if (TRANSPORT_TAIL.test(tail)) tailCount.set(tail, (tailCount.get(tail) ?? 0) + 1);
+    }
+  const building = (w: string[]): string | undefined => {
+    for (let k = w.length - 1; k >= 2; k--) {
+      const tail = w.slice(-k).join(' ');
+      if ((names.has(tail) && !STREET_TAIL.test(tail)) || (k >= 3 && (tailCount.get(tail) ?? 0) >= 2)) return tail;
+    }
+    return undefined;
+  };
+  /** The building itself is listed: its own row, or rows that start with its name ("… MRT Station (CC1)", "… Exit A"). */
+  const present = (b: string) => [...names].some((n) => n === b || n.startsWith(`${b} `));
+  const main: T[] = [];
+  const tail: T[] = [];
+  const standIn = new Set<string>();
+  places.forEach((p, i) => {
+    const b = building(words[i]!);
+    if (!b) main.push(p);
+    else if (!present(b) && !standIn.has(b)) {
+      standIn.add(b);
+      main.push(p);
+    } else tail.push(p);
+  });
+  return [...main, ...tail];
+}

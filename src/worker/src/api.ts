@@ -20,7 +20,8 @@ import { normaliseBusArrival, normaliseLifts, normaliseNearbyBlocks, normaliseRe
 import { oneMapGet } from "./onemap";
 import { aiEnabled, aiRewrite } from "./ai";
 import { expandAliases, type AliasDisplay } from "@howtogo/shared/alias";
-import { rankPlaces } from "@howtogo/shared/rank-places";
+import { collapseTenants, rankPlaces } from "@howtogo/shared/rank-places";
+import { fuzzySuggest, type FuzzySuggestion } from "@howtogo/shared/fuzzy";
 import type { Place } from "./normalise";
 
 type Ctx = Pick<ExecutionContext, "waitUntil">;
@@ -49,7 +50,7 @@ const cacheHeaders = (maxAge: number, hit: boolean) => ({
 
 // ---------- /api/search ----------
 /** 1.1: where a search hit came from. */
-export type Via = "direct" | "alias" | "ai";
+export type Via = "direct" | "alias" | "ai" | "fuzzy";
 type Hit = Place & { via: Via };
 const MAX_RESULTS = 10;
 /** 1.1 voice: at most 2 extra speech alternatives (`&alt=`), each searched without AI. */
@@ -60,6 +61,8 @@ const FEW = 2;
 const ALIAS_BONUS = 2;
 /** 1.2.1: extra points for hits of a dialect alias's lead term (四马路 → the temple above Bencoolen MRT). */
 const LEAD_BONUS = 4;
+/** 1.3: OneMap rows kept per fuzzy suggestion, so up to 3 suggested places all show in the "Did you mean" list. */
+const FUZZY_ROWS = 3;
 
 /** Case, spacing and punctuation ignored ("plaza  singapura" = "Plaza Singapura"). */
 const looseName = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
@@ -129,10 +132,10 @@ async function aliasAndDirect(
   env: Env,
   q: string,
   ctx?: Ctx,
-): Promise<{ alias: Place[][]; direct: { results: Place[]; hit: boolean }; display?: AliasDisplay; area?: true; lead?: true }> {
+): Promise<{ alias: Place[][]; direct: { results: Place[]; hit: boolean }; exact: boolean; display?: AliasDisplay; area?: true; lead?: true }> {
   const x = expandAliases(q);
   const [direct, alias] = await Promise.all([oneMapSearch(env, q, ctx), searchTerms(env, x.terms, ctx)]);
-  return { alias, direct, ...(x.display ? { display: x.display } : {}), ...(x.area ? { area: true as const } : {}), ...(x.lead ? { lead: true as const } : {}) };
+  return { alias, direct, exact: x.match !== "none", ...(x.display ? { display: x.display } : {}), ...(x.area ? { area: true as const } : {}), ...(x.lead ? { lead: true as const } : {}) };
 }
 
 /** `/api/search` body (src/worker/API.md). */
@@ -144,6 +147,8 @@ interface SearchBody {
   alias?: AliasDisplay;
   /** 1.1 UI: the extra help found places for exactly one search term (the "Showing places for …" line). */
   guess?: string;
+  /** 1.3: the places the fuzzy layer took the query for (only when they found hits; the hits are `via: "fuzzy"`). */
+  suggestions?: { zh?: string; en: string; kind: FuzzySuggestion["kind"] }[];
   /** 1.1 `step=1`: Layer 1 only; true when the extra help (Layer 2) is worth a second, full request. */
   assist?: boolean;
 }
@@ -189,9 +194,28 @@ export async function handleSearch(url: URL, env: Env, ctx?: Ctx, ip: string | n
   const layer1Only = url.searchParams.get("step") === "1";
   // 1.2.1: an area alias (大坡, 小坡, 芽笼 …) names several places → "Did you mean:" with the alias hits.
   let didYouMean = !!first.area && aliasHits >= 2;
+
+  // 1.3 fuzzy layer (exact alias → OneMap direct → fuzzy → Claude): only with no exact alias hit and too few
+  // results. Same-sound / near-sound / look-alike Chinese, English spelling slips, mixed. Its hits are only ever a
+  // "Did you mean" list (never auto-routed), so they never stand in for an exact answer.
+  let suggestions: FuzzySuggestion[] = [];
+  if (results.length < FEW && !first.exact) {
+    for (const text of [q, ...alts]) {
+      suggestions = fuzzySuggest(text);
+      if (suggestions.length) break;
+    }
+    if (suggestions.length) {
+      const lists = await searchTerms(env, suggestions.map((s) => s.terms[0]!), ctx);
+      suggestions = suggestions.filter((_, i) => merge(results, seen, (lists[i] ?? []).slice(0, FUZZY_ROWS), "fuzzy") > 0);
+      if (suggestions.length) didYouMean = true;
+    }
+  }
+
   let guess: string | undefined;
   let assist = false;
-  if (results.length < FEW && layer1Only) assist = aiEnabled(env);
+  if (results.length < FEW && suggestions.length) {
+    /* the fuzzy suggestions are the answer; Claude only when nothing is close */
+  } else if (results.length < FEW && layer1Only) assist = aiEnabled(env);
   else if (results.length < FEW) {
     const ai = await aiRewrite(env, q, ip, ctx);
     if (ai.ok) {
@@ -212,11 +236,13 @@ export async function handleSearch(url: URL, env: Env, ctx?: Ctx, ip: string | n
   // 1.2.1: a OneMap hit whose name IS the query ("Plaza Singapura") always leads; aliases only add below it.
   const exact = (h: Hit) => h.via === "direct" && looseName(h.name) === looseName(q);
   const ranked = rankPlaces(results, q, bonus);
-  const ordered = [...ranked.filter(exact), ...ranked.filter((h) => !exact(h))];
+  // QA-79: tenant rows of one building ("Blood Bank Dhoby Ghaut MRT Station" …) collapse under it.
+  const ordered = collapseTenants([...ranked.filter(exact), ...ranked.filter((h) => !exact(h))]);
   const body: SearchBody = { results: ordered.slice(0, MAX_RESULTS), didYouMean };
   if (usedAlternative) body.usedAlternative = usedAlternative;
   if (first.display && aliasHits > 0) body.alias = first.display;
   if (guess) body.guess = guess;
+  if (suggestions.length) body.suggestions = suggestions.map((s) => ({ ...(s.display.zh ? { zh: s.display.zh } : {}), en: s.display.en, kind: s.kind }));
   if (layer1Only) body.assist = assist;
   return json(body, 200, cacheHeaders(TTL.search, first.direct.hit));
 }

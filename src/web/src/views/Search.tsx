@@ -41,7 +41,8 @@ const loose = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[\s.,'�
 /** What H2 shows for one answer: the first section (+ its quiet line) and the "Did you mean:" section. */
 export function searchView(r: SearchResults, q: string, lang: 'zh' | 'en') {
   // "Did you mean:" lists the AI's places, or (1.2.1) an area alias's places (大坡, 小坡 …) when no AI ran.
-  const dymVia = r.some((x) => x.via === 'ai') ? 'ai' : 'alias';
+  // 1.3: fuzzy (typo) hits are a "Did you mean" list too; the Worker never mixes them with AI hits.
+  const dymVia = r.some((x) => x.via === 'ai') ? 'ai' : r.some((x) => x.via === 'fuzzy') ? 'fuzzy' : 'alias';
   const dym = r.didYouMean ? r.filter((x) => x.via === dymVia).slice(0, MAX_RESULTS) : [];
   const found = (r.didYouMean ? r.filter((x) => x.via !== dymVia) : r).slice(0, MAX_RESULTS);
   let line: { key: 'alias_line'; q: string; full: string } | { key: 'guess_line'; term: string } | null = null;
