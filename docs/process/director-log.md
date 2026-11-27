@@ -348,3 +348,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-27 — v1.2.3 LIVE (web only)
 - 6bba787: the arrival-screen rule scoped to :where(main).arrive; the last-step icon is back to 72 px; laststep-123 e2e fails on the old CSS (188 px). Preview 39/39; production smoke:deploy 40/40, smoke:live 11/11.
+
+## 2026-11-27 — v1.3.0 LIVE (web only)
+- QA (qa/reports/1.3.0.md): PASS with notes. Fuzzy: 95.8% shipped; strict (no test-derived pairs) 79.2% (look-alike 10/34 weak), new held-out 20/20. QA-80 (S3, zh did-you-mean shows English names only — redesign bilingual plate), QA-81 (secret-scan allow-list), QA-82 (eval wording). Worker 437 KiB gz.
+- Preview 39/39; production smoke:deploy 40/40, smoke:live 11/11. Next search work: grow the look-alike table from real typos (owner/field-test observations), zh names in results (redesign).
