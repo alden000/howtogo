@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>怎么去? 2.0 · Calm and big</title>
+<style>
+/* Lexend (OFL), local file, no third-party request. Production self-hosts lexend-400/600.woff2 (STYLE-GUIDE §1.2). */
+@font-face{font-family:"Lexend";src:url("fonts/lexend-latin-var.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* ===== 2.0 tokens = STYLE-GUIDE v2.0 §1 ===== */
+:root{
+  --c-canvas:#F6F2EA; --c-surface:#FFFFFF; --c-surface-2:#EDE6DA; --c-line:#D8CFC2;
+  --c-ink:#23201B; --c-ink-2:#4D463E; --c-ink-inv:#F6F2EA;
+  --c-primary:#7C3A26; --c-on-primary:#FFFFFF; --c-primary-soft:#F3E2D8; --c-on-primary-soft:#5E2A19;
+  --c-jade:#2E5E52; --c-on-jade:#FFFFFF; --c-jade-soft:#DCEBE4; --c-on-jade-soft:#173F35;
+  --c-walk:#E3ECE4; --c-on-walk:#1F2B24; --c-ride:#E2E9F1; --c-on-ride:#1C2633;
+  --c-saffron:#FFD23F; --c-on-saffron:#23201B; --c-saffron-soft:#FFF0C2; --c-on-saffron-soft:#3B2F00;
+  --c-danger:#931216; --c-on-danger:#FFFFFF; --c-scrim:rgba(35,32,27,.5);
+  --sg-ink:#23201B; --sg-paper:#F6F2EA; --sg-sun:#FFD23F;
+  --ts:1; --tc:min(var(--ts),1.4);
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px;
+  --r-xs:6px; --r-s:12px; --r-sign:16px; --r-m:20px; --r-l:28px; --r-xl:40px;
+  --tap:56px; --tap-hero:80px; --tap-call:96px;
+  --e-1:0 1px 3px rgba(60,45,30,.08),0 6px 20px rgba(60,45,30,.06);
+  --font:"Lexend","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+}
+[data-theme=dark]{
+  --c-canvas:#161412; --c-surface:#211E1A; --c-surface-2:#2B2722; --c-line:#3E3832;
+  --c-ink:#F2ECE3; --c-ink-2:#CFC6BA; --c-ink-inv:#161412;
+  --c-primary:#F0A585; --c-on-primary:#23201B; --c-primary-soft:#3A251C; --c-on-primary-soft:#F7D6C6;
+  --c-jade:#86CDB7; --c-on-jade:#10201B; --c-jade-soft:#173029; --c-on-jade-soft:#C9EDE0;
+  --c-walk:#1D2822; --c-on-walk:#DDEBE1; --c-ride:#1C2430; --c-on-ride:#DCE6F2;
+  --c-saffron-soft:#3A3112; --c-on-saffron-soft:#FCEBB0;
+  --c-danger:#FF9C93; --c-on-danger:#23201B; --c-scrim:rgba(0,0,0,.7);
+  --e-1:0 2px 10px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{font-size:calc(22px * var(--ts))}
+body{margin:0;background:var(--c-canvas);color:var(--c-ink);font-family:var(--font);line-height:1.45;font-weight:400;font-variant-numeric:tabular-nums}
+h1,h2,p,ol,ul{margin:0}
+b,strong,h1,h2{font-weight:600}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+.kp{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.nb{white-space:nowrap}
+svg.i{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phone{position:relative;min-height:100vh;background:var(--c-canvas)}
+.tools{display:none}
+@media (min-width:700px){
+  body{background:#8a8178;display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:24px}
+  .phone{width:390px;height:844px;min-height:0;overflow:auto;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .phone.wide{width:1280px;height:800px}
+  .tools{display:flex;flex-direction:column;gap:6px;width:200px;font:14px/1.3 system-ui;color:#fff;max-height:calc(100vh - 48px);overflow:auto}
+  .tools button{background:#2b2622;color:#fff;border-radius:8px;padding:7px 10px;text-align:left;font:13px system-ui}
+  .tools button[aria-pressed=true]{background:#FFD23F;color:#1D1915}
+}
+.noui body{display:block;padding:0;background:var(--c-canvas)}
+.noui .tools{display:none!important}
+.noui .phone,.noui .phone.wide{width:auto;height:auto;min-height:100vh;overflow:visible;border-radius:0;box-shadow:none}
+.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:var(--s-3) var(--s-5) var(--s-6);gap:var(--s-4)}
+@media (min-width:700px){.screen{min-height:844px}.wide .screen{min-height:800px}}
+.noui .screen{min-height:100vh}
+.screen[hidden]{display:none}
+.spacer{flex:1}
+
+/* buttons */
+.btn{min-height:var(--tap);min-width:var(--tap);display:flex;align-items:center;justify-content:center;gap:.45em;border-radius:999px;padding:0 var(--s-5);font-weight:600;font-size:calc(20px * var(--tc));line-height:1.2;width:100%;text-align:center}
+.btn.hero{min-height:var(--tap-hero);font-size:1.15rem;border-radius:var(--r-l)}
+.btn.primary{background:var(--c-primary);color:var(--c-on-primary)}
+.btn.jade{background:var(--c-jade);color:var(--c-on-jade)}
+.btn.sec{background:var(--c-surface);box-shadow:inset 0 0 0 2px var(--c-line)}
+.btn.quiet{background:transparent;color:var(--c-ink)}
+.btn.inline{width:auto}
+.btn.again{background:var(--c-surface);color:var(--c-ink);box-shadow:var(--e-1)}
+.bar{display:flex;align-items:center;gap:var(--s-2);justify-content:space-between;flex-wrap:wrap}
+.bar .r{display:flex;gap:var(--s-2);margin-left:auto}
+.helpbtn{background:var(--c-ink);color:var(--c-ink-inv);border-radius:999px;min-height:var(--tap);min-width:var(--tap);padding:0 var(--s-5);font-weight:600;font-size:calc(21px * var(--tc));display:inline-flex;align-items:center;justify-content:center;gap:.35em}
+.endbtn{min-height:var(--tap);min-width:var(--tap);padding:0 var(--s-3);font-weight:600;font-size:calc(19px * var(--tc));color:var(--c-ink-2)}
+.round{width:var(--tap);height:var(--tap);border-radius:50%;display:grid;place-items:center;background:var(--c-surface);box-shadow:inset 0 0 0 2px var(--c-line);flex:none}
+.seal{width:44px;height:44px;flex:none}
+.cap{color:var(--c-ink-2);font-size:.9rem}
+.label{font-size:.9rem;font-weight:600}
+.title{font-size:1.45rem;line-height:1.2}
+.sect{font-size:.9rem;font-weight:600;color:var(--c-ink-2);margin-bottom:calc(var(--s-2) * -1)}
+
+/* plate (§3.1) */
+.pl{display:flex;flex-direction:column;min-width:0}
+.pl .z{font-size:1.25rem;font-weight:600;line-height:1.15}
+.pl .e{font-size:.95rem;font-weight:600;line-height:1.2;color:var(--c-ink-2);margin-top:2px}
+.codes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.code{display:inline-flex;align-items:center;font-size:.8rem;font-weight:600;letter-spacing:.04em;line-height:1.3;border:2px solid var(--c-ink-2);border-radius:var(--r-xs);padding:0 .4em;white-space:nowrap}
+.pl.ans .z{font-size:1.9rem}
+.pl.ans .e{font-size:1.15rem;color:var(--c-ink)}
+.pl.ans .code{font-size:1rem}
+.pl.sun{background:var(--sg-sun);color:var(--sg-ink);border-radius:var(--r-sign);padding:var(--s-3) var(--s-4);box-shadow:inset 0 0 0 4px var(--sg-sun),inset 0 0 0 6px var(--sg-ink)}
+.pl.sun .e{color:var(--sg-ink)}
+
+/* rows */
+.row{display:flex;align-items:center;gap:var(--s-4);width:100%;min-height:var(--tap-hero);background:var(--c-surface);border-radius:var(--r-l);box-shadow:var(--e-1);padding:var(--s-3) var(--s-5);text-align:left}
+.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--c-primary-soft);color:var(--c-on-primary-soft);flex:none}
+.ic svg{width:28px;height:28px}
+.ic.jade{background:var(--c-jade-soft);color:var(--c-on-jade-soft)}
+.ic.sun{background:var(--c-saffron-soft);color:var(--c-on-saffron-soft)}
+.ic.sky{background:var(--c-ride);color:var(--c-on-ride)}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;font-size:1.15rem;line-height:1.25}
+.row .nm .sub{display:block;font-size:.9rem;color:var(--c-ink-2)}
+.list{display:flex;flex-direction:column;gap:var(--s-3)}
+
+/* Home */
+.hello{font-size:1.3rem;line-height:1.25}
+.voice{flex:1;min-height:240px;max-height:420px;border-radius:var(--r-xl);background:var(--c-primary);color:var(--c-on-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-4);padding:var(--s-6);text-align:center}
+.voice .ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);box-shadow:0 0 0 14px rgba(255,255,255,.07)}
+[data-theme=dark] .voice .ring{background:rgba(35,32,27,.12);box-shadow:0 0 0 14px rgba(35,32,27,.06)}
+.voice .ring svg{width:60px;height:60px;stroke-width:2.5}
+.voice b{font-size:1.3rem;line-height:1.25}
+
+/* Search */
+.heard{display:flex;align-items:center;gap:var(--s-3);min-height:var(--tap);background:var(--c-surface-2);border-radius:var(--r-m);padding:var(--s-2) var(--s-4);flex-wrap:wrap;width:100%;text-align:left}
+.heard .t{flex:1 1 8rem}
+.heard .ch{color:var(--c-ink);font-weight:600;font-size:.9rem;margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+.answer{flex:1;background:var(--c-surface);border-radius:var(--r-xl);box-shadow:var(--e-1);padding:var(--s-6);display:flex;flex-direction:column;justify-content:center;gap:var(--s-3)}
+.answer .big-ic{width:64px;height:64px}
+.answer .big-ic svg{width:34px;height:34px}
+.count{font-size:.9rem;color:var(--c-ink-2);text-align:center}
+.field{display:flex;align-items:center;gap:var(--s-2);min-height:64px;background:var(--c-surface);border-radius:var(--r-m);box-shadow:inset 0 0 0 3px var(--c-ink);padding:4px 4px 4px var(--s-4)}
+.field .v{flex:1;font-size:1.15rem;font-weight:600;min-width:0}
+.field .caret{display:inline-block;width:3px;height:1.1em;background:var(--c-primary);vertical-align:-.15em;margin-left:2px}
+.flabel{font-size:.9rem;font-weight:600;color:var(--c-ink-2);margin-bottom:calc(var(--s-3) * -1)}
+.prow{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:96px;background:var(--c-surface);border-radius:var(--r-l);box-shadow:var(--e-1);padding:var(--s-3) var(--s-4);text-align:left}
+.prow .pl{flex:1}
+
+/* Routes */
+.way{background:var(--c-surface);border-radius:var(--r-xl);box-shadow:var(--e-1);padding:var(--s-6) var(--s-5);display:flex;flex-direction:column;gap:var(--s-3)}
+.way .big{font-size:2.3rem;line-height:1;font-weight:600}
+.way .tag{align-self:flex-start;font-size:.9rem;font-weight:600;background:var(--c-primary-soft);color:var(--c-on-primary-soft);border-radius:var(--r-s);padding:2px 10px}
+.tl{list-style:none;padding:0;display:flex;flex-direction:column}
+.tl li{display:flex;gap:var(--s-4);align-items:flex-start;position:relative;padding-bottom:var(--s-4)}
+.tl li:last-child{padding-bottom:0}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:4px;border-radius:2px;background:var(--c-line)}
+.tl .dot{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center}
+.tl .w .dot{background:var(--c-walk);color:var(--c-on-walk)}
+.tl .r .dot{background:var(--c-ride);color:var(--c-on-ride)}
+.tl .t{font-size:1.1rem;line-height:1.35;padding-top:6px}
+.busno{display:inline-block;background:var(--c-ink);color:var(--c-ink-inv);border-radius:10px;padding:0 .35em;font-weight:600;white-space:nowrap}
+.lt{display:inline-flex;align-items:stretch;background:var(--c-surface);color:var(--c-ink);box-shadow:inset 0 0 0 2px var(--c-line);border-radius:var(--r-xs);overflow:hidden;font-weight:600;white-space:nowrap;vertical-align:baseline}
+.lt i{width:10px;flex:none}
+.lt span{padding:0 .35em}
+.quietrow{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.quietrow .btn{width:auto;flex:1 1 auto;color:var(--c-primary)}
+.fromline{justify-content:flex-start;padding:0;color:var(--c-ink-2);font-weight:400}
+.fromline b{color:var(--c-primary)}
+
+/* Guidance */
+.stepcard{flex:1;border-radius:var(--r-xl);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-4)}
+.k-walk{background:var(--c-walk);color:var(--c-on-walk)}
+.k-wait{background:var(--c-primary-soft);color:var(--c-on-primary-soft)}
+.k-ride{background:var(--c-ride);color:var(--c-on-ride)}
+.stepno{font-size:.9rem;font-weight:600}
+.instr{font-size:1.6rem;line-height:1.2}
+.far{font-size:1.15rem;font-weight:600}
+.bignum{font-size:2.3rem;line-height:1;font-weight:600}
+.see{font-size:.9rem;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.sharepill{display:flex;align-items:center;gap:var(--s-3);min-height:var(--tap);background:var(--c-jade-soft);color:var(--c-on-jade-soft);border-radius:999px;padding:0 var(--s-5);font-weight:600;font-size:calc(19px * var(--tc));width:100%;text-align:left}
+.sharepill .ld{width:12px;height:12px;border-radius:50%;background:var(--c-on-jade-soft);flex:none}
+.sharepill .t{flex:1}
+/* sign cards (§3.2) — fixed colours */
+.sign{display:flex;gap:var(--s-4);align-items:stretch}
+.pole{width:10px;border-radius:5px;background:currentColor;opacity:.55;flex:none}
+.plate{flex:1;min-width:0;background:var(--sg-ink);color:var(--sg-paper);border-radius:var(--r-sign);padding:var(--s-3) var(--s-4);display:flex;flex-direction:column;gap:6px}
+[data-theme=dark] .plate{box-shadow:inset 0 0 0 3px #CFC6BA}
+.plate .sn{font-size:1.15rem;font-weight:600;line-height:1.2;display:flex;gap:.4em;align-items:center}
+.plate .sc{font-size:.9rem;color:#E9E2D6}
+.plate .svc{display:flex;gap:6px;flex-wrap:wrap}
+.plate .svc span{background:var(--sg-paper);color:var(--sg-ink);border-radius:8px;padding:0 .4em;font-weight:600;font-size:1rem}
+.plate .svc span.me{background:var(--sg-sun);box-shadow:0 0 0 3px var(--sg-sun)}
+.plate .lt{background:var(--sg-paper);color:var(--sg-ink);box-shadow:none}
+.plate .tw{font-size:1.05rem;font-weight:600;line-height:1.3}
+.plate .tw u{text-decoration:none;box-shadow:inset 0 -4px 0 var(--sg-sun)}
+.plate .chg{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;font-size:1.05rem}
+.plate .lt.lit{box-shadow:0 0 0 3px var(--sg-sun)}
+.stops{list-style:none;padding:var(--s-3) var(--s-4);background:var(--c-surface);color:var(--c-ink);border-radius:var(--r-l)}
+.stops li{display:flex;align-items:center;gap:var(--s-3);min-height:44px;position:relative;font-size:1rem}
+.stops li::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:4px;background:var(--c-line)}
+.stops li:first-child::before{top:50%}.stops li:last-child::before{bottom:50%}
+.stops .d{width:30px;height:30px;border-radius:50%;background:var(--c-surface);box-shadow:inset 0 0 0 4px var(--c-line);position:relative;flex:none}
+.stops .past{color:var(--c-ink-2)}
+.stops .past .d{background:var(--c-line)}
+.stops .now .d{background:var(--c-primary);box-shadow:0 0 0 6px var(--c-primary-soft)}
+.stops .now{font-weight:600}
+.stops .dest .d{background:var(--sg-sun);box-shadow:0 0 0 3px var(--c-ink)}
+.stops .cap{font-size:.85rem}
+.chip{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;background:var(--c-surface);color:var(--c-ink);border-radius:var(--r-l);padding:var(--s-3) var(--s-4)}
+.chip .mins{font-size:1.6rem;font-weight:600;line-height:1.1}
+.chip .live{font-size:.9rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip .live i{width:12px;height:12px;border-radius:50%;background:var(--c-jade)}
+.chip .nx{flex-basis:100%;font-size:.9rem;color:var(--c-ink-2)}
+
+/* get off now (H6b) */
+#now{background:#23201B;color:#FFD23F;box-shadow:inset 0 0 0 10px #FFD23F;padding:var(--s-4) var(--s-6) var(--s-6)}
+#now .helpbtn{background:#F6F2EA;color:#23201B}
+#now .endbtn{color:#F2ECE3}
+#now h1{font-size:2.4rem;line-height:1.1}
+#now p.l{font-size:1.2rem;font-weight:600;line-height:1.4}
+#now .plate{background:#FFD23F;color:#23201B;box-shadow:none}
+#now .plate .sc{color:#23201B}
+#now .btn{background:#FFD23F;color:#23201B}
+
+/* arrival */
+.arr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s-4)}
+.arr .bigseal{width:min(40vw,28vh,180px);height:min(40vw,28vh,180px)}
+.arr h1{font-size:2.4rem;line-height:1.1}
+.arr .well{font-size:1.15rem;font-weight:600}
+.okline{display:flex;align-items:center;gap:var(--s-3);background:var(--c-jade-soft);color:var(--c-on-jade-soft);border-radius:var(--r-m);padding:var(--s-3) var(--s-4);font-weight:600;text-align:left}
+
+/* sheets */
+.scrimmed{background:var(--c-scrim);padding:0;justify-content:flex-end}
+.sheet{background:var(--c-canvas);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--s-5) var(--s-5) var(--s-6);display:flex;flex-direction:column;gap:var(--s-3)}
+.hb{min-height:var(--tap-hero);border-radius:var(--r-l);display:flex;align-items:center;gap:var(--s-4);padding:var(--s-3) var(--s-5);font-size:1.15rem;font-weight:600;text-align:left;width:100%}
+.hb .ic{background:rgba(255,255,255,.16);color:inherit}
+.hb.call{background:var(--c-jade);color:var(--c-on-jade);min-height:var(--tap-call)}
+.hb.plain{background:var(--c-surface);box-shadow:var(--e-1)}
+.hb.plain .ic{background:var(--c-primary-soft);color:var(--c-on-primary-soft)}
+.e995{color:var(--c-danger);box-shadow:inset 0 0 0 2px var(--c-danger);background:transparent}
+.sheet .bar{flex-wrap:nowrap;align-items:flex-start}
+.sheet .bar .title{flex:1;min-width:0}
+.row .nm .sub{text-wrap:balance}
+.lock{display:flex;gap:var(--s-2);align-items:flex-start;font-size:.9rem;color:var(--c-ink-2)}
+
+/* driver */
+#driver{background:#FFFFFF;color:#1D1915;padding:12px 16px 16px;gap:12px;font-size:20px}
+#driver .x{width:64px;height:64px;border-radius:50%;background:#1D1915;color:#fff;display:grid;place-items:center;align-self:flex-end;flex:none}
+#driver .x svg{width:28px;height:28px}
+.dz{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.dz .to{font:600 20px/1.3 var(--font);color:#4A4038}
+.dz .nm{font-weight:600;line-height:1.05;font-size:60px}
+.dz .ad{font-weight:600;font-size:30px;line-height:1.2}
+.dz .pc{align-self:flex-start;background:#FFD23F;border-radius:16px;padding:6px 16px;font-weight:600;font-size:64px;line-height:1.05}
+.dz .zh{font-size:32px;font-weight:600;color:#4A4038}
+.dz .nm,.dz .ad{overflow-wrap:normal}
+#driver .other{display:flex;gap:8px}
+#driver .other button{flex:1;min-height:56px;border-radius:999px;box-shadow:inset 0 0 0 2px #CFC6BA;font:600 20px var(--font);color:#1D1915}
+
+/* settings / places */
+.pcard{background:var(--c-surface);border-radius:var(--r-l);box-shadow:var(--e-1);padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-3)}
+.pcard .hd{display:flex;gap:var(--s-3);align-items:flex-start}
+.pcard .lab{font-size:1.15rem;font-weight:600}
+.pcard .pl .z{font-size:1rem}
+.acts{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.acts .btn{width:auto;flex:1 1 auto;padding:0 var(--s-4)}
+.acts .btn[aria-disabled=true]{color:var(--c-ink-2)}
+.dashed{display:flex;align-items:center;justify-content:center;gap:var(--s-3);min-height:var(--tap-hero);border-radius:var(--r-l);box-shadow:inset 0 0 0 3px var(--c-line);font-weight:600;font-size:1.15rem;width:100%}
+
+/* viewer */
+.vhead{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
+.vhead .brand{font-weight:600;font-size:.95rem}
+.vsay{font-size:1.45rem;line-height:1.25}
+.veta{font-size:1.15rem;font-weight:600}
+.vmap{display:none;border-radius:var(--r-xl);overflow:hidden;min-height:300px;background:#F1E9DC;position:relative}
+[data-theme=dark] .vmap{background:#1C1815}
+.vmap svg{width:100%;height:100%;position:absolute;inset:0}
+.attrib{position:absolute;left:12px;bottom:12px;background:rgba(241,233,220,.9);color:#4A4038;font:11px/1.3 system-ui;padding:3px 6px;border-radius:6px}
+[data-theme=dark] .attrib{background:rgba(28,24,21,.9);color:#CFC3B5}
+.vgrid{display:flex;flex-direction:column;gap:var(--s-4);flex:1}
+.vcol{display:flex;flex-direction:column;gap:var(--s-4)}
+.vmap.open{display:block}
+@media (min-width:1000px){
+  #viewer .vgrid{display:grid;grid-template-columns:440px 1fr;gap:var(--s-6);align-items:stretch}
+  #viewer .vmap{display:block;min-height:640px}
+  #viewer .mapbtn{display:none}
+}
+
+/* first run */
+.preview{background:var(--c-surface);border-radius:var(--r-xl);box-shadow:var(--e-1);padding:var(--s-6) var(--s-5)}
+
+/* ===== Big-text (≥150 %) §1.3 ===== */
+.big .screen{gap:var(--s-3)}
+.big .hello{font-size:1rem}
+.big .voice{min-height:200px;gap:var(--s-3);padding:var(--s-4)}
+.big .voice .ring{width:96px;height:96px}
+.big .voice b{font-size:1rem}
+.big .row .nm b{font-size:1rem}
+.big .row .ic,.big .row .sub,.big .row > svg{display:none}
+.big .row{padding:var(--s-2) var(--s-4)}
+.big .pl .z,.big .pcard .pl .z{font-size:1rem}
+.big .pl .e{font-size:.8rem}
+.big .code{font-size:.7rem}
+.big .pl.ans .e{font-size:.9rem}
+.big .pl.ans .code{font-size:.75rem}
+.big .code.area{display:none}
+.big .answer{padding:var(--s-5);gap:var(--s-2)}
+.big .answer .big-ic{display:none}
+.big .title{font-size:1.1rem}
+.big .way{padding:var(--s-4);gap:var(--s-2)}
+.big .way .big{font-size:1.6rem}
+.big .tl .t{font-size:.9rem;padding-top:2px}
+.big .tl .dot{width:40px;height:40px}
+.big .tl li:not(:last-child)::before{left:18px;top:40px}
+.big .tl li{padding-bottom:var(--s-3)}
+.big .instr{font-size:1.2rem}
+.big .far{font-size:.95rem}
+.big .bignum{font-size:1.6rem}
+.big .plate .sn{font-size:.9rem}
+.big .plate .sc,.big .plate .tw,.big .plate .chg{font-size:.75rem}
+.big .plate .svc span{font-size:.75rem}
+.big .plate .sn svg{display:none}
+.big .stepcard{gap:var(--s-3);padding:var(--s-4)}
+.big .see,.big .stepno{font-size:.75rem}
+.big .two{grid-template-columns:1fr}
+.big .stops li{font-size:.8rem;min-height:40px}
+.big .stops .cap{display:none}
+.big .chip .mins{font-size:1.2rem}
+.big .chip .nx{display:none}
+.big #now h1{font-size:1.75rem}
+.big #now p.l{font-size:.95rem}
+.big .arr h1{font-size:1.6rem}
+.big .arr .bigseal{width:min(30vw,20vh);height:min(30vw,20vh)}
+.big .hb{font-size:1rem}
+.big .hb .ic{display:none}
+.big .vsay{font-size:1.1rem}
+.big .veta{font-size:.9rem}
+.big .btn.hero{font-size:1rem}
+.big .x-big{display:none}
+.only-big{display:none}.big .only-big{display:inline}
+.big .not-big{display:none}
+.big .cap,.big .count,.big .sect,.big .label,.big .flabel{font-size:.8rem}
+.big .prow{min-height:80px;padding:var(--s-2) var(--s-3)}
+.big .prow .ic,.big .prow > svg{display:none}
+.big .pcard .lab{font-size:1rem}
+.big .pcard .hd .ic{display:none}
+.big .dashed{font-size:1rem}
+.big .heard{font-size:.9rem}
+.big .lock{font-size:.8rem}
+.big .field .v{font-size:1rem}
+.big .sr-big{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.big .prow .pl .e{font-size:.75rem}
+.big .prow .codes{margin-top:4px}
+.big .btn.hero svg{display:none}
+.big .bignum{font-size:1.4rem}
+.big .chip .busno{display:none}
+.big .plate .sn{font-size:.8rem}
+.big .tl li{padding-bottom:8px}
+.big #now .btn.hero{position:sticky;bottom:12px}
+.big .okline{font-size:.8rem}
+.big .arr{gap:8px}
+.big .arr .bigseal{width:min(26vw,16vh);height:min(26vw,16vh)}
+.big .pl.ans .z{font-size:1.2rem}
+.big .heard > svg{display:none}
+.big .answer{padding:var(--s-4)}
+.big .preview{padding:var(--s-4)}
+.big #size .two{grid-template-columns:1fr 1fr}
+.big .stepcard{gap:var(--s-2)}
+.big .plate .tw,.big .plate .chg{font-size:.7rem}
+.big #viewer .vcol .btn.hero{order:-1}
+.big #viewer .vsay,.big #viewer .veta{order:-2}
+.big .stops .past:not(:first-child){display:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M9 12l1-4 4 1 2 3 2 1M10 8l-3 2-1 3"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 10h14M8 21v-3M16 21v-3"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12M9 21l1.5-4M15 21l-1.5-4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="i-clinic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M12 9v7M8.5 12.5h7"/></symbol>
+<symbol id="i-market" viewBox="0 0 24 24"><path d="M4 10h16l-2 9H6zM8 10l4-6 4 6"/></symbol>
+<symbol id="i-family" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 5 2 5 5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4zM4 16v3M20 16v3M4 12h16"/><circle cx="7.5" cy="14" r=".6"/><circle cx="16.5" cy="14" r=".6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+<symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7M16 16h4"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></symbol>
+</defs></svg>
+<aside class="tools" aria-label="Prototype controls"><strong>怎么去? 2.0 · B</strong><div id="tScreens"></div><button data-t="theme">Light / dark</button><button data-t="ts">Text 100 / 200 %</button></aside>
+<main class="phone" id="phone">
+
+<section class="screen" id="size" hidden aria-label="字的大小">
+  <div class="bar"><span class="label" aria-label="第 2 步，共 4 步">第 2 步<span class="x-big">，共 4 步</span></span><button class="btn quiet inline">跳过</button></div>
+  <h1 class="title kp">这样看得清楚吗？</h1>
+  <div class="preview"><p class="hello kp">早上好，<span class="nb">林阿姨</span></p><p>今天想去哪里？</p></div>
+  <div class="two"><button class="btn sec" aria-label="大一点，现在是标准 100%">大一点</button><button class="btn sec" aria-label="小一点，现在是标准 100%">小一点</button></div>
+  <p class="label">现在：<span class="nb">标准 100%</span></p>
+  <span class="spacer"></span>
+  <button class="btn hero primary" data-go="home">下一步</button>
+</section>
+
+<section class="screen" id="home" aria-label="首页">
+  <div class="bar"><svg class="seal" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#9A3412"/><g stroke="#FBF5EC" fill="none" stroke-linecap="square"><path d="M256 96V204" stroke-width="56"/><path d="M196 128H316M100 216H412" stroke-width="50"/><path d="M262 292L178 408L304 396" stroke-width="56"/></g><circle cx="388" cy="392" r="44" fill="#FFD23F"/></svg><span class="r"><button class="helpbtn" data-go="help">帮忙</button><button class="btn sec inline" data-go="settings" aria-label="设置"><svg class="i"><use href="#i-person"/></svg>我</button></span></div>
+  <h1 class="hello kp">早上好，<span class="nb">林阿姨</span></h1>
+  <button class="voice" data-go="voice" aria-label="说出要去的地方"><span class="ring"><svg class="i"><use href="#i-mic"/></svg></span><b class="kp">按这里，<br>说你要去哪里</b></button>
+  <button class="btn sec" data-go="list"><svg class="i"><use href="#i-search"/></svg>打字找地方</button>
+  <button class="row" data-go="routes"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span><span class="nm"><b>回家</b><span class="sub" lang="en">Blk 79 Toa Payoh Lor 4</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+  <p class="sect">常去的地方</p>
+  <div class="list">
+    <button class="row" data-go="routes" aria-label="诊所，陈笃生医院"><span class="ic jade"><svg class="i"><use href="#i-clinic"/></svg></span><span class="nm"><b>诊所</b><span class="sub">陈笃生医院</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="routes" aria-label="巴刹，大巴窑8巷 第210座"><span class="ic sun"><svg class="i"><use href="#i-market"/></svg></span><span class="nm"><b>巴刹</b><span class="sub">大巴窑8巷 第210座</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="routes" aria-label="女儿家，碧山11街"><span class="ic sky"><svg class="i"><use href="#i-family"/></svg></span><span class="nm"><b>女儿家</b><span class="sub">碧山11街</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+  </div>
+  <button class="btn quiet" data-go="places">改常去的地方</button>
+</section>
+
+<section class="screen" id="voice" hidden aria-label="是这里吗">
+  <div class="bar"><button class="btn sec inline" data-go="home"><svg class="i"><use href="#i-back"/></svg>返回</button><button class="helpbtn" data-go="help">帮忙</button></div>
+  <button class="heard" data-go="list"><svg class="i"><use href="#i-mic"/></svg><span class="t">你说：<b>“陈笃生”</b></span><span class="ch">改一改</span></button>
+  <h1 class="title">是这里吗？</h1>
+  <div class="answer">
+    <span class="ic jade big-ic"><svg class="i"><use href="#i-clinic"/></svg></span>
+    <div class="pl ans"><span class="z kp">陈笃生医院</span><span class="e" lang="en">Tan Tock Seng Hospital</span><span class="codes"><span class="code area">NOVENA</span><span class="code">308433</span></span></div>
+  </div>
+  <button class="btn hero primary" data-go="routes"><svg class="i"><use href="#i-check"/></svg>对，去这里</button>
+  <button class="btn sec">不是，看下一个</button>
+  <p class="count">还有 2 个差不多的地方</p>
+</section>
+
+<section class="screen" id="list" hidden aria-label="去哪里">
+  <div class="bar"><button class="btn sec inline" data-go="home"><svg class="i"><use href="#i-back"/></svg>返回</button><button class="helpbtn" data-go="help">帮忙</button></div>
+  <h1 class="title sr-big">去哪里？</h1>
+  <p class="flabel sr-big">地方名字、地址或邮区编号</p>
+  <div class="field"><span class="v">陈笃生<span class="caret"></span></span><button class="round" aria-label="清除"><svg class="i"><use href="#i-close"/></svg></button><button class="round" data-go="voice" aria-label="用说的"><svg class="i"><use href="#i-mic"/></svg></button></div>
+  <p class="sect sr-big">找到这些地方</p>
+  <div class="list">
+    <button class="prow" data-go="routes"><span class="ic jade"><svg class="i"><use href="#i-clinic"/></svg></span><span class="pl"><span class="z kp">陈笃生医院</span><span class="e" lang="en">Tan Tock Seng Hospital</span><span class="codes"><span class="code area">NOVENA</span><span class="code">308433</span></span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="prow" data-go="routes"><span class="ic jade"><svg class="i"><use href="#i-clinic"/></svg></span><span class="pl"><span class="z kp">陈笃生医院 急诊部</span><span class="e" lang="en">TTSH Emergency</span><span class="codes"><span class="code area">NOVENA</span><span class="code">308433</span></span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="prow" data-go="routes"><span class="ic"><svg class="i"><use href="#i-bus"/></svg></span><span class="pl"><span class="z kp">陈笃生医院巴士站</span><span class="e" lang="en">Tan Tock Seng Hosp</span><span class="codes"><span class="code area">NOVENA</span><span class="code">50038</span></span></span><svg class="i"><use href="#i-chev"/></svg></button>
+  </div>
+</section>
+
+<section class="screen" id="routes" hidden aria-label="怎么走">
+  <div class="bar"><button class="btn sec inline" data-go="voice"><svg class="i"><use href="#i-back"/></svg>返回</button><button class="helpbtn" data-go="help">帮忙</button></div>
+  <div><h1 class="title kp">去 <span class="nb">陈笃生医院</span></h1><p class="cap x-big" lang="en">Tan Tock Seng Hospital</p></div>
+  <button class="btn quiet inline fromline">从 家出发 ·&nbsp;<b>换</b></button>
+  <div class="way">
+    <p><span class="big nb">25 分钟</span></p>
+    <p class="cap">大约 <span class="nb">11:56</span> 到<span class="x-big"> · 走路最少的路</span></p>
+    <ol class="tl">
+      <li class="w"><span class="dot"><svg class="i"><use href="#i-walk"/></svg></span><span class="t">走 <b class="nb">4 分钟</b><span class="x-big">到 Blk 79 巴士站</span></span></li>
+      <li class="r"><span class="dot"><svg class="i"><use href="#i-bus"/></svg></span><span class="t">坐 <span class="busno">139</span><span class="not-big"> <span class="nb">号巴士</span></span>，<b class="nb">6 站</b></span></li>
+      <li class="w"><span class="dot"><svg class="i"><use href="#i-walk"/></svg></span><span class="t">走 <b class="nb">1 分钟</b><span class="x-big">到医院</span></span></li>
+    </ol>
+    <p class="cap x-big">下一班 <span class="busno">139</span>：<span class="nb">4 分钟</span> · 实时</p>
+  </div>
+  <button class="btn hero primary" data-go="walk">就走这条</button>
+  <button class="btn quiet" data-go="alts">看看别的路</button>
+  <div class="quietrow"><button class="btn quiet" data-go="share">出发前告诉家人</button><button class="btn quiet">看地图</button><button class="btn quiet">更多</button></div>
+</section>
+
+<section class="screen" id="alts" hidden aria-label="别的路">
+  <div class="bar"><button class="btn sec inline" data-go="routes"><svg class="i"><use href="#i-back"/></svg>返回</button><button class="helpbtn" data-go="help">帮忙</button></div>
+  <h1 class="title">别的路</h1>
+  <div class="way">
+    <span class="tag">最快</span>
+    <p><span class="big nb">18 分钟</span> <span class="cap nb">大约 11:49 到</span></p>
+    <ol class="tl">
+      <li class="w"><span class="dot"><svg class="i"><use href="#i-walk"/></svg></span><span class="t">走 <b class="nb">6 分钟</b></span></li>
+      <li class="r"><span class="dot"><svg class="i"><use href="#i-train"/></svg></span><span class="t">坐 <span class="lt"><i style="background:#D42E12"></i><span>NS</span></span> 南北线，<b class="nb">2 站</b></span></li>
+      <li class="w"><span class="dot"><svg class="i"><use href="#i-walk"/></svg></span><span class="t">走 <b class="nb">5 分钟</b></span></li>
+    </ol>
+    <p class="cap x-big">一共走 <span class="nb">11 分钟</span></p>
+    <button class="btn sec" data-go="walk">走这条</button>
+  </div>
+  <div class="way">
+    <span class="tag">不用换车</span>
+    <p><span class="big nb">31 分钟</span> <span class="cap nb">大约 12:02 到</span></p>
+    <ol class="tl">
+      <li class="w"><span class="dot"><svg class="i"><use href="#i-walk"/></svg></span><span class="t">走 <b class="nb">2 分钟</b></span></li>
+      <li class="r"><span class="dot"><svg class="i"><use href="#i-bus"/></svg></span><span class="t">坐 <span class="busno">232</span> <span class="nb">号巴士</span>，<b class="nb">11 站</b></span></li>
+      <li class="w"><span class="dot"><svg class="i"><use href="#i-walk"/></svg></span><span class="t">走 <b class="nb">3 分钟</b></span></li>
+    </ol>
+    <p class="cap x-big">一共走 <span class="nb">5 分钟</span></p>
+    <button class="btn sec" data-go="walk">走这条</button>
+  </div>
+  <button class="btn quiet">路线选项</button>
+</section>
+
+<section class="screen" id="walk" hidden aria-label="带路">
+  <div class="bar"><button class="helpbtn" data-go="help"><svg class="i"><use href="#i-help"/></svg>帮忙</button><span class="r"><button class="round" aria-label="关掉声音"><svg class="i"><use href="#i-speaker"/></svg></button><button class="endbtn">结束</button></span></div>
+  <div class="stepcard k-walk">
+    <p class="stepno">第 1 步，共 4 步<span class="x-big"> · <span class="nb">11:56</span> 到</span></p>
+    <h1 class="instr kp"><span class="not-big">走到这个巴士站</span><span class="only-big">走到巴士站</span></h1>
+    <p class="far">还有 <span class="nb">120 米</span><span class="x-big"> · <span class="nb">2 分钟</span></span></p>
+    <p class="see"><span class="not-big">你会看到这个牌子：</span><span class="only-big">你会看到：</span></p>
+    <div class="sign" role="img" aria-label="牌子上写着：Toa Payoh Int，车站编号 5 2 0 0 9，你坐 139 号"><span class="pole"></span><div class="plate"><span class="sn"><svg class="i"><use href="#i-bus"/></svg>Toa Payoh Int</span><span class="sc">52009</span><span class="svc"><span class="me">139</span><span class="x-big">145</span><span class="x-big">232</span></span></div></div>
+    <span class="spacer"></span>
+    <button class="btn hero again"><svg class="i"><use href="#i-speaker"/></svg>再说一遍</button>
+    <div class="two"><button class="btn sec">上一步</button><button class="btn sec" data-go="wait">下一步</button></div>
+  </div>
+  <button class="btn quiet"><svg class="i"><use href="#i-map"/></svg>看地图</button>
+</section>
+
+<section class="screen" id="wait" hidden aria-label="等巴士">
+  <div class="bar"><button class="helpbtn" data-go="help"><svg class="i"><use href="#i-help"/></svg>帮忙</button><span class="r"><button class="round" aria-label="关掉声音"><svg class="i"><use href="#i-speaker"/></svg></button><button class="endbtn">结束</button></span></div>
+  <div class="stepcard k-wait">
+    <p class="stepno">第 2 步，共 4 步</p>
+    <h1 class="instr kp"><span class="not-big">在这里等 </span><span class="only-big">等 </span><span class="busno">139</span><span class="not-big"> <span class="nb">号巴士</span></span></h1>
+    <div class="chip" role="group" aria-label="139 号巴士，4 分钟后到，实时。有座位。下一班 12 分钟。"><span class="busno">139</span><span class="mins nb">4 分钟</span><span class="live"><i></i>实时</span><span class="nx">下一班 <span class="nb">12 分钟</span> · 有座位</span></div>
+    <p class="see x-big">你会看到这个牌子：</p>
+    <div class="sign x-big"><span class="pole"></span><div class="plate"><span class="sn"><svg class="i"><use href="#i-bus"/></svg>Toa Payoh Int</span><span class="sc">52009</span><span class="svc"><span class="me">139</span><span>145</span><span>232</span></span></div></div>
+    <span class="spacer"></span>
+    <button class="btn sec" data-go="ride"><svg class="i"><use href="#i-bus"/></svg>我上车了</button>
+    <button class="btn hero again"><svg class="i"><use href="#i-speaker"/></svg>再说一遍</button>
+    <div class="two"><button class="btn sec" data-go="walk">上一步</button><button class="btn sec" data-go="ride">下一步</button></div>
+  </div>
+  <button class="btn quiet"><svg class="i"><use href="#i-map"/></svg>看地图</button>
+</section>
+
+<section class="screen" id="ride" hidden aria-label="坐车">
+  <div class="bar"><button class="helpbtn" data-go="help"><svg class="i"><use href="#i-help"/></svg>帮忙</button><span class="r"><button class="round" aria-label="关掉声音"><svg class="i"><use href="#i-speaker"/></svg></button><button class="endbtn">结束</button></span></div>
+  <button class="sharepill" data-go="share" aria-label="正在分享给 美玲，按一下管理分享"><span class="ld"></span><span class="t">正在分享给 美玲</span><svg class="i"><use href="#i-chev"/></svg></button>
+  <div class="stepcard k-ride">
+    <p class="stepno">第 3 步，共 4 步</p>
+    <h1 class="instr kp">坐着就好</h1>
+    <p class="bignum">还有 <span class="nb">4 站</span></p>
+    <p class="far">下一站：<span lang="en">Opp Shaw Plaza</span></p>
+    <p class="x-big">下车前我会提醒你。</p>
+    <ol class="stops x-big" aria-label="车站">
+      <li class="past"><span class="d"></span>Toa Payoh Int</li>
+      <li class="now"><span class="d"></span>现在：Opp Shaw Plaza</li>
+      <li><span class="d"></span><span class="cap">还有 2 站</span></li>
+      <li class="dest"><span class="d"></span>Tan Tock Seng Hosp</li>
+    </ol>
+    <span class="spacer"></span>
+    <button class="btn sec" data-go="transfer">我下车了</button>
+    <button class="btn hero again"><svg class="i"><use href="#i-speaker"/></svg>再说一遍</button>
+  </div>
+  <button class="btn quiet"><svg class="i"><use href="#i-map"/></svg>看地图</button>
+</section>
+
+<section class="screen" id="transfer" hidden aria-label="换车">
+  <div class="bar"><button class="helpbtn" data-go="help"><svg class="i"><use href="#i-help"/></svg>帮忙</button><span class="r"><button class="round" aria-label="关掉声音"><svg class="i"><use href="#i-speaker"/></svg></button><button class="endbtn">结束</button></span></div>
+  <div class="stepcard k-walk">
+    <p class="stepno"><span class="x-big">换车 · </span>第 3 步，共 6 步</p>
+    <h1 class="instr kp"><span class="not-big">换车：走到 <span class="lt"><i style="background:#FA9E0D"></i><span>CC</span></span> 环线月台</span><span class="only-big">换车：去 <span class="lt"><i style="background:#FA9E0D"></i><span>CC</span></span> 月台</span></h1>
+    <p class="far"><span class="x-big">跟着 CC 的牌子走，</span>大约 <span class="nb">3 分钟</span></p>
+    <p class="see"><span class="not-big">你会看到这个牌子：</span><span class="only-big">你会看到：</span></p>
+    <div class="sign" role="img" aria-label="牌子上写着：南北线换环线，往 HarbourFront 方向"><span class="pole"></span><div class="plate"><span class="chg"><span class="lt"><i style="background:#D42E12"></i><span>NS</span></span> → <span class="lt lit"><i style="background:#FA9E0D"></i><span>CC</span></span></span><span class="tw" lang="en">Circle Line · towards <u>HarbourFront</u></span></div></div>
+    <p class="x-big">不用出闸门。</p>
+    <span class="spacer"></span>
+    <button class="btn hero again"><svg class="i"><use href="#i-speaker"/></svg>再说一遍</button>
+    <div class="two"><button class="btn sec" data-go="ride">上一步</button><button class="btn sec" data-go="now">下一步</button></div>
+  </div>
+  <button class="btn quiet"><svg class="i"><use href="#i-map"/></svg>看地图</button>
+</section>
+
+<section class="screen" id="now" hidden aria-label="下车" role="alertdialog" aria-labelledby="goH">
+  <div class="bar"><button class="helpbtn" data-go="help">帮忙</button><button class="endbtn">结束</button></div>
+  <h1 id="goH" class="kp">到站了，<br>请下车</h1>
+  <div class="sign"><span class="pole" style="background:#FFD23F;opacity:1"></span><div class="plate"><span class="sn"><svg class="i"><use href="#i-bus"/></svg>Tan Tock Seng Hosp</span><span class="sc">窗外会看到这个牌子</span></div></div>
+  <p class="l">车停稳了再站起来，<br>慢慢下车。</p>
+  <span class="spacer"></span>
+  <button class="btn hero" data-go="arrive"><svg class="i"><use href="#i-check"/></svg>知道了</button>
+</section>
+
+<section class="screen" id="arrive" hidden aria-label="到了">
+  <span class="spacer"></span>
+  <div class="arr">
+    <svg class="bigseal" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#9A3412"/><g stroke="#FBF5EC" fill="none" stroke-linecap="square"><path d="M256 96V204" stroke-width="56"/><path d="M196 128H316M100 216H412" stroke-width="50"/><path d="M262 292L178 408L304 396" stroke-width="56"/></g><circle cx="388" cy="392" r="44" fill="#FFD23F"/></svg>
+    <h1>到了！</h1>
+    <div class="pl sun"><span class="z kp">陈笃生医院</span><span class="e" lang="en">Tan Tock Seng Hospital</span></div>
+    <p class="x-big">用了 <span class="nb">23 分钟</span></p>
+    <p class="well">你做得很好</p>
+  </div>
+  <p class="okline"><svg class="i"><use href="#i-check"/></svg>美玲的页面会显示你到了</p>
+  <span class="spacer"></span>
+  <button class="btn hero primary" data-go="home">完成</button>
+  <button class="btn quiet" data-go="routes">回家的路</button>
+</section>
+
+<section class="screen scrimmed" id="help" hidden aria-label="帮忙">
+  <div class="sheet" role="dialog" aria-labelledby="hH">
+    <div class="bar"><h1 id="hH" class="title kp">别担心，<br>我来帮你</h1><button class="round" data-go="walk" aria-label="关上"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <button class="hb call" aria-label="打给美玲，女儿，一按就打"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span>打给美玲</button>
+    <button class="hb plain" data-go="driver"><span class="ic"><svg class="i"><use href="#i-car"/></svg></span>给司机看地址</button>
+    <button class="hb plain"><span class="ic"><svg class="i"><use href="#i-pin"/></svg></span>我在哪里</button>
+    <button class="btn quiet">更多帮忙 <svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="btn e995">打 995</button>
+  </div>
+</section>
+
+<section class="screen" id="driver" hidden aria-label="给司机看">
+  <button class="x" data-go="help" aria-label="关上"><svg class="i"><use href="#i-close"/></svg></button>
+  <div class="dz" id="dcard">
+    <p class="to">请载我到 · Please take me to</p>
+    <p class="nm" lang="en">Tan Tock Seng Hospital</p>
+    <p class="ad" lang="en">11 Jalan Tan Tock Seng, Singapore</p>
+    <p class="pc">308433</p>
+    <p class="zh">陈笃生医院</p>
+  </div>
+  <div class="other"><button>我的家</button><button>我在哪里</button></div>
+</section>
+
+<section class="screen scrimmed" id="share" hidden aria-label="正在分享">
+  <div class="sheet" role="dialog" aria-labelledby="shH">
+    <div class="bar"><h1 id="shH" class="title kp">正在分享给 <span class="nb">美玲</span></h1><button class="round" data-go="ride" aria-label="关上"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <p class="cap">你到了 30 分钟后会自己停止，最长 4 小时（到 <span class="nb">15:12</span>）。</p>
+    <button class="btn sec" data-go="viewer"><svg class="i"><use href="#i-eye"/></svg>看看家人会看到什么</button>
+    <button class="btn sec"><svg class="i"><use href="#i-redo"/></svg>再发一次链接</button>
+    <button class="btn sec"><svg class="i"><use href="#i-family"/></svg>也发给别人</button>
+    <button class="btn sec"><svg class="i"><use href="#i-close"/></svg>停止分享</button>
+    <p class="lock"><svg class="i"><use href="#i-lock"/></svg><span>只分享这一次的行程。我们不会保存你的位置。</span></p>
+  </div>
+</section>
+
+<section class="screen" id="settings" hidden aria-label="设置">
+  <div class="bar"><button class="btn sec inline" data-go="home"><svg class="i"><use href="#i-back"/></svg>返回</button></div>
+  <h1 class="title">设置</h1>
+  <div class="list">
+    <button class="row"><span class="ic"><svg class="i"><use href="#i-person"/></svg></span><span class="nm"><b>我的名字和家</b><span class="sub">林阿姨 · 家：Blk 79</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="places"><span class="ic jade"><svg class="i"><use href="#i-pin"/></svg></span><span class="nm"><b>常去的地方</b><span class="sub">4 个地方</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row"><span class="ic sky"><svg class="i"><use href="#i-family"/></svg></span><span class="nm"><b>家人</b><span class="sub">美玲、志明</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="size"><span class="ic"><svg class="i"><use href="#i-text"/></svg></span><span class="nm"><b>字的大小</b><span class="sub">标准 100%</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row"><span class="ic"><svg class="i"><use href="#i-globe"/></svg></span><span class="nm"><b>语言</b><span class="sub">中文</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row"><span class="ic"><svg class="i"><use href="#i-moon"/></svg></span><span class="nm"><b>白天和夜间</b><span class="sub">跟手机</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row"><span class="ic"><svg class="i"><use href="#i-speaker"/></svg></span><span class="nm"><b>声音和震动</b><span class="sub">声音开 · 震动开</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row"><span class="ic"><svg class="i"><use href="#i-route"/></svg></span><span class="nm"><b>怎么走比较好</b><span class="sub">走路最少</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row"><span class="ic"><svg class="i"><use href="#i-more"/></svg></span><span class="nm"><b>更多设置</b></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span><span class="nm"><b>隐私说明</b></span><svg class="i"><use href="#i-chev"/></svg></button>
+    <button class="row"><span class="ic"><svg class="i"><use href="#i-help"/></svg></span><span class="nm"><b>关于</b><span class="sub">版本 2.0.0</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+  </div>
+</section>
+
+<section class="screen" id="places" hidden aria-label="常去的地方">
+  <div class="bar"><button class="btn sec inline" data-go="settings"><svg class="i"><use href="#i-back"/></svg>返回</button></div>
+  <h1 class="title">常去的地方</h1>
+  <p class="cap">家总是排在第一个。最多可以存 6 个地方。</p>
+  <button class="row"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span><span class="nm"><b>家</b><span class="sub" lang="en">Blk 79 Toa Payoh Lor 4</span></span><svg class="i"><use href="#i-chev"/></svg></button>
+  <div class="pcard">
+    <div class="hd"><span class="ic jade"><svg class="i"><use href="#i-clinic"/></svg></span><div class="pl"><span class="lab">诊所</span><span class="z kp">陈笃生医院</span><span class="e" lang="en">Tan Tock Seng Hospital</span><span class="codes"><span class="code">308433</span></span></div></div>
+    <div class="acts"><button class="btn sec"><svg class="i"><use href="#i-edit"/></svg>改名字</button><button class="btn sec" aria-disabled="true" aria-label="往前移：诊所"><svg class="i"><use href="#i-up"/></svg></button><button class="btn sec" aria-label="往后移：诊所"><svg class="i"><use href="#i-down"/></svg></button><button class="btn sec"><svg class="i"><use href="#i-trash"/></svg>删掉</button></div>
+  </div>
+  <div class="pcard">
+    <div class="hd"><span class="ic sun"><svg class="i"><use href="#i-market"/></svg></span><div class="pl"><span class="lab">巴刹</span><span class="z kp">大巴窑8巷 第210座</span><span class="e" lang="en">210 Lor 8 Toa Payoh</span><span class="codes"><span class="code">310210</span></span></div></div>
+    <div class="acts"><button class="btn sec"><svg class="i"><use href="#i-edit"/></svg>改名字</button><button class="btn sec" aria-label="往前移：巴刹"><svg class="i"><use href="#i-up"/></svg></button><button class="btn sec" aria-label="往后移：巴刹"><svg class="i"><use href="#i-down"/></svg></button><button class="btn sec"><svg class="i"><use href="#i-trash"/></svg>删掉</button></div>
+  </div>
+  <p class="cap">在首页按住一个地方，也可以改名字或删掉。</p>
+  <button class="dashed"><svg class="i"><use href="#i-plus"/></svg>加一个地方</button>
+</section>
+
+<section class="screen" id="viewer" hidden aria-label="家人看到的页面">
+  <div class="vhead"><svg class="seal" viewBox="0 0 512 512" aria-hidden="true" style="width:32px;height:32px"><rect width="512" height="512" rx="112" fill="#9A3412"/><g stroke="#FBF5EC" fill="none" stroke-linecap="square"><path d="M256 96V204" stroke-width="56"/><path d="M196 128H316M100 216H412" stroke-width="50"/><path d="M262 292L178 408L304 396" stroke-width="56"/></g><circle cx="388" cy="392" r="44" fill="#FFD23F"/></svg><span class="brand">怎么去?</span><span class="cap" style="margin-left:auto">1 分钟前更新</span><button class="btn sec inline" lang="en">English</button></div>
+  <div class="vgrid">
+    <div class="vcol">
+      <h1 class="vsay kp">妈妈在 <span class="busno">139</span> <span class="nb">号巴士上</span>，<span class="nb">还有 3 站</span></h1>
+      <p class="veta kp">大约 <span class="nb">11:54</span> 到 <span class="nb">陈笃生医院</span> <span class="cap nb">还有 9 分钟</span></p>
+      <ol class="stops">
+        <li class="past"><span class="d"></span>Toa Payoh Int</li>
+        <li class="past"><span class="d"></span><span class="cap">经过 2 站</span></li>
+        <li class="now"><span class="d"></span>现在：Novena Ville</li>
+        <li><span class="d"></span><span class="cap">还有 2 站</span></li>
+        <li class="dest"><span class="d"></span>陈笃生医院</li>
+      </ol>
+      <button class="btn hero jade"><svg class="i"><use href="#i-phone"/></svg>打给妈妈</button>
+      <button class="btn sec mapbtn" data-t="map"><svg class="i"><use href="#i-map"/></svg>看地图</button>
+      <p class="cap">分享会在 <span class="nb">12:24</span> 自己停止 · 怎么去? 不会保存任何人的位置。</p>
+    </div>
+    <div class="vmap" data-deco>
+      <svg viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="22" fill="none" stroke-linecap="round" opacity=".9"><path d="M-20 470 C200 430 300 380 420 300 S640 140 820 120"/><path d="M160 -20 L260 660"/><path d="M520 -20 L600 660"/></g><path d="M220 440 C330 400 400 350 470 270 S560 190 610 170" stroke="#7C3A26" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="380" cy="372" r="34" fill="#7C3A26" opacity=".15"/><circle cx="380" cy="372" r="14" fill="#7C3A26" stroke="#fff" stroke-width="5"/><circle cx="610" cy="170" r="18" fill="#FFD23F" stroke="#23201B" stroke-width="5"/></svg>
+      <p class="attrib" lang="en">OneMap © contributors<br>Singapore Land Authority</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+const SCREENS={size:'F1 text size',home:'H1 Home',voice:'H2 voice · 是这里吗',list:'H2 typed list',routes:'H3 one way',alts:'H3a other ways',walk:'H5 walk',wait:'H5 wait bus',ride:'H5 on board + sharing',transfer:'H5 transfer',now:'H6b get off now',arrive:'H12 arrival',help:'H9 help',driver:'H10 driver',share:'P1 sharing active',settings:'S Settings',places:'S places editor',viewer:'V viewer (phone)',viewerd:'V viewer (desktop)'};
+const q=new URLSearchParams(location.search);
+const st={s:q.get('s')||'home',theme:q.get('theme')||'light',ts:+(q.get('ts')||1)};
+if(q.get('noui'))document.documentElement.classList.add('noui');
+function fitDriver(){const c=document.getElementById('dcard');if(!c||c.offsetParent===null)return;
+  for(const [sel,max,min] of [['.nm',64,30],['.ad',34,20]]){const el=c.querySelector(sel);let s=max;el.style.fontSize=s+'px';while(s>min&&el.scrollWidth>el.clientWidth+1){s--;el.style.fontSize=s+'px'}}}
+function apply(){const r=document.documentElement;r.dataset.theme=st.theme;r.style.setProperty('--ts',st.ts);r.classList.toggle('big',st.ts>=1.5);
+  const id=st.s==='viewerd'?'viewer':st.s;
+  document.querySelectorAll('.screen').forEach(e=>e.hidden=e.id!==id);
+  document.getElementById('phone').classList.toggle('wide',st.s==='viewerd');
+  document.querySelectorAll('#tScreens button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.s));
+  document.getElementById('phone').scrollTop=0;requestAnimationFrame(fitDriver);}
+const tsb=document.getElementById('tScreens');
+for(const [k,v] of Object.entries(SCREENS)){const b=document.createElement('button');b.textContent=v;b.dataset.s=k;b.style.width='100%';tsb.appendChild(b)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),s=e.target.closest('[data-s]'),g=e.target.closest('[data-go]');
+  if(t){if(t.dataset.t==='map'){document.querySelector('.vmap').classList.toggle('open');return}
+    if(t.dataset.t==='theme')st.theme=st.theme==='light'?'dark':'light';else st.ts=st.ts>=2?1:2;apply();}
+  else if(s){st.s=s.dataset.s;apply();}else if(g){st.s=g.dataset.go;apply();}});
+addEventListener('resize',fitDriver);apply();
+</script>
+</body>
+</html>
