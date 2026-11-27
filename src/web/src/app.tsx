@@ -45,6 +45,7 @@ const LocExplainSheet = lazyView(() => locSheets().then((m) => m.LocExplainSheet
 const JourneyBuilder = lazyView(() => import('./views/Journey').then((m) => m.JourneyBuilder));
 const tripSheets = () => import('./views/tripSheets');
 const AllStepsSheet = lazyView(() => tripSheets().then((m) => m.AllStepsSheet));
+const EndFirstSheet = lazyView(() => tripSheets().then((m) => m.EndFirstSheet));
 const DriverSheet = lazyView(() => tripSheets().then((m) => m.DriverSheet));
 const DwellSheet = lazyView(() => tripSheets().then((m) => m.DwellSheet));
 const StaleSheet = lazyView(() => tripSheets().then((m) => m.StaleSheet));
@@ -99,6 +100,7 @@ import { connectivityToasts } from './ui/toasts';
 // QA-58 (AC 2): F1 is in the entry again — as a lazy chunk it added a request wave before the first-run LCP.
 // Room in the 100 KB Home budget came from the trip-tile helpers (now lazy, main.tsx).
 import { Welcome } from './views/Welcome';
+import { confirmPendingStart } from './trip/startFlow';
 
 export function App() {
   const { router, store, runtime, api, platform } = useServices();
@@ -170,6 +172,8 @@ export function App() {
       view = <Home />;
       break;
     case 'settings':
+    // 2.0 Settings subpages: the Settings round splits SettingsScreen per subpage; until then the 1.x page.
+    case 'settings_sub':
       view = <SettingsScreen />;
       break;
     case 'about':
@@ -179,12 +183,16 @@ export function App() {
       view = <Privacy />;
       break;
     case 'welcome':
+    // 2.0 F1 pages 2–4 (/welcome/size|name|home): the first-run round renders one page per path.
+    case 'welcome_step':
       view = <Welcome />;
       break;
     case 'search':
       view = <Search />;
       break;
     case 'routes':
+    // 2.0 H3a Other ways: the Routes round draws it from routesModel(); until then the 1.x list.
+    case 'routes_other':
       view = <Routes />;
       break;
     case 'trip':
@@ -203,6 +211,8 @@ export function App() {
       view = <Viewer id={r.params.id!} />;
       break;
     case 'help':
+    // 2.0 H10w Where am I: the Help round adds the screen; until then the 1.x Help page.
+    case 'where':
       view = <Help />;
       break;
     case 'family':
@@ -262,6 +272,8 @@ export function App() {
         {view}
       </div>
       {sheet === 'end-trip' && <EndTripSheet />}
+      {/* G6 from H3/H3a 就走这条 (2.0 starts guidance directly); Trip detail draws its own. */}
+      {sheet === 'end-first' && r.name !== 'trip' && <EndFirstSheet onGo={confirmPendingStart} />}
       {sheet === 'help' && <HelpSheet />}
       {sheet === 'confirm-995' && <Confirm995Sheet />}
       {sheet === 'share' && <ShareSheet />}

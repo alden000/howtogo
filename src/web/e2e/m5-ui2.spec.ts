@@ -141,7 +141,7 @@ test.describe("L3 What's new", () => {
       await page.getByTestId('whatsnew-ok').click();
       await expect(sheet).toHaveCount(0);
       await expect(page.getByTestId('to-field')).toBeFocused();
-      expect(await page.evaluate(() => localStorage.getItem('howtogo.whatsnew.v1'))).toBe('seen');
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('howtogo.settings') ?? '{}').whatsNewSeen)).toBe('2.0');
       expect(await logOf(page)).toContain('whatsnew:shown');
     });
   }

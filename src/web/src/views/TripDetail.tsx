@@ -21,41 +21,19 @@ import { fareText } from '../transit/m3';
 import { family } from '../state/family';
 import { shareOnStart } from './share';
 import { EndFirstSheet } from './tripSheets';
+import { confirmPendingStart, requestStart, type StartArgs } from '../trip/startFlow';
 
 const ICON = { walk: 'walk', bus: 'bus', train: 'train', dest: 'check' } as const;
 
-type StartArgs = { it: Itinerary; places: Place[] } | { journey: Journey };
-let pending: (() => Promise<void>) | null = null;
+export type { StartArgs } from '../trip/startFlow';
 
 /**
- * The single Start flow (AC 4/5): the tap is the user gesture that asks for compass permission
- * (iOS), unlocks audio and takes the wake lock (runtime.start). Location denied → the runtime
- * starts in manual mode. An active trip first asks "End your current trip?" (G6).
+ * The single Start flow (AC 4/5): now in `trip/startFlow.ts` (2.0 就走这条 shares it). Location denied → the
+ * runtime starts in manual mode. An active trip first asks "End your current trip?" (G6).
  */
 export function useStartTrip() {
   const services = useServices();
-  const { store, router, runtime, platform } = services;
-  const go = async (s: StartArgs) => {
-    // Inside the tap: iOS needs DeviceOrientationEvent.requestPermission() from a gesture.
-    void platform.heading.requestPermission().catch(() => false);
-    log('ui:start');
-    // M6 (6h.10): inside the app the first Start runs A2 → A3 → A6 → C1 → B1 (each only when due) before the trip.
-    if (platform.capabilities.native) {
-      const { preflight } = await import('./m6');
-      if (!(await preflight(services))) return log('m6:start-left');
-    }
-    if ('journey' in s) await runtime.startJourney(s.journey);
-    else await runtime.start(s.it, s.places);
-    router.enterGuide();
-  };
-  return (s: StartArgs) => {
-    const cur = store.trip.peek();
-    if (cur && (cur.phase ?? 'guiding') !== 'arrived') {
-      pending = () => go(s);
-      return router.openSheet('end-first');
-    }
-    return go(s);
-  };
+  return (s: StartArgs) => requestStart(services, s);
 }
 
 export function TripDetail() {
@@ -71,11 +49,7 @@ function EndFirst() {
   if (router.sheet.value !== 'end-first') return null;
   return (
     <EndFirstSheet
-      onGo={async () => {
-        const run = pending;
-        pending = null;
-        if (run) await run();
-      }}
+      onGo={confirmPendingStart}
     />
   );
 }
