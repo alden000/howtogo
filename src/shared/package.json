@@ -15,6 +15,10 @@
     "./fuzzy": "./src/fuzzy.ts",
     "./simulate": "./src/simulate.ts",
     "./rail-alert": "./src/railAlert.ts",
+    "./signs": "./src/signs.ts",
+    "./pick-route": "./src/pickRoute.ts",
+    "./search-flow": "./src/searchFlow.ts",
+    "./plate": "./src/plate.ts",
     "./fixtures": "./test/fixtures/index.ts"
   },
   "scripts": {

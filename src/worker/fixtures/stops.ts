@@ -1,0 +1,16 @@
+/**
+ * Fixture mode (AC 21) stop index for the bus stops of the SYNTHETIC fixture trips (52009 → 50111 on 139,
+ * 54261 → 54009 on 73). Pole names follow LTA's style; the service lists are SYNTHETIC samples, not LTA
+ * data. Same shape as the KV blob `stops:v1` (src/stops.ts).
+ */
+import type { StopIndex } from "../src/stops";
+
+export const FIXTURE_STOP_INDEX: StopIndex = {
+  asOf: "2026-11-18T19:20:00.000Z",
+  stops: {
+    "52009": ["Toa Payoh Int", "Lor 6 Toa Payoh", ["8", "13", "26", "31", "54", "73", "88", "105", "139", "142", "145", "232"]],
+    "50111": ["Tan Tock Seng Hosp", "Jln Tan Tock Seng", ["21", "124", "139"]],
+    "54261": ["Blk 215", "Ang Mo Kio Ave 1", ["73", "136"]],
+    "54009": ["Ang Mo Kio Int", "Ang Mo Kio Ave 6", ["24", "73", "136", "162", "169"]],
+  },
+};

@@ -68,6 +68,11 @@ new_sqlite_classes = ["TripShare"]
 binding = "LTA_PROXY"
 service = "whereisthebus-lta-proxy"
 
+# 2.0 (M7 D1): daily LTA BusStops/BusRoutes stop index → KV (src/stops.ts). Three runs at a quiet hour
+# (03:17 / 03:47 / 04:17 SGT): the first normally finishes; later runs continue a partial build or no-op.
+[triggers]
+crons = ["17 19 * * *", "47 19 * * *", "17 20 * * *"]
+
 [observability]
 enabled = false
 
@@ -141,6 +146,11 @@ new_sqlite_classes = ["Stats"]
 [[env.production.services]]
 binding = "LTA_PROXY"
 service = "whereisthebus-lta-proxy"
+
+# 2.0 (M7 D1): daily LTA BusStops/BusRoutes stop index → KV (src/stops.ts). Three runs at a quiet hour
+# (03:17 / 03:47 / 04:17 SGT): the first normally finishes; later runs continue a partial build or no-op.
+[env.production.triggers]
+crons = ["17 19 * * *", "47 19 * * *", "17 20 * * *"]
 
 [env.production.observability]
 enabled = false

@@ -1,0 +1,27 @@
+{
+ "_note": "SYNTHETIC: DataMall shape, trimmed to page size 3 for the stop-index tests (not recorded).",
+ "odata.metadata": "https://datamall2.mytransport.sg/ltaodataservice/$metadata#BusStops",
+ "value": [
+  {
+   "BusStopCode": "52009",
+   "RoadName": "Lor 6 Toa Payoh",
+   "Description": "Toa Payoh Int",
+   "Latitude": 1.33,
+   "Longitude": 103.85
+  },
+  {
+   "BusStopCode": "50111",
+   "RoadName": "Jln Tan Tock Seng",
+   "Description": "Tan Tock Seng Hosp",
+   "Latitude": 1.32,
+   "Longitude": 103.85
+  },
+  {
+   "BusStopCode": "1012",
+   "RoadName": "Victoria St",
+   "Description": "Hotel Grand Pacific",
+   "Latitude": 1.29,
+   "Longitude": 103.85
+  }
+ ]
+}

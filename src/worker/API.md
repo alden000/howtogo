@@ -14,7 +14,7 @@ All responses are JSON (`application/json; charset=utf-8`) unless noted.
 
   | Endpoint | Limit |
   |---|---|
-  | `/api/search`, `/api/route`, `/api/revgeocode`, `/api/bus-arrival`, `/api/alerts`, `/api/lifts` (shared bucket) | 60 / min |
+  | `/api/search`, `/api/route`, `/api/revgeocode`, `/api/bus-arrival`, `/api/alerts`, `/api/lifts`, `/api/stops` (shared bucket) | 60 / min |
   | `/api/search` Claude rewrites (1.1; cached answers are not counted) | 20 / hour (over → plain results, no error) |
   | `POST /api/share` | 10 / hour |
   | `GET /api/share/:id` (viewer polling) | 1 per 5 s per share |
@@ -25,6 +25,8 @@ All responses are JSON (`application/json; charset=utf-8`) unless noted.
 
 ## GET /api/health
 `{"ok":true,"fixtureMode":true|false,"onemap":"ok"|"missing"|"fixture","lta":"key"|"proxy"|"none","ai":"on"|"off","version":"x.y.z"}` (M5 AC 31: `onemap` = credentials set or not, never token expiry; `version` = the deployed web build), `Cache-Control: no-store`, not rate-limited. `lta`: `key` = own `LTA_ACCOUNT_KEY` secret (all LTA endpoints); `proxy` = no key but the `LTA_PROXY` service binding to `whereisthebus-lta-proxy` (bus arrival only; `/api/alerts` and `/api/lifts` answer 503 `not_configured`); `none` = no LTA data. `ai` (1.1) is `on` when the `ANTHROPIC_API_KEY` secret is set, `AI_DAILY_CAP` > 0 and fixture mode is off (never the key or the day's count). `fixtureMode` is true when `FIXTURE_MODE=1`; the PWA then shows the "示范路线 / Sample routes" banner on Home, Search results and Route options.
+
+**2.0 (AC 80):** `/api/health` also carries `"stops": {"asOf":"<ISO>","count":5100}` (the stop index build time and stop count; `null` before the first build or without `LTA_ACCOUNT_KEY`; the fixture index in fixture mode). No key material.
 
 ## GET /api/search?q=[&alt=…&alt=…][&step=1]
 OneMap elastic search (token sent when available). `q` 1–100 chars. Each OneMap lookup is cached 24 h per lower-cased, whitespace-collapsed term (`Cache-Control: private, max-age=86400`; `X-Cache` = the lookup for `q` itself).
@@ -60,6 +62,10 @@ OneMap elastic search (token sent when available). `q` 1–100 chars. Each OneMa
 - **QA-79**: tenant rows sharing a building ("Blood Bank Dhoby Ghaut MRT Station", "Dao Dao …") collapse under it: when the building is listed (its own row, or "B (CC1)" / "B Exit A"), its tenants go after every other result; otherwise the best tenant stands in for it and the rest go to the end (`collapseTenants`, `src/shared/src/placeRank.ts`).
 - `via` values are now `"direct"` | `"alias"` | `"ai"` | `"fuzzy"`. The PWA's search cache key is `&v=4`.
 
+**2.0 "Calm and big"** (backward compatible: two optional fields per row):
+- **Bilingual plate (M7 D4, AC 24)**: each result row may carry `zh` (official Chinese name) and `zhSource`: `"station"` (station table, e.g. "Bishan MRT Station" → "碧山"), `"zhdb"` (1.3 zh place DB, high + medium rows only, matched on the row's OneMap term or English name; colloquial names such as 四马路 are never plates), `"alias"` (curated single-place alias zh). Exact match after folding case/spacing/punctuation and OneMap's trailing code box "(NS17 / CC15)". No match → no `zh` (never machine-translated). Added after the OneMap cache, so the `search:v2:` key is unchanged; the PWA bumps its own cache key to `&v=5`. Fixture-mode rows get `zh` the same way. Shared code: `@howtogo/shared/plate` (Worker-only).
+- **QA-83 (AC 25)**: OneMap heritage markers ("H.S. of …", "… (Historic Site)") score −3 and always sort after every other row, whatever alias bonus they carry, and never get a `zh`.
+
 ## GET /api/route
 `?start=lat,lng&end=lat,lng&date=MM-DD-YYYY&time=HH:MM:SS&mode=TRANSIT|BUS|RAIL&maxWalkDistance=<0..5000>&numItineraries=<1..5>`
 - `date`/`time` default to now in Singapore time; `mode` defaults to TRANSIT; `numItineraries` to 3; `maxWalkDistance` omitted if absent.
@@ -90,6 +96,21 @@ LTA DataMall BusArrival v3 (own key; else via the `LTA_PROXY` service binding, s
 - `lat`/`lng` only when LTA reports a real position (not 0.0).
 - `fetchedAt`: when the Worker fetched LTA (show "updated x s ago"). Via the proxy: the proxy's `PolledAt` (if earlier), so its edge-cache age counts toward "stale".
 - Services sorted numerically (13, 162, 410W). Empty slots are dropped, so `next` has 0–3 entries.
+
+## GET /api/stops?codes=<code>[,<code>…]   (2.0, M7 D1)
+Sign-card data for bus stops from the daily LTA stop index. Never calls LTA on the request path.
+```json
+{"asOf":"2026-11-27T19:17:04.000Z","stops":[
+  {"code":"52009","name":"Toa Payoh Int","road":"Lor 6 Toa Payoh","services":["8","13","26","139","232","410W"]}
+]}
+```
+- `codes`: 1–12 distinct 5-digit codes, comma-separated (duplicates folded) → else `400 invalid_codes`. The PWA sends every boarding and alighting stop of the chosen itinerary **once** (`busStopCodes(it)` in `@howtogo/shared/signs`) and stores the body in the active trip (`trip.v1.signs`) for offline use.
+- `name` = LTA BusStops `Description` (the pole text); `road` = `RoadName` (left out when empty); `services` = distinct `ServiceNo` from BusRoutes for that stop, numeric order (8, 13, 139, 410W), left out when LTA lists none. Unknown codes are simply absent.
+- `asOf`: when the index was built; `null` with `stops: []` when there is no index yet (no `LTA_ACCOUNT_KEY`, before the first cron run). Every card then uses the M7 D1 missing rules.
+- `Cache-Control: private, max-age=86400` (`max-age=300` while there is no index). Shared rate-limit bucket.
+- Fixture mode: a SYNTHETIC index for the fixture trips' stops (52009, 50111, 54261, 54009), `X-Fixture: 1`, `no-store`.
+
+**Index build (Cron Trigger, `src/stops.ts`).** `wrangler.toml` `[triggers] crons = ["17 19 * * *", "47 19 * * *", "17 20 * * *"]` (03:17 / 03:47 / 04:17 SGT, top level and production). Each run (no-op in fixture mode, without `LTA_ACCOUNT_KEY`, or when today's Singapore-day build exists) pages DataMall `/BusStops?$skip=N` then `/BusRoutes?$skip=N` (500 rows/page, until a short page) with the AccountKey only, at most 40 pages per run (free-plan subrequest limit); an unfinished build is saved in `stops:v1:partial` (TTL 1 day) and the next run continues it. Done → `TOKEN_KV` `stops:v1` = `{asOf, stops:{code:[name, road, services[]]}}` and `stops:v1:meta` = `{asOf, day, count}` (2 writes/day). An upstream failure or an empty result never replaces the previous index. The `LTA_PROXY` binding is not used (its contract is bus arrival only). Logs: `stops_index_run <built|partial|fresh|no_key|error>`, `stops_index_built <count>`, upstream path + status on failure — no stop codes or request data. The parsed blob is kept in isolate memory for 1 h.
 
 ## GET /api/alerts
 LTA `TrainServiceAlerts` (API guide v6.11 §2.11), cached 60 s.
