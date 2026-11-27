@@ -212,7 +212,7 @@ test.describe('M7 §E Guidance + sign cards', () => {
         for (const z of t.match(/[一-鿿]{2,}(医院|站|窑|娜)/g) ?? []) expect([...allowedZh].some((a) => z.includes(a)), `invented zh "${z}"`).toBe(true);
         expect(t, 'no invented exit letter on a bus route').not.toMatch(/Exit [A-Z]\d?|[A-Z]\d? 出口/);
       }
-      await page.unroute('**/api/**');
+      // Keep the stubs routed: the next boot20 registers its own handler, which Playwright tries first (QA fix round).
     }
   });
 
@@ -257,6 +257,11 @@ test.describe('M7 §E Guidance + sign cards', () => {
     await expect(tid(page, STEP).first(), 'the NS → NE change is a transfer step').toHaveAttribute('data-kind', 'transfer');
     await expect(tid(page, 'instr')).toContainText('换车');
     await expect(page.locator('[data-testid=signcard][data-kind=change]')).toBeVisible();
+    // Director ruling (2.0 fix round): the change card replaces the boarding step and keeps 我上车了;
+    // there is no separate wait-train step after it.
+    await expect(tid(page, 'im-on'), 'the change card keeps 我上车了').toBeVisible();
+    await tid(page, 'next').click();
+    await expect(tid(page, STEP).first(), 'no separate wait-train step after the change').not.toHaveAttribute('data-kind', 'wait-train');
   });
 
   test('M7 AC 42 banners in guidance are one sentence inside the card; re-route says where to go', async ({ page }) => {

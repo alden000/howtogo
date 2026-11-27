@@ -3,6 +3,8 @@
  * checked at 360×740 and 390×844, text size 200 %, zh, light and dark:
  *   H-1 H12 arrival: 告诉美玲我到了 fits inside its button (no text over 你做得很好, not clipped).
  *   H-2 H6 get off next: 知道了 above the fold; the alert never breaks 下车 across lines; no clipped text.
+ *       Director ruling: at 360 @200 % a long stop name on the get-off card MAY wrap to two lines; it must not
+ *       be cut off (overflow check) or push 知道了 off screen (fold check). No one-line rule is asserted.
  *   H-3 H6b get off now: 知道了 above the fold; the stop's sign card stands out from the takeover (≥ 3 : 1).
  *   H-4 H5 wait bus: 我上车了 and 再说一遍 above the fold; no clipped text.
  * Expected on dev/2.0-int 276dec7+: FAIL (the 360 cases at least). Expected after the F1 fix round: PASS.
@@ -101,10 +103,11 @@ for (const w of [360, 390] as const)
       test.use({ viewport: VIEWPORTS[w] });
 
       test(`H-4 H5 wait bus: 我上车了 and 再说一遍 above the fold, no text overflow @${w} ${theme}`, async ({ page }) => {
-        await boot20(page, o);
+        // Demo mock with the live-arrival scenario (M3 AC 39): deterministic, unlike a racing live poll.
+        await boot20(page, { ...o, path: '/?demo=1&demoMs=100000&scn=bus:live', contacts: CONTACTS });
         await toGuide(page);
         await next(page, 'wait-bus');
-        await expect(await need(page, 'arrival-line')).toContainText(/139.*(实时|约)/); // the stubbed live arrival, not the "no time yet" state
+        await expect(tid(page, 'arrchip').first()).not.toHaveAttribute('data-state', 'nodata'); // a live time, not the "no time yet" state
         await page.waitForTimeout(300);
         await aboveFold(page, 'again');
         await aboveFold(page, 'im-on');
