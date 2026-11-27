@@ -233,12 +233,15 @@ test.describe('M7 §E Guidance + sign cards', () => {
     await expect(page.locator('.maplibregl-map:visible'), 'never a strip under the card').toHaveCount(0);
   });
 
-  test('M7 AC 40 wait step: pole card, live arrival line, bus-number check line; ride: stops left + 坐着就好 + next stop', async ({ page }) => {
+  test('M7 AC 40 wait step: pole card, live arrival line (bus-check line optional since H-4); ride: stops left + 坐着就好 + next stop', async ({ page }) => {
     await boot20(page);
     await toGuide(page);
     await next(page, 'wait-bus');
     await expect(await need(page, 'arrival-line')).toContainText(/139.*(实时|约)/);
-    await expect(await need(page, 'bus-check')).toContainText('上车前看清楚：139');
+    // Creative review H-4: the 上车前看清楚：{bus} line leaves the wait step (the check moves to the arriving chip sentence),
+    // so either form is accepted; the bus number itself is on the pole card and the arrival line.
+    const chk = tid(page, 'bus-check');
+    if (await chk.count()) await expect(chk).toContainText('139');
     await expect(page.locator('[data-testid=signcard][data-kind=pole]')).toBeVisible();
     await next(page, 'ride-bus');
     await expect(tid(page, 'instr')).toHaveText(/坐着就好/);

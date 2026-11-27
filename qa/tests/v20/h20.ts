@@ -12,8 +12,10 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { FIXTURES, FIXTURE_T0 } from '../../../src/shared/test/fixtures/index';
 import { busMrtTransfer } from './fixtures20';
+import { FIXED_CLOCK, pinClock, stubVoices, type VoiceSet } from '../../../src/web/e2e/stable';
 
-export const FIXED = new Date('2026-11-18T10:15:00+08:00'); // a Wednesday morning → 早上好 · 星期三
+/** QA-87: the shared pinned clock (src/web/e2e/stable.ts), a Wednesday morning → 早上好 · 星期三. */
+export const FIXED = FIXED_CLOCK;
 export const SIZES = { 85: 'small', 100: 'standard', 125: 'large', 150: 'xlarge', 200: 'xxlarge' } as const;
 export type Pct = keyof typeof SIZES;
 export const VIEWPORTS = { 360: { width: 360, height: 740 }, 390: { width: 390, height: 844 } } as const;
@@ -66,6 +68,8 @@ export interface Api20 {
   stops?: (u: URL) => Reply;
   alerts?: Reply;
   lifts?: Reply;
+  /** /api/bus-arrival (default: bus 139 in 4 min, live). */
+  bus?: (u: URL) => Reply;
 }
 /** Stub every /api call; returns the list of called paths (for "called once" / "not on the Home path" checks). */
 export async function api20(page: Page, o: Api20 = {}) {
@@ -83,7 +87,7 @@ export async function api20(page: Page, o: Api20 = {}) {
     if (p === '/api/stops') return send(o.stops ? o.stops(u) : { status: 200, body: STOPS_FULL });
     if (p === '/api/alerts') return send(o.alerts ?? { status: 200, body: { lines: [], asOf: FIXED.toISOString() } });
     if (p === '/api/lifts') return send(o.lifts ?? { status: 200, body: { stations: [] } });
-    if (p === '/api/bus-arrival') return send({ status: 200, body: { services: [{ no: '139', next: { mins: 4, live: true } }] } });
+    if (p === '/api/bus-arrival') return send(o.bus ? o.bus(u) : { status: 200, body: { services: [{ no: '139', next: { mins: 4, live: true } }] } });
     if (p === '/api/revgeocode') return send({ status: 200, body: { name: 'Toa Payoh Central', address: 'Toa Payoh Central Singapore 310177', postal: '310177', block: '177' } });
     if (p === '/api/health') return send({ status: 200, body: { ok: true } });
     return send({ status: 404 });
@@ -114,13 +118,16 @@ export interface Boot20 {
   whatsNew?: boolean;
   clock?: boolean;
   reducedMotion?: boolean;
+  /** QA-87: speechSynthesis voices (shared stub). Default zh + en, so the no-voice trip note never races a check; 'real' = the browser's own list. */
+  voices?: VoiceSet | 'real';
 }
 export const thirdParty: string[] = [];
 
 export async function boot20(page: Page, o: Boot20 = {}) {
   await page.route(/fonts\.(googleapis|gstatic)\.com|typekit|fontawesome|cdn\./, (r) => (thirdParty.push(r.request().url()), r.abort()));
   await page.route('https://www.onemap.gov.sg/**', (r) => r.fulfill({ status: 204 }));
-  if (o.clock !== false) await page.clock.setFixedTime(FIXED);
+  if (o.clock !== false) await pinClock(page, FIXED);
+  if (o.voices !== 'real') await stubVoices(page, o.voices ?? 'zh+en');
   if (o.reducedMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
   if (o.theme) await page.emulateMedia({ colorScheme: o.theme });
   const calls = await api20(page, o.api);

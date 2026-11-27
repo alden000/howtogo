@@ -8,6 +8,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { hermetic, onboarded } from './util';
+import { stableGuidance } from './stable';
 
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
 
@@ -16,6 +17,7 @@ const TTSH = { name: 'Tan Tock Seng Hospital', zh: '陈笃生医院', address: '
 
 async function toRoutes(page: Page, o: { lang?: 'zh' | 'en'; size?: 100 | 200; theme?: 'light' | 'dark'; scn?: string; reduce?: boolean } = {}) {
   await hermetic(page);
+  await stableGuidance(page); // QA-87: zh + en voices (no 1.5 s trip-note race), clock pinned ("HH:MM 到")
   if (o.theme) await page.emulateMedia({ colorScheme: o.theme, reducedMotion: o.reduce ? 'reduce' : 'no-preference' });
   await onboarded(page, { lang: o.lang ?? 'zh', textSize: o.size === 200 ? 'xxlarge' : 'standard', motion: 'off', theme: o.theme ?? 'light' });
   await page.addInitScript((to) => {

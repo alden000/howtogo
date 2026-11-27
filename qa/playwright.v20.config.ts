@@ -5,6 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.QA_V20_PORT ?? 4187);
 export default defineConfig({
   testDir: 'tests/v20',
+  testIgnore: /regression-m[45]\.spec\.ts$/, // need the real Worker: playwright.config.ts (gate step `regression`)
   outputDir: '.out/v20-results',
   timeout: 45_000,
   expect: { timeout: 5_000 },
