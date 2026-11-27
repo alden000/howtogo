@@ -17,7 +17,7 @@ import {
   type InstallContext,
   type InstallState,
 } from '../src/pwa/launch';
-import { initWhatsNew, WHATSNEW_KEY, whatsNew, whatsNewDue, whatsNewShown } from '../src/pwa/whatsnew';
+import { initWhatsNew, whatsNew, whatsNewDue, whatsNewShown } from '../src/pwa/whatsnew';
 import { setUpdateGuard, updateReady } from '../src/pwa/register';
 import { memoryKV } from '../src/state/storage';
 
@@ -149,31 +149,29 @@ describe('L4 install card timing (AC 26, 29)', () => {
   });
 });
 
-describe("L3 What's new (AC 21)", () => {
-  it('once after updating to 1.0.0; never below 1.0 or on a fresh install', () => {
-    expect(whatsNewDue('1.0.0', null, true)).toBe(true);
-    expect(whatsNewDue('1.0.0', 'seen', true)).toBe(false);
-    expect(whatsNewDue('0.4.0', null, true)).toBe(false);
-    expect(whatsNewDue('1.0.0', null, false)).toBe(false);
-    // 1.0.0-rc.1 is a 1.0 build: the sheet (and its 1.0 copy) shows for release candidates too.
-    expect(whatsNewDue('1.0.0-rc.1', null, true)).toBe(true);
-    expect(whatsNewDue('0.9.0-rc.1', null, true)).toBe(false);
+describe("L3 What's new 2.0 (M7 AC 64; was M5 AC 21)", () => {
+  it('once after updating; never on a fresh install or during a trip', () => {
+    expect(whatsNewDue({ seen: undefined, onboardedAtBoot: true })).toBe(true);
+    expect(whatsNewDue({ seen: '2.0', onboardedAtBoot: true })).toBe(false);
+    expect(whatsNewDue({ seen: undefined, onboardedAtBoot: false })).toBe(false);
+    expect(whatsNewDue({ seen: undefined, onboardedAtBoot: true, tripActive: true })).toBe(false);
   });
-  it('a fresh 1.0 install stamps the flag on its first run, so it never shows later', () => {
-    const kv = memoryKV();
-    initWhatsNew({ version: '1.0.0', onboarded: false, kv });
-    expect(kv.data[WHATSNEW_KEY]).toBe('fresh');
+  it('a fresh install stamps the flag on its first run, so it never shows later', () => {
+    const s: { seen?: string } = {};
+    initWhatsNew({ seen: s.seen, onboarded: false, setSeen: (v) => (s.seen = v) });
+    expect(s.seen).toBe('2.0');
     expect(whatsNew.value).toBe(false);
-    initWhatsNew({ version: '1.0.0', onboarded: true, kv });
+    initWhatsNew({ seen: s.seen, onboarded: true, setSeen: (v) => (s.seen = v) });
     expect(whatsNew.value).toBe(false);
   });
-  it('an updated device sees it once', () => {
-    const kv = memoryKV({ settings: '{}' });
-    initWhatsNew({ version: '1.0.0', onboarded: true, kv });
+  it('an updated device sees it once (a 1.x whatsnew.v1 "seen" does not count)', () => {
+    const s: { seen?: string } = {};
+    initWhatsNew({ seen: s.seen, onboarded: true, setSeen: (v) => (s.seen = v) });
     expect(whatsNew.value).toBe(true);
-    whatsNewShown(kv);
+    whatsNewShown();
+    expect(s.seen).toBe('2.0');
     expect(whatsNew.value).toBe(false);
-    initWhatsNew({ version: '1.0.0', onboarded: true, kv });
+    initWhatsNew({ seen: s.seen, onboarded: true, setSeen: (v) => (s.seen = v) });
     expect(whatsNew.value).toBe(false);
   });
 });

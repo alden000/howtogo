@@ -143,9 +143,15 @@ async function boot() {
   if (mig.ran.length) log(`storage:migrated ${mig.from}->${mig.to}`);
   else if (mig.newer) log('storage:newer');
   const store = createStore();
-  // M5 L3: What's new once after updating to 1.0.0 (a fresh 1.0 install never sees it). Mock/demo QA hooks:
-  // `?whatsnew=1` forces the sheet, `?upd=1` shows the update bar (no service worker in tests).
-  initWhatsNew({ version: APP_VERSION, onboarded: !!store.settings.peek().onboarded, force: mock && q.get('whatsnew') === '1' });
+  // 2.0 L3 (AC 64): What's new 2.0 once after updating (never on a fresh install, never during a trip). Mock/demo QA
+  // hooks: `?whatsnew=1` forces the sheet, `?upd=1` shows the update bar (no service worker in tests).
+  initWhatsNew({
+    seen: store.settings.peek().whatsNewSeen,
+    onboarded: !!store.settings.peek().onboarded,
+    tripActive: !!store.trip.peek() && store.trip.peek()?.phase !== 'arrived',
+    setSeen: (v) => store.updateSettings({ whatsNewSeen: v }),
+    force: mock && q.get('whatsnew') === '1',
+  });
   if (mock && q.get('upd') === '1') updateReady.value = true;
   // 1.2.2: size the stage to the really visible area (dvh can run under the nav bar in an installed PWA).
   installViewportHeight();

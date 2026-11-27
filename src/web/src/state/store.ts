@@ -41,6 +41,10 @@ export interface Settings {
   batterySaver: BatterySaverPref;
   /** M5 AC 40 发送匿名错误统计 / Send anonymous error counts (OQ3: on). Settings switch: UI round. */
   errorCounts: boolean;
+  /** 2.0 (schema 2, AC 26): the last search input mode; Search opens typing when she last typed. Absent = voice. */
+  searchMode?: 'voice' | 'typed';
+  /** 2.0 (schema 2, AC 64): "2.0" once the What's new 2.0 sheet was shown (or on a fresh 2.0 install). */
+  whatsNewSeen?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -96,7 +100,8 @@ function toRecent(v: unknown): RecentTrip | null {
   if (!isPlace(r.to)) return null;
   const date = typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : typeof r.at === 'number' ? sgDateOf(r.at) : null;
   if (!date) return null;
-  const pick = (p: Place): Place => ({ name: p.name, lat: p.lat, lng: p.lng, ...(p.address ? { address: p.address } : {}) });
+  // 2.0 (schema 2, D4): the bilingual plate's `zh` is kept (additive); pre-2.0 rows have none until chosen again.
+  const pick = (p: Place): Place => ({ name: p.name, lat: p.lat, lng: p.lng, ...(p.address ? { address: p.address } : {}), ...(typeof p.zh === 'string' && p.zh ? { zh: p.zh } : {}) });
   return {
     to: pick(r.to),
     ...(isPlace(r.from) ? { from: pick(r.from) } : {}),
@@ -198,6 +203,8 @@ export interface ActiveTrip {
   waypointAt?: number;
   /** Last write (resume diagnostics). */
   updatedAt?: number;
+  /** 2.0 (schema 2, D1/AC 44): the `/api/stops` body fetched once when the route was chosen (sign cards offline). */
+  signs?: { asOf: string | null; stops: { code: string; name: string; road?: string; services?: string[] }[] };
 }
 
 /** Stored recent trips (6d.9: max 10). Home shows up to HOME_RECENTS (M3 AC 34), H2 up to 5 destinations. */

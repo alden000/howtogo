@@ -9,6 +9,9 @@ export interface SearchResult {
   lng: number;
   /** 1.1: where the hit came from — typed text ("direct"), the alias table ("alias") or the Claude rewrite ("ai"). Absent in fixture mode / mock. */
   via?: 'direct' | 'alias' | 'ai' | 'fuzzy';
+  /** 2.0 D4 bilingual plate: official Chinese name from our data (never machine-translated), and where it came from. */
+  zh?: string;
+  zhSource?: 'station' | 'zhdb' | 'alias';
 }
 
 /**

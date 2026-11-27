@@ -9,7 +9,7 @@
  */
 import { signal, computed } from '@preact/signals';
 import { log } from '../log';
-import { matchRoute, ROOTS, STANDALONE, type RouteMatch } from './routes';
+import { deepLinkParent, matchRoute, ROOTS, STANDALONE, type RouteMatch } from './routes';
 
 export interface NavState {
   howtogo: 1;
@@ -44,6 +44,11 @@ export interface Router {
   /** Decide what Back onto the guard does (set by the app). */
   setGuard(fn: () => GuardAction): void;
   back(): void;
+  /**
+   * 2.0: step back `n` entries in one go (e.g. leave Search from voice confirm(3): its "不是" entries and the
+   * search entry), then run `then` (e.g. navigate onward with replace). n ≤ 0 runs `then` at once.
+   */
+  backBy(n: number, then?: () => void): void;
   dispose(): void;
 }
 
@@ -61,8 +66,12 @@ export function createRouter(win: Window = window): Router {
       h.pushState({ howtogo: 1, idx: 2 } satisfies NavState, '', GUIDE);
     } else if (!ROOTS.has(m.name) && !STANDALONE.has(m.name)) {
       const target = href();
-      h.replaceState({ howtogo: 1, idx: 0 } satisfies NavState, '', '/');
-      h.pushState({ howtogo: 1, idx: 1 } satisfies NavState, '', target);
+      // 2.0: a sub-screen gets its parent seeded too (H3a over H3, a Settings subpage over S, F1 pages over F1-lang).
+      const parent = deepLinkParent(m);
+      const chain = parent === '/welcome' ? [parent] : parent ? ['/', parent] : ['/'];
+      h.replaceState({ howtogo: 1, idx: 0 } satisfies NavState, '', chain[0]);
+      chain.slice(1).forEach((p, i) => h.pushState({ howtogo: 1, idx: i + 1 } satisfies NavState, '', p));
+      h.pushState({ howtogo: 1, idx: chain.length } satisfies NavState, '', target);
     } else {
       h.replaceState({ howtogo: 1, idx: 0 } satisfies NavState, '', href());
     }
@@ -180,6 +189,17 @@ export function createRouter(win: Window = window): Router {
         sync();
       }
       // At root: nothing (the platform may exit the app; the web cannot).
+    },
+    backBy(n, then) {
+      const k = Math.min(n, state.value.idx);
+      if (k <= 0) return then?.();
+      // Registered after onPop, so the router has synced to the landing entry before `then` runs.
+      const once = () => {
+        win.removeEventListener('popstate', once);
+        then?.();
+      };
+      win.addEventListener('popstate', once);
+      h.go(-k);
     },
     dispose() {
       win.removeEventListener('popstate', onPop);
