@@ -19,7 +19,7 @@ const startOf = (n: FixtureName): LatLng => ({ lat: raw(n).plan.from.lat, lng: r
 
 /** Searchable places (synthetic). `aliases` lets zh input match. */
 export const MOCK_PLACES: (SearchResult & { aliases: string[]; fixture: FixtureName; role: 'start' | 'end' })[] = [
-  { name: 'Tan Tock Seng Hospital', address: '11 Jalan Tan Tock Seng Singapore 308433', postal: '308433', ...endOf('toaPayohToTTSH'), aliases: ['陈笃生医院', 'ttsh'], fixture: 'toaPayohToTTSH', role: 'end' },
+  { name: 'Tan Tock Seng Hospital', zh: '陈笃生医院', address: '11 Jalan Tan Tock Seng Singapore 308433', postal: '308433', ...endOf('toaPayohToTTSH'), aliases: ['陈笃生医院', 'ttsh'], fixture: 'toaPayohToTTSH', role: 'end' },
   { name: 'Raffles Place MRT Station (NS26)', address: '5 Raffles Place Singapore 048618', postal: '048618', ...endOf('bishanToRafflesPlace'), aliases: ['莱佛士坊'], fixture: 'bishanToRafflesPlace', role: 'end' },
   { name: 'Toa Payoh Central', address: 'Toa Payoh Central Singapore 310177', postal: '310177', ...startOf('toaPayohToTTSH'), aliases: ['大巴窑'], fixture: 'toaPayohToTTSH', role: 'start' },
   { name: 'Bishan Street 13', address: 'Bishan Street 13 Singapore 570513', postal: '570513', ...startOf('bishanToRafflesPlace'), aliases: ['碧山'], fixture: 'bishanToRafflesPlace', role: 'start' },
@@ -183,6 +183,11 @@ export function createMockApi(opts: MockApiOptions = {}): Api {
               { line: 'NEL', station: 'NE12', stationName: 'Serangoon', liftId: 'B1L02', desc: 'Exit B Street level - Concourse' },
             ];
       return wait({ fetchedAt: new Date(now()).toISOString(), lifts }, 'lifts');
+    },
+    stops(codes) {
+      // 2.0 (M7 AC 44): the Worker's fixture index rows (SYNTHETIC service lists); `?scn=stops:none` = no index.
+      if (scenario('stops', 'full') === 'none') return wait({ asOf: null, stops: [] }, 'stops');
+      return import('./mockStops').then((m) => wait({ asOf: m.MOCK_STOPS_AS_OF, stops: m.MOCK_STOPS.filter((s) => codes.includes(s.code)) }, 'stops'));
     },
     setupCreate(ct) {
       if (scenario('setup', 'ok') === 'rate_limited') return fail('setup-create', 429, 'rate_limited', 60);

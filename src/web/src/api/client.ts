@@ -154,6 +154,9 @@ export function createHttpApi(opts: HttpApiOptions): Api {
     lifts() {
       return request('lifts', '/api/lifts');
     },
+    stops(codes) {
+      return request('stops', `/api/stops?codes=${codes.map(encodeURIComponent).join(',')}`);
+    },
     shareCreate(body) {
       return request('share-create', '/api/share', json('POST', body));
     },
