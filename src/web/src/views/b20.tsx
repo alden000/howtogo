@@ -42,10 +42,20 @@ export function signProps(
 
 // ------------------------------------------------------------------ timeline
 
-/** routesModel rows → RouteTimeline legs. Only the last walk names where it ends ("走 1 分钟到医院"). */
+/**
+ * routesModel rows → RouteTimeline legs. Only the last walk names where it ends ("走 1 分钟到医院").
+ * Review M-2: a train row straight after a train row (a change inside the gates, no walk leg) gets the change row
+ * first: "在 Dhoby Ghaut 换 [NE] 东北线".
+ */
 export function routeLegs(rows: readonly TimelineRow[], lang: UiLang, destName?: string): TimelineLeg[] {
   const out: TimelineLeg[] = [];
+  let prev: TimelineRow | undefined;
   for (const r of rows) {
+    if (r.kind === 'train' && prev?.kind === 'train') {
+      const name = lineName(r.line, toLang(lang));
+      out.push({ kind: 'change', at: prev.to, line: { code: r.line, colorToken: r.colorToken }, ...(name !== r.line ? { name } : {}) });
+    }
+    prev = r;
     if (r.kind === 'walk') out.push(r.toDest && destName ? { kind: 'walk', minutes: r.minutes, to: destName } : { kind: 'walk', minutes: r.minutes });
     else if (r.kind === 'bus') out.push({ kind: 'bus', bus: r.service, stops: r.stops });
     else if (r.kind === 'train') {

@@ -239,7 +239,11 @@ export function SharePill({ onOpen }: { onOpen: () => void }) {
 }
 
 
-/** H12 (6e.1): honest lines — "{fam}'s page shows you've arrived" when shared; otherwise a one-off WhatsApp "I've arrived". */
+/**
+ * H12 (6e.1): honest lines — "{fam}'s page shows you've arrived" when shared; otherwise a one-off WhatsApp "I've arrived".
+ * Review H-1: the 2.0 `.bt sec` button (label at the chrome cap --tc, min 56 px, grows with its label); the icon
+ * leaves at big text so the label never overflows the pill at 360 × 740 @ 200 %.
+ */
 export function ArrivedFamily({ shared, dest }: { shared: boolean; dest: string }) {
   const t = useT();
   const first = family.contacts.value[0] ?? null;
@@ -260,14 +264,14 @@ export function ArrivedFamily({ shared, dest }: { shared: boolean; dest: string 
   return (
     <button
       type="button"
-      class="btn btn-secondary"
+      class="bt sec b-arrtell"
       data-testid="arrived-tell"
       onClick={() => {
         openExternal(waUrl(t('arr_msg', { dest }), first));
         setTold(true);
       }}
     >
-      <Icon name="msg" />
+      <Icon name="msg" cls="x-big" />
       {first ? t('arr_tell', { fam: first.name }) : t('arr_tell_any')}
     </button>
   );

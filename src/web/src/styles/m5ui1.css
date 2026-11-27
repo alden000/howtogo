@@ -42,7 +42,7 @@
 .seg [role=radio] .tx small{display:block;font-weight:400;font-size:.9rem;line-height:1.35;word-break:normal;overflow-wrap:anywhere}
 
 /* L5 H5 leaf chip (in the step card's meta row; wraps under the step counter at 200 %), G1 caption line. */
-.pocket .saver{font-size:.85rem;margin:6px 0 0;color:#CFC3B5}
+.pocket .saver{font-size:.85rem;margin:6px 0 0;color:var(--c-ink-2)}
 @keyframes leafin{from{opacity:0}to{opacity:1}}
 /* 6f.11: at 85 % nothing but map attribution goes under the 14.5 px caption floor (the switch sub-lines). */
 :root[data-text-size="small"] .row .tx small{font-size:.85rem}

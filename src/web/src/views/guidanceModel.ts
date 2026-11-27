@@ -6,8 +6,9 @@
  * "+N"), the destination plate, the step action, and whether the heading arrow may show (compass reliable).
  * The 1.x helpers (notes, alerts, pocket text, map viewport) stay in `guideModel.ts`.
  */
-import type { Itinerary, Place, Step } from '@howtogo/shared';
-import { poleServices, stepSigns, stopsTable, type PoleServices, type Sign, type StopsResponse } from '@howtogo/shared/signs';
+import { prettyStopName, type Itinerary, type Place, type Step, type Stop } from '@howtogo/shared';
+import { stationForStop } from '@howtogo/shared/data';
+import { poleServices, stepSigns, stopsTable, type BusStopTable, type PoleServices, type Sign, type StopsResponse } from '@howtogo/shared/signs';
 import { isTrainChange, metresLeft, minutesLeft, walkMinutes } from './guideModel';
 
 /** BUILD-NOTES §2 step kinds (H5 table rows). */
@@ -20,7 +21,9 @@ export function stepKind(step: Step, legs: Itinerary['legs']): StepKind {
     case 'board_bus':
       return 'wait-bus';
     case 'board_train':
-      return 'wait-train';
+      // Review M-2: a direct rail→rail change (OneMap gives no walk leg, e.g. NS → NE at Dhoby Ghaut) is the change
+      // card, not a second "在月台等". The step keeps its 我上车了 action (it is still the boarding step).
+      return isRail(legs[step.legIndex - 1]?.mode) ? 'transfer' : 'wait-train';
     case 'ride_bus':
       return 'ride-bus';
     case 'ride_train':
@@ -39,6 +42,7 @@ export type StepAction = 'on_board' | 'got_off' | null;
 const ACTION: Record<StepKind, StepAction> = {
   walk: null, 'wait-bus': 'on_board', 'wait-train': 'on_board', 'ride-bus': 'got_off', 'ride-train': 'got_off', transfer: null, exit: null, 'last-walk': null,
 };
+const actionFor = (step: Step, kind: StepKind): StepAction => (step.kind === 'board_train' ? 'on_board' : ACTION[kind]);
 
 export interface StepCardModel {
   id: string;
@@ -116,7 +120,7 @@ function cardFor(step: Step, i: number, n: number, kind: StepKind, sign: Sign | 
     metres,
     minutes: walking ? (current && metres !== null ? walkMinutes(metres) : minutesLeft(step.durationS)) : null,
     stopsLeft: kind.startsWith('ride') ? (current && inp.stopsLeft != null ? inp.stopsLeft : step.stopCount || null) : null,
-    action: ACTION[kind],
+    action: actionFor(step, kind),
   };
   if (sign) {
     m.sign = sign;
@@ -136,4 +140,52 @@ export function guidanceModel(inp: GuidanceInput): GuidanceModel {
   const current = steps[inp.stepIndex] ?? null;
   const showHeading = !!current && WALK_KINDS.has(current.kind) && !!inp.compassReliable && !inp.reduceMotion && !inp.still && inp.heading != null;
   return { current, steps, showHeading, heading: showHeading ? inp.heading! : null, signsAsOf: inp.signs?.asOf ?? null };
+}
+
+// ------------------------------------------------------------------ ride: stop names and the stop list (M-4, M-5)
+
+/**
+ * Display name of a stop on a ride (review M-5, STYLE-GUIDE §1.2 rule 4 / T7), never OneMap's raw upper case:
+ *  - rail: the station table, "Braddell · 布莱德 NS18" (same parts as the platform sign card: en · zh code);
+ *  - bus: the LTA BusStops description from `trip.signs` ("Blk 190"), else OneMap's prettified name.
+ */
+export function stopLabel(stop: Pick<Stop, 'name' | 'displayName' | 'code' | 'id'>, rail: boolean, table?: BusStopTable, lineCode?: string): string {
+  if (rail) {
+    const st = stationForStop(stop);
+    if (st) {
+      const up = stop.code?.toUpperCase();
+      const code = up && st.codes.includes(up) ? up : ((lineCode && st.codes.find((c) => c.startsWith(lineCode))) ?? st.codes[0]);
+      return [st.en, st.zh ? `· ${st.zh}` : '', code ?? ''].filter(Boolean).join(' ');
+    }
+  } else {
+    const lta = stop.code ? table?.[stop.code]?.name?.trim() : undefined;
+    if (lta) return lta;
+  }
+  return prettyStopName(stop.displayName || stop.name || '');
+}
+
+/** One row of the ride stop list (H5 ride ★, max 5 rows). */
+export type RideRow =
+  | { kind: 'first'; name: string }
+  | { kind: 'passed'; n: number }
+  | { kind: 'now'; name: string; goal: boolean }
+  | { kind: 'more'; n: number }
+  | { kind: 'goal'; name: string };
+
+/**
+ * The vertical stop list (review M-4, prototype `ride-light-100`): the stop she got on at, "经过 {n} 站", "现在：{next}",
+ * "还有 {n} 站", her stop (saffron dot). `stopsLeft` counts her stop; unknown = the whole ride is still ahead.
+ */
+export function rideRows(boardName: string, stopNames: readonly string[], stopsLeft: number | null | undefined): RideRow[] {
+  const n = stopNames.length;
+  if (!n) return [];
+  const left = Math.min(n, Math.max(1, stopsLeft ?? n));
+  const passed = n - left;
+  const rows: RideRow[] = [];
+  if (boardName) rows.push({ kind: 'first', name: boardName });
+  if (passed > 0) rows.push({ kind: 'passed', n: passed });
+  rows.push({ kind: 'now', name: stopNames[passed]!, goal: left === 1 });
+  if (left > 2) rows.push({ kind: 'more', n: left - 2 });
+  if (left > 1) rows.push({ kind: 'goal', name: stopNames[n - 1]! });
+  return rows;
 }

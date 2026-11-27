@@ -8,6 +8,7 @@
  * Choosing an alternative only sets `plan.selected` (D2.5: the saved preference is not changed).
  */
 import type { Itinerary, Leg, Place, RankedItinerary, RoutePreference } from '@howtogo/shared';
+import { inferHeading } from '@howtogo/shared/data';
 import { pickRoute, type AltWhy, type BestWhy, type DropReason, type PickContext, type PickDelta, type PickPrefs } from '@howtogo/shared/pick-route';
 import type { Alerts, Lifts } from '../api/types';
 
@@ -65,6 +66,15 @@ export interface RoutesModel {
 const mins = (s: number) => Math.max(1, Math.round(s / 60));
 const rideStops = (l: Leg) => l.intermediateStops.length + 1;
 const stopName = (s: Leg['to']) => s.displayName || s.name;
+/**
+ * Review M-3: which way the train goes, for the timeline's "往 {towards} 方向" (the sign's English terminus, as on the
+ * platform card). OneMap's headsign first, else the engine's heading from the station codes; none for the CCL loop.
+ */
+function towardsOf(l: Leg): string | undefined {
+  if (l.headsign) return l.headsign;
+  const h = l.line ? inferHeading(l.line.code, l.from.code, l.to.code, l.startTime) : undefined;
+  return h?.kind === 'terminus' ? h.terminus.en : undefined;
+}
 
 /** Legs → timeline rows, then the arrival row with the destination plate (zh when stored, D4). */
 export function timelineRows(it: Itinerary, dest: Pick<Place, 'name' | 'zh'>): TimelineRow[] {
@@ -72,6 +82,7 @@ export function timelineRows(it: Itinerary, dest: Pick<Place, 'name' | 'zh'>): T
     const last = i === it.legs.length - 1;
     if (l.mode === 'walk') return { kind: 'walk', minutes: mins(l.durationS), metres: Math.round(l.distanceM), to: last ? dest.name : stopName(l.to), toDest: last };
     if (l.mode === 'bus') return { kind: 'bus', minutes: mins(l.durationS), service: l.route ?? '', stops: rideStops(l), to: stopName(l.to), ...(l.headsign ? { headsign: l.headsign } : {}) };
+    const towards = towardsOf(l);
     return {
       kind: 'train',
       minutes: mins(l.durationS),
@@ -80,7 +91,7 @@ export function timelineRows(it: Itinerary, dest: Pick<Place, 'name' | 'zh'>): T
       stops: rideStops(l),
       to: stopName(l.to),
       ...(l.to.code ? { toCode: l.to.code } : {}),
-      ...(l.headsign ? { headsign: l.headsign } : {}),
+      ...(towards ? { headsign: towards } : {}),
     };
   });
   rows.push({ kind: 'arrive', to: dest.name, ...(dest.zh ? { zh: dest.zh } : {}) });

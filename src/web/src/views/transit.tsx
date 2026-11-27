@@ -66,7 +66,10 @@ export function ArrivalChip({ stop, svc, active, compact = false }: { stop: stri
     if (prev.current.state !== c.state) {
       prev.current.state = c.state;
       log(`bus:chip ${c.state}`);
-      if (!compact) announce(c.state === 'here' ? t('arr_here') : c.state === 'nodata' ? t('arr_nodata') : '');
+      // QA-85: only announce when there is something to say. An empty announce() cleared the shared polite region and
+      // wiped the step-change announcement (wait-bus step: the chip's first fetch lands ~120 ms after the step change).
+      const said = c.state === 'here' ? t('arr_here') : c.state === 'nodata' ? t('arr_nodata') : '';
+      if (!compact && said) announce(said);
       // 6d.1: "here" = attention + voice once, monitored data only (AC 9)
       if (!compact && c.state === 'here' && c.first?.monitored && !prev.current.spoke) {
         prev.current.spoke = true;

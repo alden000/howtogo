@@ -62,6 +62,11 @@ export interface SpeakOptions {
 export interface SpeechApi {
   voices(): Promise<VoiceSupport>;
   /**
+   * Review M-1: the voice list once it is known (resolved once at app start), else null. The runtime reads it at trip
+   * start so the no-voice note is in the first paint of H5 and never pushes the step card down later.
+   */
+  known?(): VoiceSupport | null;
+  /**
    * `high` interrupts whatever is speaking; others queue. No-op while muted unless
    * `force` (a "say it again" tap is consent, AC 25). Resolves when the line has
    * been spoken (or could not be), so the runtime can run its own queue (AC 23).

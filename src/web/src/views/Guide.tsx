@@ -30,8 +30,9 @@ import { lazyView } from '../ui/lazy';
 
 /** AC 50 demo controls (`?demo=1` only), loaded on demand so guidance does not pull the trip sheets in. */
 const DemoControls = lazyView(() => import('./tripSheets').then((m) => m.DemoControls), { idle: false });
-import { alertCopy, nextStopName, pickNote, pocketText, stepActions, stepGroup, stopDots, walkMinutes, type NoteId } from './guideModel';
-import { guidanceModel, type StepCardModel } from './guidanceModel';
+import { alertCopy, pickNote, pocketText, stepActions, stepGroup, walkMinutes, type NoteId } from './guideModel';
+import { guidanceModel, rideRows, stopLabel, type RideRow, type StepCardModel } from './guidanceModel';
+import { stopsTable } from '@howtogo/shared/signs';
 import { hm, signProps } from './b20';
 import { SignCard } from '../ui/signCard';
 import { StepCard } from '../ui/stepCard';
@@ -268,7 +269,13 @@ function StepView(p: {
   const svc = cm.service ?? step.route ?? '';
   const lineRef = step.line ? { code: step.line.code, colorToken: step.line.colorToken } : null;
   const nextRide = legs.slice(step.legIndex + 1).find((l) => l.mode !== 'walk');
-  const nextLine = cm.sign && cm.sign.kind === 'station' && cm.sign.rideLine ? cm.sign.rideLine : nextRide?.line ? { code: nextRide.line.code, colorToken: nextRide.line.colorToken } : null;
+  // M-2: a direct rail→rail change is the boarding step itself (its own line is the one to change to).
+  const direct = step.kind === 'board_train';
+  const nextLine =
+    direct && lineRef ? lineRef
+    : cm.sign && cm.sign.kind === 'station' && cm.sign.rideLine ? cm.sign.rideLine
+    : nextRide?.line ? { code: nextRide.line.code, colorToken: nextRide.line.colorToken }
+    : null;
   const towards = typeof step.params.towards === 'string' && step.params.towards ? step.params.towards : undefined;
   const nb = (s: string | number) => <span class="nb">{s}</span>;
 
@@ -312,7 +319,8 @@ function StepView(p: {
     case 'transfer':
       if (nextLine) {
         short = fillParts(rraw(lang, 'g_transfer_s'), { line: <LineTag line={nextLine} /> });
-        long = tpl('g_transfer', { line: <LineTag line={nextLine} /> }, { line: lineName(nextLine.code, toLang(lang)) });
+        const nm = lineName(nextLine.code, toLang(lang));
+        long = tpl('g_transfer', { line: <LineTag line={nextLine} />, name: nm !== nextLine.code ? nm : '' }, { line: nextLine.code, name: nm !== nextLine.code ? nm : '' });
       }
       break;
     case 'exit':
@@ -337,6 +345,9 @@ function StepView(p: {
         </span>
       </>
     );
+  } else if (cm.kind === 'transfer' && direct) {
+    // No walk leg from OneMap: the walking time is unknown, so line 3 only says which signs to follow.
+    distance = nextLine ? <span class="x-big">{fillParts(rraw(lang, 'g_transfer_far_nt'), { line: <LineTag line={nextLine} /> })}</span> : null;
   } else if (cm.kind === 'transfer') {
     distance = nextLine ? (
       <>
@@ -369,6 +380,7 @@ function StepView(p: {
       body = signFor();
       break;
     case 'wait-bus':
+      // Review H-4: no separate "上车前看清楚" line; the check lives in the chip's arriving state (看清楚车头的号码，再上车。).
       body = (
         <>
           {svc && (
@@ -376,11 +388,6 @@ function StepView(p: {
               <span class="b-svc nb x-big">{fillParts(rraw(lang, 'g_bus_no'), { bus: <BusNo n={svc} /> })}</span>
               <ArrivalChip stop={step.fromCode} svc={svc} active={!ui.pocket} />
             </div>
-          )}
-          {svc && (
-            <p class="b-check" data-testid="bus-check">
-              {rt(lang, 'g_check', { bus: svc })}
-            </p>
           )}
           {signFor()}
         </>
@@ -391,19 +398,23 @@ function StepView(p: {
       break;
     case 'ride-bus':
     case 'ride-train': {
-      const next = p.mrt ? null : nextStopName(step, ui.stopsLeft);
-      const alight = step.stops?.[step.stops.length - 1]?.name ?? placeOf(step);
+      // M-5: display names (station table "Braddell · 布莱德 NS18", LTA "Blk 190"), never OneMap's upper case.
+      const rail = cm.kind === 'ride-train';
+      const table = stopsTable(trip.signs ?? null);
+      const lc = step.line?.code;
+      const names = (step.stops ?? []).map((s) => stopLabel(s, rail, table, lc));
+      const board = legs[step.legIndex]?.from;
+      const left = p.mrt ? p.mrt.stopsLeft : ui.stopsLeft;
+      const rows = rideRows(board ? stopLabel(board, rail, table, lc) : '', names, left);
+      const nowRow = rows.find((r) => r.kind === 'now');
+      const next = nowRow && nowRow.kind === 'now' ? nowRow.name : placeOf(step);
       body = (
         <>
           <p class="b-next kp" data-testid="next-stop">
-            {p.mrt ? rt(lang, 'g_no_loc') : rt(lang, 'g_next_stop', { p: next ?? alight })}
+            {p.mrt ? rt(lang, 'g_no_loc') : rt(lang, 'g_next_stop', { p: next })}
           </p>
           {!p.mrt && <p class="x-big b-tell">{rt(lang, 'g_tell')}</p>}
-          <div class={`stops b-stops${p.mrt ? ' est' : ''}`} aria-hidden="true">
-            {stopDots(step, p.mrt ? p.mrt.stopsLeft : ui.stopsLeft).map((d) => (
-              <i class={d} />
-            ))}
-          </div>
+          {rows.length > 0 && <RideList rows={rows} lang={lang} est={!!p.mrt} />}
         </>
       );
       break;
@@ -475,6 +486,28 @@ function StepView(p: {
     >
       {body}
     </StepCard>
+  );
+}
+
+/** M-4: the vertical stop list (max 5 rows; dropped at big text, where the count and the next stop stay). */
+function RideList({ rows, lang, est }: { rows: RideRow[]; lang: UiLang; est: boolean }) {
+  return (
+    <ol class={`b-sl x-big${est ? ' est' : ''}`} data-testid="ride-stops" aria-hidden="true">
+      {rows.map((r) => {
+        const cls = r.kind === 'first' || r.kind === 'passed' ? 'past' : r.kind === 'now' ? (r.goal ? 'now dest' : 'now') : r.kind === 'goal' ? 'dest' : '';
+        const text =
+          r.kind === 'passed' ? <span class="cap">{rt(lang, 'g_sl_passed', { n: r.n })}</span>
+          : r.kind === 'more' ? <span class="cap">{rt(lang, 'g_sl_more', { n: r.n })}</span>
+          : r.kind === 'now' ? <span class="kp">{rt(lang, 'g_sl_now', { p: r.name })}</span>
+          : <span class="kp" lang="en">{r.name}</span>;
+        return (
+          <li class={cls} data-row={r.kind}>
+            <span class="d" />
+            {text}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -594,9 +627,9 @@ function NativeNote({ id, onNoVoiceOff }: { id: NoteId; onNoVoiceOff: () => void
     <div class="tripnote m6n" role="status" data-testid="trip-note" data-note={id}>
       <Icon name="mute" />
       <div class="tx">
-        <b>{L('c1_note')}</b>
+        <b>{keepWords(L('c1_note'))}</b>
         <button type="button" class="btn-quiet linkish" data-testid="no-voice-add" onClick={() => void platform.device?.openSettings('tts-install')}>
-          {L('c1_add')}
+          {keepWords(L('c1_add'))}
         </button>
       </div>
       <button type="button" class="iconbtn x" data-testid="trip-note-close" aria-label={L('ok_sr')} onClick={onNoVoiceOff}>
@@ -604,6 +637,12 @@ function NativeNote({ id, onNoVoiceOff }: { id: NoteId; onNoVoiceOff: () => void
       </button>
     </div>
   );
+}
+
+/** Review M-1: the voice words never break inside (中文语 / 音); the rest of the sentence wraps normally. */
+const KEEP = /(中文语音|英文语音|Chinese voice|English voice)/;
+function keepWords(s: string): ComponentChildren {
+  return s.split(KEEP).map((p, i) => (i % 2 ? <span class="nb">{p}</span> : p));
 }
 
 function TripNote({ id, trip, t, onNoVoiceOff }: { id: NoteId; trip: ActiveTrip; t: TFn; onNoVoiceOff: () => void }) {
@@ -629,11 +668,11 @@ function TripNote({ id, trip, t, onNoVoiceOff }: { id: NoteId; trip: ActiveTrip;
     <div class="tripnote" role="status" data-testid="trip-note" data-note={id}>
       <Icon name={n.icon} />
       <div class="tx">
-        <b>{title}</b>
+        <b>{keepWords(title)}</b>
         {line && <span>{line}</span>}
         {id === 'novoice' && (
           <button type="button" class="btn-quiet linkish" data-testid="no-voice" onClick={() => router.openSheet('voice-help')}>
-            {t('novoice_how')}
+            {keepWords(t('novoice_how'))}
           </button>
         )}
       </div>
@@ -694,10 +733,13 @@ function GetOffAlert({ alert, cm, lang, t, onAgain }: { alert: AlertState; cm: S
           {!now && <p class="b-ahero">{lineText}</p>}
           <div data-testid="getoff-sign">
             {sp ? (
-              <SignCard {...sp} leadText={rt(lang, 'g_see_out')} />
+              <>
+                <SeeOut lang={lang} />
+                <SignCard {...sp} inv lead={false} />
+              </>
             ) : (
               <>
-                <p class="see">{rt(lang, 'g_see_out')}</p>
+                <SeeOut lang={lang} />
                 <p class="b-signtext">{alert.code && alert.mode === 'train' ? t('sign_train_code', { s: alert.sign ?? alert.stop, code: alert.code }) : t(c.sign, { s: alert.sign ?? alert.stop })}</p>
               </>
             )}
@@ -720,6 +762,18 @@ function GetOffAlert({ alert, cm, lang, t, onAgain }: { alert: AlertState; cm: S
         {`${t(c.title)}。${t(c.line)}`}
       </div>
     </section>
+  );
+}
+
+/** H6 / H6b caption: 窗外会看到这个牌子： (big text: 窗外会看到：, review H-2b); the long form stays for screen readers. */
+function SeeOut({ lang }: { lang: UiLang }) {
+  return (
+    <p class="see b-seeout">
+      <span class="sr-big">{rt(lang, 'g_see_out')}</span>
+      <span class="only-big" aria-hidden="true">
+        {rt(lang, 'g_see_out_s')}
+      </span>
+    </p>
   );
 }
 

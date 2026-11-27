@@ -46,17 +46,17 @@
 .tripnote>svg.i{width:28px;height:28px;flex:none}
 .tripnote .tx{flex:1 1 0;min-width:0}
 .tripnote b{display:block;font-size:.9rem;line-height:1.3}
-.tripnote span{display:block;font-size:.85rem;color:var(--c-ink-2)}
+.tripnote .tx>span{display:block;font-size:.85rem;color:var(--c-ink-2)}
 .tripnote .bacts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
 .tripnote .bacts .btn{flex:1 1 8rem;min-height:var(--tap);font-size:.95rem;padding:8px 12px}
 .tripnote .btn-danger-outline{background:var(--c-surface)}
 .tripnote .x{width:var(--tap);padding:0;flex:none;box-shadow:none;background:transparent}
-.tripnote .linkish{display:block;padding:0;font-size:.85rem;text-align:left}
+.tripnote .linkish{display:block;padding:0;font-size:.85rem;text-align:left;color:var(--c-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .btn-danger-outline{min-height:var(--tap);border:2px solid var(--c-danger);color:var(--c-danger);background:transparent;font-size:1rem;text-decoration:none}
 /* step actions (6c.7) */
 /* F7: action labels stay on one line at 100 % (rows wrap as a whole); 200 % keeps full-width rows. */
-/* G1 pocket view (6c.2): dark only, scoped dark tokens */
-.pocket{--c-ink-2:#CFC3B5;--c-primary:#FF9466;--c-focus:#F6EEE4;position:absolute;inset:0;z-index:8;background:var(--c-pocket);color:var(--c-ink-2);display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top) + 48px) var(--s-5) calc(env(safe-area-inset-bottom) + 24px);overflow-y:auto;animation:fadeIn var(--d-slow) linear both;cursor:pointer}
+/* G1 pocket view (6c.2): dark only, scoped v2 dark tokens (QA-84: STYLE-GUIDE v2.0 §1.1 dark ink-2 / primary / focus) */
+.pocket{--c-ink-2:#CFC6BA;--c-primary:#F0A585;--c-focus:#F2ECE3;position:absolute;inset:0;z-index:8;background:var(--c-pocket);color:var(--c-ink-2);display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top) + 48px) var(--s-5) calc(env(safe-area-inset-bottom) + 24px);overflow-y:auto;animation:fadeIn var(--d-slow) linear both;cursor:pointer}
 .pocket .glyph{width:160px;height:160px;color:var(--c-primary);flex:none;margin-top:auto}
 .pocket .glyph svg{width:100%;height:100%;stroke-width:1.6}
 .pocket .line{font-size:1.5rem;font-weight:600;line-height:1.2;margin:24px 0 0;text-wrap:balance;overflow-wrap:anywhere}
@@ -97,7 +97,7 @@
 .addr{flex:1;display:flex;flex-direction:column;padding:0 var(--s-5) var(--s-5);overflow-y:auto}
 .addr .lines{font-size:2.1rem;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .addr .postal{display:inline-block;max-width:100%;overflow-wrap:anywhere;margin-top:6px;padding:4px 14px;border-radius:10px;background:#FFD23F;font-size:2.1rem;font-weight:600}
-.addr .zh{font-size:1.3rem;font-weight:600;color:#4A4038}
+.addr .zh{font-size:1.3rem;font-weight:600;color:#4D463E}
 .stoplist{list-style:none;margin:var(--s-4) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--s-3)}
 .stoplist li{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:var(--r-m);background:var(--c-surface);box-shadow:var(--e-1)}
 .stoplist .head{display:flex;gap:12px;align-items:center}
