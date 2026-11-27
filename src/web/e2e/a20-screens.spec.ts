@@ -169,7 +169,8 @@ const SCENES: Scene[] = [
     frame: 'H1',
     state: 'placemenu',
     go: async (page) => {
-      await page.getByTestId('place-edit-0').click();
+      // M-6: no 改 button on the row any more; the menu is the long-press (contextmenu) shortcut.
+      await page.getByTestId('place-row-0').click({ button: 'right' });
       await expect(page.getByTestId('sheet-placemenu')).toBeVisible();
     },
   },
