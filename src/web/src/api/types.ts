@@ -168,6 +168,12 @@ export interface LiveConnection {
 }
 
 /** The whole client surface. Implemented by the HTTP client and by the mock API. */
+/** `/api/stops` body (same shape as `@howtogo/shared/signs` StopsResponse). */
+export interface StopsBody {
+  asOf: string | null;
+  stops: { code: string; name: string; road?: string; services?: string[] }[];
+}
+
 export interface Api {
   search(q: string, signal?: AbortSignal, opts?: SearchOptions): Promise<SearchResults>;
   /** Raw OneMap body (normalise with `normalizeOneMapPlan`). */
@@ -178,6 +184,8 @@ export interface Api {
   busArrival(stop: string, service?: string): Promise<BusArrival>;
   alerts(): Promise<Alerts>;
   lifts(): Promise<Lifts>;
+  /** 2.0 (M7 AC 44): LTA stop index rows for the trip's bus stops (`/api/stops?codes=`, 1–12 codes). */
+  stops?(codes: string[]): Promise<StopsBody>;
   shareCreate(body: ShareCreateBody): Promise<ShareCreated>;
   sharePut(id: string, ownerToken: string, body: SharePut): Promise<void>;
   shareGet(id: string): Promise<ShareState>;

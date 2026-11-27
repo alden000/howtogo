@@ -19,7 +19,7 @@ import { lazyView } from './ui/lazy';
 // (main.tsx), not at idle. The Help sheet stays in the entry: it must open offline even before the service
 // worker has precached the lazy chunks.
 export const Search = lazyView(() => import('./views/Search').then((m) => m.Search));
-const EndTripSheet = lazyView(() => import('./views/sheets').then((m) => m.EndTripSheet));
+const BSheets = lazyView(() => import('./views/sheets').then((m) => m.BSheets));
 const Routes = lazyView(() => import('./views/Routes').then((m) => m.Routes));
 const TripDetail = lazyView(() => import('./views/TripDetail').then((m) => m.TripDetail));
 const Guide = lazyView(() => import('./views/Guide').then((m) => m.Guide));
@@ -37,14 +37,12 @@ const HomeSheet = lazyView(() => settings().then((m) => m.HomeSheet));
 const InstallSheet = lazyView(() => settings().then((m) => m.InstallSheet));
 const NameSheet = lazyView(() => settings().then((m) => m.NameSheet));
 const ReportSheet = lazyView(() => settings().then((m) => m.ReportSheet));
-const RoutePrefsSheet = lazyView(() => settings().then((m) => m.RoutePrefsSheet));
 const SettingsScreen = lazyView(() => settings().then((m) => m.SettingsScreen), { name: 'settings' });
 const locSheets = () => import('./views/LocationSheets');
 const LocDeniedSheet = lazyView(() => locSheets().then((m) => m.LocDeniedSheet));
 const LocExplainSheet = lazyView(() => locSheets().then((m) => m.LocExplainSheet));
 const JourneyBuilder = lazyView(() => import('./views/Journey').then((m) => m.JourneyBuilder));
 const tripSheets = () => import('./views/tripSheets');
-const AllStepsSheet = lazyView(() => tripSheets().then((m) => m.AllStepsSheet));
 const EndFirstSheet = lazyView(() => tripSheets().then((m) => m.EndFirstSheet));
 const DriverSheet = lazyView(() => tripSheets().then((m) => m.DriverSheet));
 const DwellSheet = lazyView(() => tripSheets().then((m) => m.DwellSheet));
@@ -191,8 +189,6 @@ export function App() {
       view = <Search />;
       break;
     case 'routes':
-    // 2.0 H3a Other ways: the Routes round draws it from routesModel(); until then the 1.x list.
-    case 'routes_other':
       view = <Routes />;
       break;
     case 'trip':
@@ -239,6 +235,9 @@ export function App() {
     // ── 2.0 round A (Home + Search) route cases: add below, keep this line ──
 
     // ── 2.0 round B (Routes + Guidance) route cases: add below, keep this line ──
+    case 'routes_other':
+      view = <Routes />;
+      break;
 
     // ── 2.0 round C (Help, Driver, Viewer, Settings, other) route cases: add below, keep this line ──
 
@@ -271,7 +270,7 @@ export function App() {
         )}
         {view}
       </div>
-      {sheet === 'end-trip' && <EndTripSheet />}
+      {sheet === 'end-trip' && <BSheets />}
       {/* G6 from H3/H3a 就走这条 (2.0 starts guidance directly); Trip detail draws its own. */}
       {sheet === 'end-first' && r.name !== 'trip' && <EndFirstSheet onGo={confirmPendingStart} />}
       {sheet === 'help' && <HelpSheet />}
@@ -280,7 +279,6 @@ export function App() {
       {sheet === 'lta-notice' && <LtaNoticeSheet />}
       {sheet === 'delete-all' && <DeleteAllSheet />}
       {sheet === 'dis-offer' && <DisruptionOfferSheet />}
-      {sheet === 'all-steps' && <AllStepsSheet />}
       {sheet === 'driver' && <DriverSheet />}
       {sheet === 'voice-help' && <VoiceHelpSheet />}
       {sheet === 'stale-trip' && <StaleSheet />}
@@ -308,13 +306,13 @@ export function App() {
       {sheet === 'install' && <InstallSheet />}
       {sheet === 'report' && <ReportSheet />}
       {sheet === 'battery' && <BatterySheet />}
-      {sheet === 'route-prefs' && <RoutePrefsSheet />}
       {sheet === 'whatsnew' && <WhatsNewSheet />}
       {sheet === 'install-guide' && <InstallGuideSheet />}
       {sheet === 'iab-help' && <IabHelpSheet />}
       {/* ── 2.0 round A (Home + Search) sheets: add below, keep this line ── */}
 
       {/* ── 2.0 round B (Routes + Guidance) sheets: add below, keep this line ── */}
+      {(sheet === 'all-steps' || sheet === 'route-prefs' || sheet === 'map') && <BSheets />}
 
       {/* ── 2.0 round C (Help, Driver, Viewer, Settings, other) sheets: add below, keep this line ── */}
 
