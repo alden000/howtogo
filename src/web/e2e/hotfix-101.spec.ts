@@ -1,4 +1,5 @@
 /**
+ * 2.0 integration: re-pointed at the 2.0 map view (H3 看地图); the 1.x H4 card baselines are retired.
  * Hotfix 1.0.1 (owner bug): the H4 route map must show the WHOLE journey on load. With a long N-S itinerary
  * (Seletar -> Novena, ~11 km) every route vertex has to project inside the map card, clear of the OneMap
  * attribution (bottom-left) and the 56 px locate button (bottom-right), which must not overlap each other.
@@ -50,11 +51,13 @@ async function toTrip(page: Page, textSize: 'standard' | 'xxlarge', theme: 'ligh
   await page.clock.setFixedTime(FIXED);
   await onboarded(page, { lang: 'en', theme, textSize, motion: 'on' });
   await page.goto('/');
-  await page.getByTestId('to-field').click();
+  await page.getByTestId('home-type').click();
   await page.getByTestId('search-input').fill('tan tock');
   await page.getByTestId('search-result-0').click();
-  await page.getByTestId('route-option-0').click();
-  await expect(page.getByTestId('step-list')).toBeVisible();
+  await expect(page.getByTestId('route-card')).toBeVisible();
+  // 2.0: the full-route map is H3 看地图 → map view (M, overview).
+  await page.getByTestId('routes-map').click();
+  await expect(page.getByTestId('map-view')).toBeVisible();
   await expect(page.getByTestId('map-recentre')).toBeVisible({ timeout: 15_000 });
   await expect.poll(async () => (await logOf(page)).some((l) => l.startsWith('map:fit')), { timeout: 15_000 }).toBe(true);
 }
@@ -84,7 +87,7 @@ const overlap = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.to
 
 for (const width of [390, 412])
   for (const textSize of ['standard', 'xxlarge'] as const)
-    test(`H4 long trip at ${width} px, ${textSize === 'standard' ? 100 : 200} % text: every route vertex inside the map, clear of attribution + locate`, async ({ page }) => {
+    test(`M map view (from H3) long trip at ${width} px, ${textSize === 'standard' ? 100 : 200} % text: every route vertex inside the map, clear of attribution + locate`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 839 });
       await toTrip(page, textSize);
       await expect.poll(async () => (await measure(page)).settled, { timeout: 15_000 }).toBe(true);
@@ -102,13 +105,6 @@ for (const width of [390, 412])
       expect(m.locate.bottom - m.locate.top).toBeGreaterThanOrEqual(56);
       await expect(page.locator('.mapbox .attribhost .credit')).toContainText('Singapore Land Authority');
       expect(await logOf(page)).toContain('map:fit all');
-      // The owner's setup (412 px, dark, en): the card with the attribution bottom-left and locate bottom-right (canvas masked).
-      if (width === 412 && textSize === 'standard') {
-        await page.addStyleTag({ content: '.mapbox .maplibregl-canvas { visibility: hidden !important }' });
-        await expect(page.getByTestId('map-box')).toHaveScreenshot('H4-mapcard-dark-100-en.png', { mask: [page.locator('[data-testid=map-box] img')] });
-        await page.addStyleTag({ content: '.mapbox .maplibregl-canvas { visibility: visible !important }' });
-      }
-
       // 1.1 C1-A: the compact credit is about 160 x 35 px at every text size (px, does not follow --ts).
       expect(m.attrib.right - m.attrib.left).toBeLessThanOrEqual(200);
       expect(m.attrib.bottom - m.attrib.top).toBeLessThanOrEqual(40);
@@ -116,23 +112,4 @@ for (const width of [390, 412])
       expect(m.h - m.attrib.bottom).toBeGreaterThanOrEqual(11);
       expect(await page.locator('.mapbox .attribhost a, .mapbox .attribhost button').count()).toBe(0);
 
-      // Bigger map: refitted to the new size, still the whole trip.
-      await page.getByTestId('toggle-map').click();
-      await expect.poll(async () => {
-        const b = await measure(page);
-        const out = b.pts.filter((p) => !inside(p.x, p.y, { left: 0, top: 0, right: b.w, bottom: b.h }));
-        return `settled=${b.settled} tall=${b.h > m.h * 1.4} outside=${out.length}`;
-      }, { timeout: 15_000 }).toBe('settled=true tall=true outside=0');
-    });
-
-// 1.1 C1-A baselines (STYLE-GUIDE 6g.1): the H4 overview card with the credit bottom-left and the locate button
-// bottom-right, light/dark x 100/200 % at 390 px (canvas hidden; the logo masked as in every baseline).
-for (const theme of ['light', 'dark'] as const)
-  for (const textSize of ['standard', 'xxlarge'] as const)
-    test(`C1-A-card-${theme}-${textSize === 'standard' ? 100 : 200}-en`, async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await toTrip(page, textSize, theme);
-      await expect(page.getByTestId('map-credit')).toHaveText('OneMap © contributors, Singapore Land Authority');
-      await page.addStyleTag({ content: '.mapbox .maplibregl-canvas { visibility: hidden !important }' });
-      await expect(page.getByTestId('map-box')).toHaveScreenshot(`C1-A-card-${theme}-${textSize === 'standard' ? 100 : 200}-en.png`, { mask: [page.locator('[data-testid=map-box] img')] });
     });

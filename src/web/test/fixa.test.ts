@@ -20,10 +20,10 @@ const railIt = (): Itinerary => {
 };
 
 describe('QA-47 version', () => {
-  it('APP_VERSION matches src/web/package.json and is 2.0.0-dev', () => {
+  it('APP_VERSION matches src/web/package.json and is 2.0.0-rc.1', () => {
     const pkg = JSON.parse(pkgRaw) as { version: string };
     expect(APP_VERSION).toBe(pkg.version);
-    expect(APP_VERSION).toBe('2.0.0-dev');
+    expect(APP_VERSION).toBe('2.0.0-rc.1');
   });
 });
 
