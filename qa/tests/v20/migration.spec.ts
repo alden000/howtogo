@@ -47,13 +47,15 @@ export const V13 = {
 const seedOf = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
 
 /** Every 1.3 value must still be there, unchanged (2.0 may only ADD fields). */
-async function intact(page: Page, seed: Record<string, unknown>) {
+async function intact(page: Page, seed: Record<string, unknown>, skipRecentTo?: string) {
   for (const [k, v] of Object.entries(seed)) {
     if (k === 'schema') continue;
     const now = typeof v === 'string' ? await ls(page, k) : await lsJSON(page, k);
     if (typeof v === 'string') expect(now, k).toBe(v);
     else {
-      const want = JSON.parse(JSON.stringify(v));
+      let want = JSON.parse(JSON.stringify(v));
+      // A trip started in 1.3 itself rewrites that destination's recent (normalizeRecents dedupes by place): not migration.
+      if (k === 'recents.v2' && skipRecentTo) want = want.filter((r: { to: { name: string } }) => r.to.name !== skipRecentTo);
       // Arrays (recents, contacts): every seeded entry is still there, unchanged (a trip started in the test may add one).
       if (Array.isArray(want)) expect(now, `${k} intact (additive only)`).toEqual(expect.arrayContaining(want.map((w: object) => expect.objectContaining(w))));
       else expect(now, `${k} intact (additive only)`).toMatchObject(want);
@@ -165,6 +167,7 @@ test.describe('M7 AC 63 two-build upgrade / downgrade (1.3.0 ↔ 2.0)', () => {
     await expect(page.getByTestId('guide')).toBeVisible();
     await page.getByTestId('step-next').click();
     const before = await page.evaluate(() => JSON.parse(localStorage.getItem('howtogo.trip.v1')!));
+    const recentsBefore = await lsJSON(page, 'recents.v2'); // as 1.3.0 left them (its Start rewrote the TTSH recent)
     root = D20; // deploy 2.0
     await page.reload();
     await need(page, STEP);
@@ -174,7 +177,9 @@ test.describe('M7 AC 63 two-build upgrade / downgrade (1.3.0 ↔ 2.0)', () => {
     expect(after.guidance.stepIndex ?? after.guidance.current).toBe(before.guidance.stepIndex ?? before.guidance.current);
     await expect(tid(page, 'update-banner')).toHaveCount(0);
     await expect(tid(page, 'sheet-whatsnew'), 'never during a trip').toHaveCount(0);
-    await intact(page, { ...V13, settings: { ...V13.settings, lang: 'zh', textSize: 'standard', motion: 'on' } });
+    await intact(page, { ...V13, settings: { ...V13.settings, lang: 'zh', textSize: 'standard', motion: 'on' } }, TTSH.name);
+    // 2.0's resume writes no recent: the list is exactly what 1.3.0 left.
+    expect(await lsJSON(page, 'recents.v2'), 'recents unchanged by the 2.0 resume').toEqual(recentsBefore);
     await ctx.close();
   });
 

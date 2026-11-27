@@ -261,7 +261,7 @@ test.describe('M7 §E Guidance + sign cards', () => {
     await toGuide(page);
     const note = tid(page, 'trip-note');
     if (await note.count()) {
-      const inCard = await note.first().evaluate((e) => !!e.closest('[data-testid=stepfull],[data-testid=stepcard]'));
+      const inCard = await note.first().evaluate((e) => !!e.closest('[data-testid=stepcard]'));
       expect(inCard, 'trip note inside the card').toBe(true);
     }
     const bnr = page.locator('[data-testid=banner]:visible');
@@ -289,6 +289,11 @@ test.describe('M7 §E Guidance + sign cards', () => {
     expect(stopsCalls[0]).toMatch(/50111/);
     // The reply may land just after the trip starts (fetchSigns retries the write): poll the stored trip.
     await expect.poll(async () => (await lsJSON<{ signs?: { stops: unknown[] } }>(page, 'trip.v1'))?.signs?.stops?.length, { timeout: 8000 }).toBe(2);
+    // Offline reload needs the SW to control the page first (precache done), else the reload hits the network.
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) await page.reload(); // no clients.claim on first install
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15_000 }).toBe(true);
+    await need(page, STEP);
     await context.setOffline(true);
     await page.reload();
     await need(page, STEP);

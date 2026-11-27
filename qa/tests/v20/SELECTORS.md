@@ -11,7 +11,7 @@ Rules:
 - Sheets use kit `<Sheet id>` → `sheet-{id}`, close `sheet-close` (UI contract §4). The ids below are the `id` to pass.
 - Big-text: `html[data-text-size=xlarge|xxlarge]` (contract §3). Tests set text size through `howtogo.settings.textSize` (`small|standard|large|xlarge|xxlarge`).
 - Disabled controls use `aria-disabled="true"` and a second line `需要网络` / `Needs internet` (never greyed below AAA).
-- From the UI contract (already built, **frozen**): `back`, `bar-help`, `end`, `stepfull` (or `stepcard` once round B renames it; tests accept both), `again`, `prev`, `next`, `pocket`, `signcard` + `data-kind`, `timeline`, `answer-yes`, `answer-no`, `answer-more`, `banner`, `compass`, `sheet-{id}`, `sheet-close`.
+- From the UI contract (already built, **frozen**): `back`, `bar-help`, `end`, `stepcard` (the shared StepCard; `stepfull` is gone since the 2.0 integration), `again`, `prev`, `next`, `pocket`, `signcard` + `data-kind`, `timeline`, `answer-yes`, `answer-no`, `answer-more`, `banner`, `compass`, `sheet-{id}`, `sheet-close`.
 
 ## Shared / every screen
 | testid | Element | Notes |
@@ -54,7 +54,7 @@ Rules:
 | `voice-error` | state panel, `data-kind="nohear|nomatch|nomic|offline"`; buttons `search-say-again` (kept), `search-type-instead` |
 | `search-heard` | 你说：“…” (kept); `search-change` 改一改 |
 | `confirm-title` | 是这里吗？ / 你是不是要找这个？ — the `h1` |
-| `answer-card` | the answer card (`.answer`, role=group) |
+| `answer-card` | the one shared answer card (`ui/AnswerCard`, `.answer`, role=group); Search renders it |
 | `answer-yes` / `answer-no` / `answer-more` | 对，去这里 · 不是，看下一个 · 还有 N 个差不多的地方 (contract) |
 | `search-count` | count line (还有 {n} 个… / 这是最后一个了) |
 | `voice-end` | "没有别的了" panel: `voice-end-again` 再说一次 · `voice-end-all` 看全部 {n} 个 · `search-type-instead` |
@@ -86,7 +86,7 @@ Rules:
 ## Guidance (H5, H6, H6b, H11, H12, G1, M), round B
 | testid | Element |
 |---|---|
-| `stepfull` / `stepcard` | step card (contract), `data-kind` = step kind — **always set**: the 1.x bottom-sheet card also has `stepcard`, tests tell them apart by `data-kind` |
+| `stepcard` | the one shared step card (`ui/StepCard`), `data-kind` = step kind — **always set**; inside: `step-no`, `instr`, `step-distance` |
 | `step-no` | 第 1 步，共 4 步 (tap → all steps) |
 | `instr` | the instruction |
 | `step-distance` | 还有 120 米 · 2 分钟 / 还有 4 站 |

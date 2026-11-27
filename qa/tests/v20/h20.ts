@@ -21,8 +21,8 @@ export const VIEWPORTS = { 360: { width: 360, height: 740 }, 390: { width: 390, 
 /** One testid (or several alternatives, comma-joined) → a locator. */
 export const tid = (page: Page | Locator, id: string) =>
   (page as Page).locator(id.split(',').map((s) => `[data-testid="${s.trim()}"]`).join(','));
-/** The step card: round B may rename `stepfull` → `stepcard` (UI contract §4). */
-export const STEP = 'stepfull,stepcard';
+/** The step card: one shared StepCard, testid `stepcard` (2.0 integration; `stepfull` is gone). */
+export const STEP = 'stepcard';
 
 /** Wait for a 2.0 element; a timeout reads as "the 2.0 screen is not built yet". */
 export async function need(page: Page, id: string, timeout = 6000): Promise<Locator> {
