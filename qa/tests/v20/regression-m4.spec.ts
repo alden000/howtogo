@@ -142,9 +142,9 @@ test('reg M4 AC 25: 51st viewer of one link sees "看的人太多了，请稍后
   const s = await apiShare(ctx);
   const sockets: WebSocket[] = [];
   for (let i = 0; i < 50; i++) sockets.push(new WebSocket(`ws://127.0.0.1:${QA_WORKER_PORT}/api/share/${s.id}/live`));
-  await new Promise((r) => setTimeout(r, 2500));
-  const open = sockets.filter((w) => w.readyState === 1).length;
-  expect(open, 'Worker accepted 50 viewers').toBe(50);
+  // QA-92: poll instead of a fixed 2.5 s wait. Under host load workerd needs longer to accept 50 sockets
+  // (21/50 open after 2.5 s in the rc.2 gate; 3/3 pass alone).
+  await expect.poll(() => sockets.filter((w) => w.readyState === 1).length, { message: 'Worker accepted 50 viewers', timeout: 15_000 }).toBe(50);
   const f = await family(browser, s.viewPath);
   await expect(f.page.getByText('看的人太多了')).toBeVisible({ timeout: 10_000 });
   sockets.forEach((w) => w.close());
