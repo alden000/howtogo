@@ -357,3 +357,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-27 — OWNER DECISION: redesign direction B "Calm and big" → release 2.0 (web first, no APK)
 - Defaults accepted: voice search = one place at a time ("是这里吗？"); typed search = a 3-row list. C's bilingual place plate (zh name + sign English + code box) used for place names (fixes QA-80). The seal and saffron stay. Lexend (OFL) self-hosted.
 - Plan: Creative full B frame set (STYLE-GUIDE v2.0, every screen + state) ‖ PM M7 "2.0 Calm & big" requirements (ACs, parity, QA scope) ‖ Dev engine (sign-card data: stop name/code/services + MRT exits; single-route pick honouring prefs; one-at-a-time search state machine) → UI rounds in 3 parallel worktrees (Home+Search | Routes+Guidance | Help/Driver/Viewer/Settings/other) → Creative review → QA gate → live. Folds in QA-83 (Historic Site ranking), QA-78 (My places UX). Owner offered a mid-build senior test on the preview.
+
+## 2026-11-27 — M7 spec (pm/2.0-spec f5fc150): 80 ACs (69 Must), 36-row parity table
+- Rulings on PM OQs: straight cut-over to 2.0 (no flag, no old-look toggle); Lexend only; pole card ≤ 6 services then "+N"; after 3 voice "不是" show the list; sign card default at every size; QA-78 split (78b = Settings LCP). Owner-only, asked at the preview milestone: (a) a senior test before production (recommended, PM says required); (b) LTA key on the preview Worker (the preview is in fixture mode; sign data from fixtures is enough for the preview test, so default = not needed).
+- Estimate ≈ 14.5–17.5 h wall clock.
