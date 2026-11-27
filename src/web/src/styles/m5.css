@@ -44,4 +44,3 @@ span.neednet{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:.9
 span.neednet .i{width:16px;height:16px;flex:none}
 .btn-primary span.neednet{color:inherit;justify-content:center}
 .btn-secondary span.neednet{justify-content:center}
-.btn .btnlbl{display:flex;flex-direction:column;align-items:center;min-width:0}

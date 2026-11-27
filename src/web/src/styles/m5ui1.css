@@ -32,9 +32,6 @@
 .omline span{flex:1 1 10rem;min-width:0}
 
 /* L7 error-counts row: switch row, sub-line, then "Details" as its own target. */
-.swrow{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-1)}
-.swrow .swsub{margin:0;padding:0 16px;color:var(--c-ink-2)}
-.swrow .inlink{margin-left:16px}
 
 /* L5 battery saver sheet: stacked radio options with a sub-line. */
 .seg [role=radio]{text-align:left;justify-content:flex-start}
@@ -45,11 +42,7 @@
 .seg [role=radio] .tx small{display:block;font-weight:400;font-size:.9rem;line-height:1.35;word-break:normal;overflow-wrap:anywhere}
 
 /* L5 H5 leaf chip (in the step card's meta row; wraps under the step counter at 200 %), G1 caption line. */
-.leafchip{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:4px 10px;border-radius:var(--r-s);background:var(--c-surface-2);color:var(--c-ink);font-size:.9rem;font-weight:600}
-.leafchip svg.i{width:18px;height:18px;flex:none}
-:root[data-text-size="xxlarge"] .leafchip,:root[data-text-size="xlarge"] .leafchip{flex-basis:100%;margin-left:0;width:fit-content}
 .pocket .saver{font-size:.85rem;margin:6px 0 0;color:#CFC3B5}
-@media (prefers-reduced-motion:no-preference){:root:not(.rm) .leafchip.fadein{animation:leafin 280ms ease-out}}
 @keyframes leafin{from{opacity:0}to{opacity:1}}
 /* 6f.11: at 85 % nothing but map attribution goes under the 14.5 px caption floor (the switch sub-lines). */
 :root[data-text-size="small"] .row .tx small{font-size:.85rem}
@@ -59,6 +52,5 @@
 /* 2.0 (22 px base): the value drops under the label when both don't fit. */
 .row[data-testid=row-clear]{flex-wrap:wrap}
 .row[data-testid=row-clear] .tx{flex:1 1 auto}
-.swrow .inlink{min-width:var(--tap)}
 /* Creative M5 review fix 10: the About seal is 72 px (6f.2). */
 .wordmark.wm72 svg{width:72px;height:72px}
