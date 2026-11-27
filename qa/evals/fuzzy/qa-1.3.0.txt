@@ -1,0 +1,51 @@
+QA 1.3.0 fuzzy eval (independent re-run, 2026-11-27)
+look-alike tables: curated 289 pairs, research 32; test-derived pairs (zh-typos look-alike cases) 32; curated pairs that are test pairs 30; research pairs not also curated 3
+
+A. shipped tables (zh-typos.json, 144 + 1 control)
+top-1 138/144 = 95.8 %; top-3 138/144 = 95.8 %
+  same_sound: top-3 62/65 = 95.4 %
+  near_sound: top-3 42/45 = 93.3 %
+  lookalike: top-3 34/34 = 100.0 %
+  misses (6): 巴杀→巴刹, 巴巴→峇峇, 综合诊疗处→综合诊疗所, 生林大厦→森林大厦, 实乞叻→实乞纳, 武疑士→武吉士
+
+B. without LOOKALIKE_RESEARCH (32 research pairs removed)
+top-1 135/144 = 93.8 %; top-3 135/144 = 93.8 %
+  same_sound: top-3 62/65 = 95.4 %
+  near_sound: top-3 42/45 = 93.3 %
+  lookalike: top-3 31/34 = 91.2 %
+  misses (9): 巴杀→巴刹, 巴巴→峇峇, 综合诊疗处→综合诊疗所, 生林大厦→森林大厦, 实乞叻→实乞纳, 武疑士→武吉士, 大巳窑→大巴窑, 宏茂轿→宏茂桥, 老巴利→老巴刹
+
+C. without every test-derived look-alike pair (curated + research): no leakage
+top-1 114/144 = 79.2 %; top-3 114/144 = 79.2 %
+  same_sound: top-3 62/65 = 95.4 %
+  near_sound: top-3 42/45 = 93.3 %
+  lookalike: top-3 10/34 = 29.4 %
+  misses (30): 巴杀→巴刹, 巴巴→峇峇, 综合诊疗处→综合诊疗所, 生林大厦→森林大厦, 实乞叻→实乞纳, 武疑士→武吉士, 大巳窑→大巴窑, 大巴窖→大巴窑, 天福官→天福宫, 斗母官→斗母宫, 百利官→百利宫, 鸟节路→乌节路, 元兰→兀兰, 几兰→兀兰, 巴耶利岑→巴耶利峇, 祭厝港→蔡厝港, 宏戊桥→宏茂桥, 宏茂轿→宏茂桥, 匆洛→勿洛, 裕廓东→裕廊东, 谈滨尼→淡滨尼, 金文秦→金文泰, 芽宠→芽笼, 加泠→加冷, 丹戒巴葛→丹戎巴葛, 文札→文礼, 邱德拨→邱德拔, 后巷→后港, 综合诊疔所→综合诊疗所, 老巴利→老巴刹
+
+D. QA held-out 20 (shipped tables)
+held-out top-1 20/20, top-3 20/20  (same_sound 5/5, near_sound 5/5, lookalike 5/5, english 3/3, mixed 2/2)
+  #1  必山 → want 碧山  | top-3: 碧山/Bishan MRT Station [same_sound]; 碧山巴士转换站/Bishan Bus Interchange [same_sound]; 碧山民众俱乐部/Bishan Community Club [same_sound]
+  #1  亿顺 → want 义顺  | top-3: 义顺/Yishun MRT Station [same_sound]; 义顺社区医院/Yishun Community Hospital [same_sound]; 义顺综合诊疗所/Yishun Polyclinic [same_sound]
+  #1  厚港 → want 后港  | top-3: 后港/Hougang MRT Station [same_sound]; 后港中心巴士转换站/Hougang Central Bus Interchange [same_sound]; 后港综合诊疗所/Hougang Polyclinic [same_sound]
+  #1  纽车水 → want 牛车水  | top-3: 牛车水/Chinatown MRT Station [same_sound]; 牛车水民众俱乐部/Kreta Ayer Community Club [same_sound]
+  #1  彰宜机场 → want 樟宜机场  | top-3: 樟宜机场/Changi Airport Terminal 1 [same_sound]
+  #1  斯龙岗 → want 实龙岗  | top-3: 实龙岗/Serangoon MRT Station [near_sound]; 实龙岗巴士转换站/Serangoon Bus Interchange [near_sound]; 实龙岗综合诊疗所/Serangoon Polyclinic [near_sound]
+  #1  武吉资马 → want 武吉知马  | top-3: 武吉知马/Bukit Timah [near_sound]; 武吉知马自然保护区/Bukit Timah Nature Reserve [near_sound]; 武吉知马路/Bukit Timah Road [near_sound]
+  #1  森港 → want 盛港  | top-3: 盛港/Sengkang MRT Station [near_sound]; 盛港综合医院/Sengkang General Hospital [near_sound]; 盛港社区医院/Sengkang Community Hospital [near_sound]
+  #1  裕兰东 → want 裕廊东  | top-3: 裕廊东/Jurong East MRT Station [near_sound]; 裕廊东巴士转换站/Jurong East Bus Interchange [near_sound]; 裕廊东体育场/Jurong East Stadium [near_sound]
+  #1  兀南 → want 兀兰  | top-3: 兀兰/Woodlands MRT Station [near_sound]; 兀兰综合诊疗所/Woodlands Polyclinic [near_sound]; 兀兰北地铁站/Woodlands North MRT Station [near_sound]
+  #1  碧出 → want 碧山  | top-3: 碧山/Bishan MRT Station [lookalike]; 碧山巴士转换站/Bishan Bus Interchange [lookalike]; 碧山民众俱乐部/Bishan Community Club [lookalike]
+  #1  午车水 → want 牛车水  | top-3: 牛车水/Chinatown MRT Station [lookalike]; 牛车水民众俱乐部/Kreta Ayer Community Club [lookalike]
+  #1  车海岸 → want 东海岸  | top-3: 东海岸公园/East Coast Park [lookalike]; 东海岸上段巴士终站/Upper East Coast Bus Terminal [lookalike]; 东海岸路/East Coast Road [lookalike]
+  #1  太巴窑 → want 大巴窑  | top-3: 大巴窑/Toa Payoh MRT Station [lookalike]; 大巴窑综合诊疗所/Toa Payoh Polyclinic [lookalike]; 大巴窑巴士转换站/Toa Payoh Bus Interchange [lookalike]
+  #1  买龙岗 → want 实龙岗  | top-3: 实龙岗/Serangoon MRT Station [lookalike]; 实龙岗巴士转换站/Serangoon Bus Interchange [lookalike]; 实龙岗综合诊疗所/Serangoon Polyclinic [lookalike]
+  #1  Tampnies → want Tampines MRT Station  | top-3: Tampines MRT Station [spelling]
+  #1  Bishna → want Bishan MRT Station  | top-3: Bishan MRT Station [spelling]
+  #1  Ang Mo Kio Polyclnic → want Ang Mo Kio Polyclinic  | top-3: 宏茂桥综合诊疗所/Ang Mo Kio Polyclinic [spelling]
+  #1  kk一院 → want kk医院  | top-3: 竹脚妇幼医院/KK Women's and Children's Hospital [same_sound]
+  #1  去Jurng East站 → want Jurong East MRT Station  | top-3: Jurong East MRT Station [spelling]
+
+D2. QA held-out 20 (tables as in C)
+held-out top-1 20/20, top-3 20/20  (same_sound 5/5, near_sound 5/5, lookalike 5/5, english 3/3, mixed 2/2)
+
+E. held-out targets typed exactly: 0 get a suggestion (want 0)

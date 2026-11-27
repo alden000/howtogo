@@ -25,8 +25,15 @@ const row = (b: string) => {
 const ROWS: Record<string, string[]> = {
   'plaza singapura': ['PLAZA SINGAPURA', 'PLAZA SINGAPURA (CARPARK)', 'DHOBY GHAUT MRT STATION EXIT B'],
   'dhoby ghaut mrt station': ['BLOOD BANK DHOBY GHAUT MRT STATION', 'CITY BALLET ACADEMY DHOBY GHAUT MRT STATION', 'CONVERGE STUDIOS DHOBY GHAUT MRT STATION', 'DAO DAO DHOBY GHAUT MRT STATION', 'DHOBY GHAUT MRT STATION (CC1)', 'DHOBY GHAUT MRT STATION (NE6)', 'DHOBY GHAUT MRT STATION (NS24)', 'DHOBY GHAUT MRT STATION EXIT A', 'DHOBY GHAUT MRT STATION EXIT B', 'INNERSENSE DHOBY GHAUT MRT STATION', 'DHOBY GHAUT GREEN'],
+  // QA 1.3.0 gate: live-shaped rows (v121.spec.ts) for the no-hijack and 四马路 checks
+  'ang mo kio hub': ['AMK HUB', 'AMK HUB (CARPARK)', 'COOLKIDZ LEARNING HUB'],
+  'kwan im thong hood cho temple': ['KWAN IM THONG HOOD CHO TEMPLE'],
+  'bencoolen mrt station': ['BENCOOLEN MRT STATION (DT21)', 'BENCOOLEN MRT STATION EXIT A'],
   // a typo OneMap does not know
   tampenis: [],
+  // the mock otherwise invents a place named after the query, which then leads as an exact OneMap name
+  sgh: [],
+  'hong mao qiao zong he zhen liao suo': [],
   'an wei ni ya shan yi yuan': [],
 };
 
@@ -147,4 +154,97 @@ test('nonsense text: no fuzzy suggestion (the assist decides, as before)', async
   const body = await worker('没有这个地方', true);
   expect(body.suggestions).toBeUndefined();
   expect(body.results.some((r) => r.via === 'fuzzy')).toBe(false);
+});
+
+// ---------------- QA 1.3.0 gate extensions (2026-11-27) ----------------
+// Director 2026-11-24 scope: fuzzy only as "Did you mean", never auto-routed; exact hits never shown as a
+// suggestion; whole-token alias matching (no hijack); low-confidence DB entries unused.
+
+const EXACT = ['碧山', '四马路', '中央医院', '宏茂桥综合诊疗所', '樟宜机场', '牛车水', '義順', 'Bishan', 'Tampines', 'Lucky Plaza', 'SGH', 'Plaza Singapura', 'Ang Mo Kio Hub', 'Singapore General Hospital'];
+test(`exact hits (${EXACT.length}: zh DB, dialect, trad, curated, English) never get a fuzzy suggestion or "Did you mean"`, async () => {
+  for (const q of EXACT) {
+    const body = await worker(q, true);
+    expect(body.suggestions, q).toBeUndefined();
+    expect(body.didYouMean, q).toBe(false);
+    expect(body.results.some((r) => r.via === 'fuzzy'), q).toBe(false);
+    expect(body.results.length, q).toBeGreaterThan(0);
+  }
+});
+
+for (const [q, want, via] of [
+  ['Plaza Singapura', 'Plaza Singapura', 'direct'],
+  ['SGH', 'Singapore General Hospital', 'alias'],
+  ['Ang Mo Kio Hub', 'AMK Hub', 'direct'],
+  ['四马路', 'Kwan Im Thong Hood Cho Temple', 'alias'],
+] as const)
+  test(`still direct under 1.3: "${q}" → ${want} is result 0 (${via}), no suggestion`, async ({ page }) => {
+    const body = await worker(q, true);
+    expect(body.results[0], JSON.stringify(body.results.slice(0, 3))).toMatchObject({ name: want, via });
+    expect(body.didYouMean).toBe(false);
+    await workerApi(page, 'zh');
+    await page.getByTestId('search-input').fill(q);
+    await expect(page.getByTestId('search-result-0')).toContainText(want);
+    await expect(page.getByTestId('search-didyoumean')).toHaveCount(0);
+  });
+
+for (const q of ['宏茂乔', 'tampenis'] as const)
+  test(`fuzzy never auto-navigates: "${q}" stays on Search with the suggestion in "Did you mean" only, no route request`, async ({ page }) => {
+    const routeCalls: string[] = [];
+    page.on('request', (r) => {
+      if (new URL(r.url()).pathname === '/api/route') routeCalls.push(r.url());
+    });
+    await workerApi(page, q === 'tampenis' ? 'en' : 'zh');
+    const before = page.url();
+    await page.getByTestId('search-input').fill(q);
+    await expect(page.getByTestId('search-didyoumean')).toBeVisible();
+    await expect(page.getByTestId('search-results')).toHaveCount(0); // not listed as a found place
+    await page.waitForTimeout(1500);
+    expect(page.url()).toBe(before);
+    await expect(page.getByTestId('search-input')).toBeVisible();
+    expect(routeCalls).toEqual([]);
+    // Only an explicit tap picks it.
+    await page.getByTestId('search-dym-0').click();
+    await expect(page).toHaveURL(/\/routes/);
+  });
+
+test('QA-79: Dhoby Ghaut MRT Station — station rows first, the 4 tenant rows last', async () => {
+  const body = await worker('Dhoby Ghaut MRT Station', true);
+  const names = body.results.map((r) => r.name);
+  test.info().annotations.push({ type: 'order', description: names.join(' | ') });
+  const tenant = (n: string) => /^(Blood Bank|City Ballet Academy|Converge Studios|Dao Dao|Innersense) /.test(n);
+  expect(names[0]).toMatch(/^Dhoby Ghaut MRT Station/);
+  const first = names.findIndex(tenant);
+  expect(first, 'some tenant may be cut by the 10-row limit, but none before the station rows').toBeGreaterThanOrEqual(5);
+  expect(names.slice(first).every(tenant)).toBe(true);
+});
+
+test('zh name from the alias shows in results: en UI "宏茂桥综合诊疗所" → means-line with the zh name + Ang Mo Kio Polyclinic', async ({ page }) => {
+  const body = await worker('宏茂桥综合诊疗所', true);
+  expect(body.alias).toMatchObject({ zh: '宏茂桥综合诊疗所', en: 'Ang Mo Kio Polyclinic' });
+  await workerApi(page, 'en');
+  await page.getByTestId('search-input').fill('宏茂桥综合诊疗所');
+  await expect(page.getByTestId('search-result-0')).toContainText('Ang Mo Kio Polyclinic');
+  await expect(page.getByTestId('search-alias-line')).toContainText('Ang Mo Kio Polyclinic');
+});
+
+test('zh name from the alias shows in results: zh UI pinyin "hong mao qiao zong he zhen liao suo" → means-line shows 宏茂桥综合诊疗所', async ({ page }) => {
+  await workerApi(page, 'zh');
+  await page.getByTestId('search-input').fill('hong mao qiao zong he zhen liao suo');
+  await expect(page.getByTestId('search-result-0')).toContainText('Ang Mo Kio Polyclinic');
+  await expect(page.getByTestId('search-alias-line')).toContainText('宏茂桥综合诊疗所');
+});
+
+test('fuzzy suggestion carries its zh name in the API ("宏茂乔" → zh 宏茂桥)', async () => {
+  const body = await worker('宏茂乔', true);
+  expect(body.suggestions?.[0]).toMatchObject({ zh: '宏茂桥', kind: 'same_sound' });
+});
+
+// QA-80 (S3, open): the PWA "你是不是要找：" list renders only the OneMap English row names; the suggestion's zh
+// name (in the API since 1.3) is not shown. test.fail = documents the gap; it turns red when the UI shows it.
+test('QA-80 known gap: zh UI "Did you mean" for 宏茂乔 shows the zh name 宏茂桥', async ({ page }) => {
+  test.fail(true, 'QA-80: zh name of a fuzzy suggestion not rendered in the Did you mean list');
+  await workerApi(page, 'zh');
+  await page.getByTestId('search-input').fill('宏茂乔');
+  await expect(page.getByTestId('search-didyoumean')).toBeVisible();
+  await expect(page.getByTestId('search-didyoumean')).toContainText('宏茂桥', { timeout: 3000 });
 });

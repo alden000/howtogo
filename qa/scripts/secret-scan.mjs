@@ -22,7 +22,7 @@ const rules = [
 const ASSIGN = /\b(ONEMAP_EMAIL|ONEMAP_PASSWORD|LTA_ACCOUNT_KEY|ANTHROPIC_API_KEY|password|passwd|api[_-]?key|account[_-]?key|secret|access[_-]?token)\b["']?\s*[:=]\s*["']([^"'\s]{6,})["']/gi;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // Reviewed test-only dummy values (Worker vitest bindings). Adding to this list needs QA review.
-const KNOWN_TEST_VALUES = new Set(['s3cret-pass', 'lta-test-key']);
+const KNOWN_TEST_VALUES = new Set(['s3cret-pass', 'lta-test-key', 'sk-ant-test-not-a-real-key']); // QA 1.3.0: the fake Claude key of the worker tests (QA-81)
 const findings = [];
 function walk(dir, inDist) {
   for (const n of readdirSync(dir)) {
