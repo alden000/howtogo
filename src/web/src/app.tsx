@@ -3,7 +3,6 @@
  * Screens follow creative/STYLE-GUIDE.md frames (H1–H4, H13); Guide/Share/Viewer/Help are
  * still shell placeholders (M2/M4).
  */
-import { online } from './api/offline';
 import { sampleMode } from './state/sample';
 import { useServices, useT } from './context';
 import { helpShare } from './state/helpShare';
@@ -67,7 +66,6 @@ const SetupImport = lazyView(() => familyViews().then((m) => m.SetupImport));
 const SetupStart = lazyView(() => familyViews().then((m) => m.SetupStart));
 // M5 UI-2: L3 What's new, L4b picture guide, L4d iOS in-app-browser help (6f.3, 6f.4).
 const launchViews = () => import('./views/launch');
-const WhatsNewSheet = lazyView(() => launchViews().then((m) => m.WhatsNewSheet));
 const InstallGuideSheet = lazyView(() => launchViews().then((m) => m.InstallGuideSheet));
 const IabHelpSheet = lazyView(() => launchViews().then((m) => m.IabHelpSheet));
 // M6 (6h): native-only frames (idle: false — the web build never needs them).
@@ -76,6 +74,12 @@ const m6 = <K extends keyof Awaited<ReturnType<typeof m6Views>>>(k: K) => lazyVi
 const LocExplainNative = m6('LocExplainNative');
 // 2.0 screen rounds: lazy views (docs/process/2.0-ui-contract.md §6).
 // ── 2.0 round A (Home + Search) lazy views: add below, keep this line ──
+// 2.0 F1 is lazy again (M7 AC 66 Home ≤ 100 KB; the Lighthouse LCP gate is on `/`, not the first run).
+const Welcome = lazyView(() => import('./views/Welcome').then((m) => m.Welcome));
+const homeSheets = () => import('./views/homeSheets');
+const WhatsNew20Sheet = lazyView(() => homeSheets().then((m) => m.WhatsNewSheet));
+const PlaceMenuSheet = lazyView(() => homeSheets().then((m) => m.PlaceMenuSheet));
+const MicHowSheet = lazyView(() => homeSheets().then((m) => m.MicHowSheet));
 
 // ── 2.0 round B (Routes + Guidance) lazy views: add below, keep this line ──
 
@@ -97,9 +101,6 @@ const SAMPLE_SCREENS = new Set(['home', 'search', 'routes']);
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { ghost } from './ui/ghost';
 import { connectivityToasts } from './ui/toasts';
-// QA-58 (AC 2): F1 is in the entry again — as a lazy chunk it added a request wave before the first-run LCP.
-// Room in the 100 KB Home budget came from the trip-tile helpers (now lazy, main.tsx).
-import { Welcome } from './views/Welcome';
 import { confirmPendingStart } from './trip/startFlow';
 
 export function App() {
@@ -258,11 +259,6 @@ export function App() {
       <div class="ghosts" />
       <IconSprite />
       <div class={prev.current.dir === 'none' ? 'screen' : `screen enter-${prev.current.dir}`} key={r.path} data-screen={r.name}>
-        {!online.value && r.name === 'home' && (
-          <p class="note" role="status" data-testid="offline-notice">
-            {t('offline_notice')}
-          </p>
-        )}
         {sampleMode.value && SAMPLE_SCREENS.has(r.name) && (
           <p class="note sample" role="note" data-testid="sample-banner">
             <Icon name="info" />
@@ -309,10 +305,12 @@ export function App() {
       {sheet === 'report' && <ReportSheet />}
       {sheet === 'battery' && <BatterySheet />}
       {sheet === 'route-prefs' && <RoutePrefsSheet />}
-      {sheet === 'whatsnew' && <WhatsNewSheet />}
       {sheet === 'install-guide' && <InstallGuideSheet />}
       {sheet === 'iab-help' && <IabHelpSheet />}
       {/* ── 2.0 round A (Home + Search) sheets: add below, keep this line ── */}
+      {sheet === 'whatsnew' && <WhatsNew20Sheet />}
+      {sheet === 'place-menu' && <PlaceMenuSheet />}
+      {sheet === 'mic-how' && <MicHowSheet />}
 
       {/* ── 2.0 round B (Routes + Guidance) sheets: add below, keep this line ── */}
 
