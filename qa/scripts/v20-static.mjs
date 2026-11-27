@@ -40,14 +40,19 @@ try {
   ok('AC 1 1.x hex set', false, 'git tag v1.3.0 not found');
 }
 const guide = readFileSync(join(ROOT, 'creative/STYLE-GUIDE.md'), 'utf8');
-const allowed = new Set([...hexes(guide), '#9A3412', '#FBF5EC', '#FFD23F', '#23201B', '#F6F2EA', '#FFFFFF', '#FFF', '#000', '#000000']);
+// STYLE-GUIDE v2.0 §1.1: "Transit line colours (official) — archive §1.1 table, unchanged": the official line hexes stay.
+const archive = readFileSync(join(ROOT, 'creative/archive/STYLE-GUIDE-v1.7.md'), 'utf8');
+const lineHexes = [...archive.matchAll(/^\| `line-[a-z]+`[^|]*\| `(#[0-9A-Fa-f]{6})`/gm)].map((m) => m[1].toUpperCase());
+const allowed = new Set([...hexes(guide), ...lineHexes, '#9A3412', '#FBF5EC', '#FFD23F', '#23201B', '#F6F2EA', '#FFFFFF', '#FFF', '#000', '#000000']);
 const legacy = [...old].filter((h) => !allowed.has(h));
 const styleHits = [];
 for (const f of walk(join(WEB, 'src/styles'), ['.css'])) {
-  const src = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  // STYLE-GUIDE v2.0 §1.1: map tokens (`m-*`) and transit line colours (`line-*`) are "archive §1.1, unchanged":
+  // their declarations are exempt (only as token definitions; a raw 1.x hex anywhere else still fails).
+  const src = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/--(?:m|line)-[a-z0-9-]+\s*:\s*#[0-9a-f]{3,6}\b/gi, '');
   for (const h of hexes(src)) if (legacy.includes(h)) styleHits.push(`${basename(f)} ${h}`);
 }
-ok('AC 1 no 1.x hex literal in src/web/src/styles', old.size > 0 && styleHits.length === 0, styleHits.slice(0, 8).join(', ') || `${legacy.length} legacy hexes checked`);
+ok('AC 1 no 1.x hex literal in src/web/src/styles', old.size > 0 && styleHits.length === 0, styleHits.slice(0, 16).join(', ') || `${legacy.length} legacy hexes checked`);
 
 // ---------------------------------------------------------------- AC 3
 const heavy = [];
