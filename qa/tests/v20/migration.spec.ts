@@ -208,4 +208,56 @@ test.describe('M7 AC 63 two-build upgrade / downgrade (1.3.0 ↔ 2.0)', () => {
     await intact(page, seed20);
     await ctx.close();
   });
+
+  // QA 2.0 gate drill: the same two builds with the service worker ON (real update path: 1.3 SW → 2.0 SW → back).
+  test('M7 AC 63 drill with the service worker: 1.3.0 (SW) → 2.0 via SW update → 1.3.0 via SW update; data intact both ways', async ({ browser }) => {
+    test.setTimeout(90_000);
+    root = D13;
+    const ctx = await browser.newContext({ baseURL: `http://localhost:${PORT}`, viewport: { width: 390, height: 844 }, locale: 'zh-CN' });
+    const page = await ctx.newPage();
+    await api20(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const seed = { ...V13, settings: { ...V13.settings, lang: 'zh' } };
+    await page.addInitScript((s) => {
+      if (localStorage.getItem('howtogo.qa.seeded')) return;
+      localStorage.setItem('howtogo.qa.seeded', '1');
+      for (const [k, v] of Object.entries(s)) localStorage.setItem('howtogo.' + k, v);
+    }, seedOf(seed));
+    const swUpdate = () =>
+      page.evaluate(async () => {
+        const r = (await navigator.serviceWorker.getRegistration())!;
+        await r.update().catch(() => {});
+        for (let i = 0; i < 150 && !r.waiting; i++) await new Promise((x) => setTimeout(x, 100));
+        if (!r.waiting) return 'no waiting SW';
+        const changed = new Promise((x) => navigator.serviceWorker.addEventListener('controllerchange', x, { once: true }));
+        r.waiting.postMessage({ type: 'SKIP_WAITING' });
+        await Promise.race([changed, new Promise((x) => setTimeout(x, 10_000))]);
+        return 'ok';
+      });
+    await page.goto('/');
+    await expect(page.getByTestId('to-field')).toBeVisible({ timeout: 15_000 }); // 1.3.0 UI
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15_000 }).toBe(true);
+    // Deploy 2.0: the 1.3 SW still serves 1.3 until the new SW takes over (prompt-to-refresh).
+    root = D20;
+    expect(await swUpdate()).toBe('ok');
+    await page.reload();
+    await need(page, 'sheet-whatsnew', 15_000); // 2.0 UI, first 2.0 launch
+    expect(await ls(page, 'schema')).toBe('2');
+    await (await need(page, 'whatsnew-ok')).click();
+    await need(page, 'home-voice');
+    await intact(page, seed);
+    // Roll back to 1.3.0 the same way.
+    root = D13;
+    expect(await swUpdate()).toBe('ok');
+    // 2.0 reloads itself on controllerchange (prompt-to-refresh); a reload racing it may abort: either way, settle.
+    await page.reload().catch(() => {});
+    await page.waitForLoadState();
+    await expect(page.getByTestId('to-field'), '1.3.0 boots after the rollback').toBeVisible({ timeout: 15_000 });
+    expect(await ls(page, 'schema'), 'an old build never migrates down').toBe('2');
+    await intact(page, seed);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
 });
