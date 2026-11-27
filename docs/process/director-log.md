@@ -398,3 +398,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-28 — 2.0 rc.2 final gate (qa/2.0-final 6f16b09): FAIL for production on QA-90 only
 - 14/15 steps: v20 322/322, highs 17/17, parity 35/35, upgrade+rollback 8/8, Docker 210/210. LCP / 2714 ms (load 32→48–99 %), /settings 3120; same-host calibration 1.3.0 2360 vs 2.0 2668 → a real ~300 ms regression. No waiver (AC 67 Must).
 - rc.2 deployed to the PREVIEW (c1d4e849, smoke 32/32, no cron error) for the owner phone check. Perf round next: trace-based attribution (FCP == LCP; client-rendered first paint), candidates: Lexend preload competing on slow 4G, more first-paint chunks, CSS size, no prerendered shell — target LCP ≤ 2.5 s with a same-host 1.3.0 calibration.
+
+## 2026-11-28 — QA-90 fixed in rc.3 (8e36744)
+- Root cause: the number of requests before first paint (18 entry chunks, 9 tiny) under Lighthouse's simulated slow 4G; bytes/CPU/font were not the cause (the Lexend preload was tried and reverted). Fix: two chunk groups (core, ui20) → 8 entry chunks; Home 94.3 KB. LCP / 2288 vs 1.3.0 2369; /settings 2572 vs 2604 (load 24–51 %); TBT ~150 ms; CLS 0. rc.3 on the PREVIEW (smoke 32/32). QA independent confirmation running; then the owner phone check → production.
