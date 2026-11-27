@@ -7,7 +7,8 @@
 .b-routes{display:flex;flex-direction:column;gap:var(--s-3)}
 .b-title{font-size:1.45rem;line-height:1.2;font-weight:600;margin:0}
 .b-sub{margin:calc(-1 * var(--s-3)) 0 0}
-.b-from{justify-content:flex-start;text-align:left}
+.b-from{justify-content:flex-start;text-align:left;align-self:flex-start;padding-inline:0;color:var(--c-ink-2);font-weight:400}
+.b-from svg.i{color:var(--c-ink)}
 .b-lead{margin:0 0 var(--s-4)}
 .b-block{display:block}
 .b-stack{display:flex;flex-direction:column;gap:var(--s-3)}

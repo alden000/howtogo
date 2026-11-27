@@ -266,7 +266,8 @@ async function boot() {
   );
   // M5 integration: H2 is out of the Home entry (AC 3) but is the next screen almost every time: fetch it now.
   // QA-58: on the first run it is several screens away: the 3 s idle preloadViews() below fetches it instead.
-  if (!first) void Search.preload().catch(() => {});
+  // QA-90: only from Home, and after the first paint (it must not compete with the first screen's own chunks).
+  if (!first && router.route.value.name === 'home') requestAnimationFrame(() => setTimeout(() => void Search.preload().catch(() => {}), 0));
 
   // Resume an unfinished trip after a reload / relaunch (OQ5): straight into H5, or the G4 stale sheet on H1.
   void runtime.resume().then((resumed) => {
