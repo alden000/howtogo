@@ -1,41 +1,47 @@
-/** F1 First run (one time, 3 pages, skippable). Each page is a history entry; page 1 is the root. */
+/**
+ * F1 First run 2.0 (STYLE-GUIDE v2.0 F1, M7 AC 57): once, 4 pages, one question per page, no scrolling at any size.
+ *   /welcome (F1-lang, root) → /welcome/size (live preview, 大一点 / 小一点) → /welcome/name → /welcome/home.
+ * Every page: "第 n 步，共 4 步" left, 跳过 right (→ Home with defaults); the hero 下一步 at the bottom (a dock).
+ * Each page is a history entry (Back → the previous page; a reload seeds /welcome under it, router).
+ * Lazy chunk: the first run is never on the Home entry's path (AC 66 budget).
+ */
 import { useEffect, useState } from 'preact/hooks';
 import { useServices, useT } from '../context';
-import { tf } from '../i18n/ui';
 import { here, locate } from '../state/location';
 import { TEXT_SIZES, type TextSize } from '../state/store';
-import { Icon, showToast } from '../ui/kit';
+import { announce, Icon, showToast } from '../ui/kit';
 import { lazyView } from '../ui/lazy';
 import { pendingHome } from '../state/pendingHome';
+import { firstRunNext, firstRunPosition, firstRunStepOf, paths, type FirstRunStep } from '../router/flow';
+import { useA, type AKey } from '../i18n/a20';
 
-// 1.2.0: the Home confirm card (page 3, after a pick) is its own chunk, keeping the first run light.
 const HomeConfirm = lazyView(() => import('./HomeConfirm').then((m) => m.HomeConfirm));
 
-const SIZE_KEY: Record<TextSize, 'size_85' | 'size_100' | 'size_125' | 'size_150' | 'size_200'> = {
-  small: 'size_85',
-  standard: 'size_100',
-  large: 'size_125',
-  xlarge: 'size_150',
-  xxlarge: 'size_200',
-};
-const PCT: Record<TextSize, string> = { small: '85%', standard: '100%', large: '125%', xlarge: '150%', xxlarge: '200%' };
+const SIZE_KEY: Record<TextSize, AKey> = { small: 's_small', standard: 's_standard', large: 's_large', xlarge: 's_xlarge', xxlarge: 's_xxlarge' };
+const FRAME: Record<FirstRunStep, string> = { lang: 'F1-lang', size: 'F1-size', name: 'F1-name', home: 'F1-home' };
 
 export function Welcome() {
   const { store, router, platform, api } = useServices();
   const t = useT();
-  const page = Math.min(3, Math.max(1, Number(router.route.value.query.get('p')) || 1));
+  const a = useA();
+  const step = firstRunStepOf(router.route.value) ?? 'lang';
   const s = store.settings.value;
   const [name, setName] = useState(s.name);
   const [wantHere, setWantHere] = useState(false);
+  const pos = firstRunPosition(step);
+  const lang = s.lang;
 
   const finish = (toast = false) => {
     store.updateSettings({ onboarded: true });
     router.reset('/');
     if (toast) showToast('home-set', t('toast_home_set'));
   };
-  const next = () => router.navigate(`/welcome?p=${page + 1}`);
+  const next = () => {
+    const n = firstRunNext(step);
+    if (n) router.navigate(paths.firstRun(n));
+  };
 
-  // "Use where I am now": explainer first unless permission is already granted (F2), then reverse geocode.
+  // 用我现在的位置: explainer first unless permission is already granted (F2), then reverse geocode.
   const useHere = async () => {
     if ((await platform.location.permission().catch(() => 'prompt')) === 'granted') {
       if ((await locate(platform, api)) === 'ok') setWantHere(true);
@@ -62,158 +68,168 @@ export function Welcome() {
     }
   }, [wantHere, here.value, router.sheet.value]);
 
-  const bi = (k: 'fr_hello' | 'fr_lang' | 'fr_size') => (
-    <>
-      <span lang="zh-CN">{tf('zh', k)}</span> / <span lang="en">{tf('en', k)}</span>
-    </>
-  );
+  const i = TEXT_SIZES.indexOf(s.textSize);
+  const sizeName = a(SIZE_KEY[s.textSize]);
+  const setSize = (d: -1 | 1) => {
+    const z = TEXT_SIZES[i + d];
+    if (!z) return;
+    store.updateSettings({ textSize: z });
+    announce(a(SIZE_KEY[z]).replace(' ', lang === 'zh' ? '，' : ', '));
+  };
+  const atMax = i >= TEXT_SIZES.length - 1;
+  const atMin = i <= 0;
 
   return (
-    <>
-      <header class="bar">
-        <span class="dots" role="img" aria-label={t('fr_step', { n: page })}>
-          {[1, 2, 3].map((n) => (
-            <i class={n <= page ? 'on' : ''} />
-          ))}
+    <div class="a-frame" data-screen={FRAME[step]}>
+      <header class="topbar a-frbar">
+        <p class="a-step" data-testid="fr-step">
+          <span class="sr">{a('step', { n: pos.n })}</span>
+          <span class="not-big" aria-hidden="true">
+            {a('step', { n: pos.n })}
+          </span>
+          <span class="only-big" aria-hidden="true">
+            {a('step_s', { n: pos.n })}
+          </span>
+        </p>
+        <span class="r">
+          <button type="button" class="bt quiet inline" data-testid="fr-skip" aria-label={a('skip_sr')} onClick={() => finish()}>
+            {a('skip')}
+          </button>
         </span>
-        <span class="grow" />
-        <button type="button" class="btn-quiet" data-testid="fr-skip" aria-label={t('fr_skip_sr')} onClick={() => finish()}>
-          {t('fr_skip')}
-        </button>
       </header>
-      <main class="scroll">
-        {page === 1 && (
+      <main class="scroll a-fr">
+        {step === 'lang' && (
           <>
-            <h1 class="t-title" style={{ margin: '0 0 var(--s-4)' }}>
-              <span lang="zh-CN">{tf('zh', 'fr_hello')}</span>
+            <h1 class="a-title">
+              <span lang="zh-CN">你好！</span>
               <br />
-              <span lang="en">{tf('en', 'fr_hello')}</span>
+              <span lang="en">Hello!</span>
             </h1>
-            <h2 class="grp" id="fr-lang">
-              {bi('fr_lang')}
-            </h2>
-            <div class="radiogrid" role="radiogroup" aria-labelledby="fr-lang">
+            <div class="a-langs" role="radiogroup" aria-label="语言 / Language">
               {(['zh', 'en'] as const).map((l) => (
                 <button
                   type="button"
                   role="radio"
-                  class="radiocard"
+                  class="a-choice"
                   lang={l === 'zh' ? 'zh-CN' : 'en'}
-                  aria-checked={s.lang === l}
+                  aria-checked={lang === l}
                   data-testid={`fr-lang-${l}`}
                   onClick={() => store.updateSettings({ lang: l })}
                 >
                   {l === 'zh' ? '中文' : 'English'}
-                  {s.lang === l && <Icon name="check" />}
+                  {lang === l && <Icon name="check" />}
                 </button>
               ))}
             </div>
-            <h2 class="grp" id="fr-size">
-              {bi('fr_size')}
-            </h2>
-            <div class="radiogrid" role="radiogroup" aria-labelledby="fr-size">
-              {TEXT_SIZES.map((z) => (
-                <button
-                  type="button"
-                  role="radio"
-                  class="radiocard"
-                  aria-checked={s.textSize === z}
-                  data-testid={`fr-size-${z}`}
-                  onClick={() => store.updateSettings({ textSize: z })}
-                >
-                  <span>
-                    <span lang="zh-CN">
-                      {tf('zh', SIZE_KEY[z])} {PCT[z]}
-                    </span>{' '}
-                    / <span lang="en">{tf('en', SIZE_KEY[z])}</span>
-                  </span>
-                  {s.textSize === z && <Icon name="check" />}
-                </button>
-              ))}
+          </>
+        )}
+        {step === 'size' && (
+          <>
+            <h1 class="a-title kp">{a('size_t')}</h1>
+            <div class="a-preview" data-testid="fr-preview">
+              <p class="a-greet kp">{a('prev_greet')}</p>
+              <p>{a('prev_body')}</p>
             </div>
-            {/* Creative M5 review fix 5: the 85 % caption sits directly under the size cards, above the fold. */}
+            <div class="a-two">
+              <button
+                type="button"
+                class="bt sec"
+                data-testid="fr-bigger"
+                aria-disabled={atMax ? 'true' : undefined}
+                aria-label={a('bigger_sr', { s: sizeName })}
+                onClick={() => setSize(1)}
+              >
+                {a('bigger')}
+              </button>
+              <button
+                type="button"
+                class="bt sec"
+                data-testid="fr-smaller"
+                aria-disabled={atMin ? 'true' : undefined}
+                aria-label={a('smaller_sr', { s: sizeName })}
+                onClick={() => setSize(-1)}
+              >
+                {a('smaller')}
+              </button>
+            </div>
+            <p class="a-sect" data-testid="fr-size-now">
+              {a('now', { s: '' })}
+              <span class="nb">{sizeName}</span>
+            </p>
+            {(atMax || atMin) && <p class="cap">{a(atMax ? 'max_cap' : 'min_cap')}</p>}
             {s.textSize === 'small' && (
-              <p class="t-caption" style={{ color: 'var(--c-ink-2)', margin: 'var(--s-2) 0 0' }} data-testid="size-85-note">
-                {t('size_85_note')}
+              <p class="cap" data-testid="size-85-note">
+                {a('s85_note')}
               </p>
             )}
-            <div class="confirm" style={{ marginTop: 'var(--s-4)' }}>
-              <p class="t-display" style={{ margin: 0 }} data-testid="fr-preview">
-                {t('fr_preview')}
-              </p>
+          </>
+        )}
+        {step === 'name' && (
+          <>
+            <h1 class="a-title">{t('fr_name_t')}</h1>
+            <p class="a-sub">{a('name_b')}</p>
+            <label class="a-sect" for="fr-name">
+              {t('name_label')}
+            </label>
+            <div class="a-field">
+              <input id="fr-name" data-testid="fr-name" maxLength={20} placeholder={t('name_ph')} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
             </div>
           </>
         )}
-        {page === 2 && (
+        {step === 'home' && (
           <>
-            <h1 class="t-title" style={{ margin: '0 0 var(--s-3)' }}>
-              {t('fr_name_t')}
-            </h1>
-            <p class="sbody" style={{ color: 'var(--c-ink-2)' }}>
-              {t('fr_name_b')}
-            </p>
-            <label class="t-label" for="fr-name">
-              {t('name_label')}
-            </label>
-            <input
-              id="fr-name"
-              class="textin"
-              data-testid="fr-name"
-              maxLength={20}
-              placeholder={t('name_ph')}
-              value={name}
-              onInput={(e) => setName((e.target as HTMLInputElement).value)}
-            />
-          </>
-        )}
-        {page === 3 && (
-          <>
-            <h1 class="t-title" style={{ margin: '0 0 var(--s-3)' }}>
-              {t('fr_home_t')}
-            </h1>
-            <p style={{ color: 'var(--c-ink-2)' }}>{t('fr_home_b')}</p>
+            <h1 class="a-title">{a('home_t')}</h1>
+            <p class="a-sub">{a('home_b')}</p>
             {pendingHome.value ? (
               <HomeConfirm onDone={() => finish(true)} />
             ) : (
-              <div class="opts">
-                <button type="button" class="row big" data-testid="fr-home-search" onClick={() => router.navigate('/search?mode=home')}>
-                  <Icon name="search" />
-                  <span class="tx">{t('home_search')}</span>
-                  <Icon name="chev" />
+              <>
+                <button type="button" class="lrow" data-testid="fr-home-search" onClick={() => router.navigate(paths.search({ mode: 'home' }))}>
+                  <span class="disc" aria-hidden="true">
+                    <Icon name="mic" />
+                  </span>
+                  <span class="nm">
+                    <span class="n">{a('home_say')}</span>
+                  </span>
+                  <Icon name="chev" cls="chev" />
                 </button>
-                <button type="button" class="row big" data-testid="fr-home-here" onClick={useHere}>
-                  <Icon name="loc" />
-                  <span class="tx">{t('use_here')}</span>
-                  <Icon name="chev" />
+                <button type="button" class="lrow" data-testid="fr-home-here" onClick={useHere}>
+                  <span class="disc jade" aria-hidden="true">
+                    <Icon name="loc" />
+                  </span>
+                  <span class="nm">
+                    <span class="n">{t('use_here')}</span>
+                  </span>
+                  <Icon name="chev" cls="chev" />
                 </button>
-                <button type="button" class="btn btn-quiet" data-testid="fr-home-later" onClick={() => finish()}>
-                  {t('later')}
+                <button type="button" class="bt quiet" data-testid="fr-home-later" onClick={() => finish()}>
+                  {a('home_later')}
                 </button>
-              </div>
+              </>
             )}
           </>
         )}
       </main>
-      {page < 3 && (
-        <div class="dock">
+      {step !== 'home' && (
+        <div class="dock stack">
           <button
             type="button"
-            class="btn btn-primary"
+            class="bt primary hero"
             data-testid="fr-next"
             onClick={() => {
-              if (page === 2) store.updateSettings({ name: name.trim().slice(0, 20) });
+              if (step === 'name') store.updateSettings({ name: name.trim().slice(0, 20) });
               next();
             }}
           >
-            {t('fr_next')}
+            {a('next')}
           </button>
-          {page === 2 && (
-            <button type="button" class="btn btn-secondary" data-testid="fr-no-thanks" onClick={() => (store.updateSettings({ name: '' }), next())}>
+          {step === 'name' && (
+            <button type="button" class="bt quiet" data-testid="fr-no-thanks" onClick={() => (store.updateSettings({ name: '' }), next())}>
               {t('no_thanks')}
             </button>
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }

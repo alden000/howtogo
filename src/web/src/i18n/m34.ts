@@ -80,8 +80,6 @@ export const M34_ZH = {
   lift_fact: '{st}站有电梯在维修',
   lift_ok: '车站电梯正常（没有维修通知）',
   lift_follow: '坐电梯：跟着电梯标志',
-  hr_s_fam: '打电话给{fam}，或给司机看地址',
-  hr_s_none: '加一个家人的电话，有事一按就打',
   // T9 recents
   recent_trips: '最近的行程',
   recent_to: '去 {p}',
@@ -348,8 +346,6 @@ export const M34_EN: Shape = {
   lift_fact: 'A lift at {st} is under repair',
   lift_ok: 'Station lifts OK (no repairs reported)',
   lift_follow: 'Use the lift: follow the lift signs',
-  hr_s_fam: 'Call {fam}, or show a driver your address',
-  hr_s_none: 'Add a family number to call with one tap',
   recent_trips: 'Recent trips',
   recent_to: 'To {p}',
   recent_from: 'From {p} · {d}',
