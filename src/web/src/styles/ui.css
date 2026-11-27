@@ -220,5 +220,6 @@
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .answer .disc{display:none}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .hb{font-size:1rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .hb .ic{display:none}
-:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .sheethead h2{font-size:1.1rem}
+/* 2.0 integration: sheet titles are chrome-sized (--tc) at big-text, so H9 fits 360 × 740 at 200 % now that sheets open at their top. */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .sheethead h2{font-size:calc(1.1 * 22px * var(--tc))}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .bnr .bx{font-size:.9rem}

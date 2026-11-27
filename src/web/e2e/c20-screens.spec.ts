@@ -87,6 +87,8 @@ test.describe('H9 Help', () => {
     await page.setViewportSize({ width: 360, height: 740 });
     await boot(page, '/settings', { size: 200, contacts: CONTACTS });
     await openHelp(page);
+    // Measure once the sheet has finished sliding in (it opens at its top since the integration round).
+    await page.locator('.sheet').evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((x) => x.finished)));
     const b = await tid(page, 'help-995').boundingBox();
     expect(b!.y + b!.height).toBeLessThanOrEqual(740);
     await shot(page, 'v2-H9-home-light-360-200-zh');

@@ -113,8 +113,9 @@ for (const textSize of ['standard', 'xxlarge'] as const) {
       await expect(page).toHaveURL(/\/guide$/);
       const card = page.getByTestId('stepcard');
       await expect(card).toBeVisible();
-      const c = await card.evaluate((el) => el.getBoundingClientRect().bottom);
-      expect(c, 'step card bottom ≤ visible height').toBeLessThanOrEqual(VISIBLE + 0.5);
+      // The 2.0 card scrolls inside its own column (.b-gscroll): that column ends inside the visible height.
+      const c = await page.locator('.b-gscroll').evaluate((el) => el.getBoundingClientRect().bottom);
+      expect(c, 'step column bottom ≤ visible height').toBeLessThanOrEqual(VISIBLE + 0.5);
       for (const id of ['again', 'next']) {
         await page.getByTestId(id).evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
         await fullyVisible(page, `[data-testid=${id}]`);
