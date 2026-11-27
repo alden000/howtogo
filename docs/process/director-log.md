@@ -337,3 +337,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-24 — v1.2.2 LIVE (web only)
 - 520a905: the stage follows the measured visible height (visualViewport; availHeight when standalone); a shared MRT/LRT relevance check for alerts (worker + Home banner), never empty. Dev suites green. Director checks: preview smoke 39/39; take-me-home bottom ≤ viewport at 412×820/412×700/360×640. Production smoke:deploy + smoke:live passed. Untested on the owner's Samsung (standalone) → ask the owner.
+
+## 2026-11-27 — Owner request: deep creative run (aesthetics + user-friendliness)
+- Plan: (1) Creative audit of the live 1.2.2 web app (every screen/state, light/dark, 100/200 %, zh/en, real situations; senior-UX heuristics + published guidance), ranked findings incl. owner-reported issues; (2) three concept directions (Refine / Calmer & bigger / Bold) with rendered key screens + a clickable prototype; the owner picks; (3) build rounds → QA → live. No product code before the owner's choice. 1.3 (zh DB + typo matching, engine) proceeds in parallel; its UI follows the chosen direction.
