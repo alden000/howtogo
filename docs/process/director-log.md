@@ -394,3 +394,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-28 — 2.0 fix round results
 - F1 8b7d4b8 (Highs + M-1…M-5, QA-84/85), F2 3d3aa29 (M-6…M-12, QA-89, crons: none on preview + one prod expression, smoke stops; LCP / 2946→2552 ms on a 43–80 % host, /settings 2954; LCP == FCP so the font is not the cause), QA b51da3e (1.x suite retired, 33 regression tests ported, stable voice/clock stubs, 17 highs tests; gate ≈ 22–26 min).
 - Merged F1+F2 into dev/2.0-int (9d52a94); the QA merge conflicted on b20-guide.spec + 16 baselines → final-merge Dev round (re-record from the merged build). Then the final QA gate with Lighthouse on a calm host (gate rule: LCP judged on /; /settings tracked as QA-78b).
+
+## 2026-11-28 — 2.0 rc.2 final gate (qa/2.0-final 6f16b09): FAIL for production on QA-90 only
+- 14/15 steps: v20 322/322, highs 17/17, parity 35/35, upgrade+rollback 8/8, Docker 210/210. LCP / 2714 ms (load 32→48–99 %), /settings 3120; same-host calibration 1.3.0 2360 vs 2.0 2668 → a real ~300 ms regression. No waiver (AC 67 Must).
+- rc.2 deployed to the PREVIEW (c1d4e849, smoke 32/32, no cron error) for the owner phone check. Perf round next: trace-based attribution (FCP == LCP; client-rendered first paint), candidates: Lexend preload competing on slow 4G, more first-paint chunks, CSS size, no prerendered shell — target LCP ≤ 2.5 s with a same-host 1.3.0 calibration.
