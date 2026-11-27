@@ -375,3 +375,4 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-27 — 2.0 screen rounds A/B/C launched in parallel (from dev/2.0 7e0123b = engine + foundation 65e6861 + flow 3e7605c + QA v20 specs)
 - A: first run/Home/Search/What's new. B: Routes/Guidance/End sheet. C: Help/Where/Driver/Share/Viewer/Setup/Settings/About/Privacy/android. Shared ui/ frozen; each round owns its views + CSS; QA SELECTORS binding. Heavy-run lock: D:/GIT/howtogo-locks (4-core host).
 - Foundation note: LCP 2612 ms vs base 2517 on a saturated host → recheck quiet before the gate; ruling pending only if still > 2.5 s.
+- Round C done (dev/2.0-c 532ea66). Ruling: the battery guide stays native-only (as 1.x); the web /battery deep link → Settings; the QA v20 test is amended in the integration round.
