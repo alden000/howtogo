@@ -39,6 +39,7 @@ export function offlineAware(api: Api, isOnline: () => boolean = () => online.va
     busArrival: guard(api.busArrival),
     alerts: guard(api.alerts),
     lifts: guard(api.lifts),
+    ...(api.stops ? { stops: guard(api.stops) } : {}),
     setupCreate: guard(api.setupCreate),
     setupGet: guard(api.setupGet),
     shareCreate: guard(api.shareCreate),

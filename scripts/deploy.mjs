@@ -58,7 +58,7 @@ const run = (cmd, argv, opts = {}) => {
   }
 };
 
-run("npm", ["run", "build", "-w", "@howtogo/web"], { cwd: ROOT, env: { ...process.env, VITE_API_BASE: "" } });
+run("npm", ["run", "build", "-w", "@howtogo/web"], { cwd: ROOT, env: { ...process.env, VITE_API_BASE: "", HTG_GALLERY: "0" } }); // 2.0: no dev components gallery in production
 // M6 AC 39: the web build emptied dist/; put the staged release APK back (/android/howtogo-<v>.apk, static asset).
 run("node", ["scripts/android/stage-apk.mjs", "--restage"], { cwd: ROOT });
 let config = "wrangler.toml";

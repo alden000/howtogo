@@ -1,4 +1,5 @@
 /**
+ * 2.0 integration: re-pointed at the 2.0 screens (H1 and H3 have no dock: their scroll and hero; H5 step card).
  * 1.2.2 (owner bug, S2): Home's "Take me home" dock was cropped below the screen on a Samsung phone (installed PWA,
  * large text) — 100dvh was taller than the area really visible. The stage now follows `--app-h`, measured from the
  * visual viewport. Here the visual viewport is emulated 48 px shorter than the layout viewport (a nav bar the
@@ -65,13 +66,6 @@ async function fullyVisible(page: Page, sel: string) {
   expect(r.clipped, `${sel} not clipped by an ancestor`).toBe(false);
 }
 
-async function dockOk(page: Page, dock: string, primary: string, inset: number) {
-  const d = await page.locator(dock).last().evaluate((el) => ({ bottom: el.getBoundingClientRect().bottom, pad: parseFloat(getComputedStyle(el).paddingBottom) }));
-  expect(d.bottom, 'dock bottom ≤ visible height').toBeLessThanOrEqual(VISIBLE + 0.5);
-  if (inset) expect(d.pad, 'dock pad clears the bottom inset').toBeGreaterThanOrEqual(inset);
-  await fullyVisible(page, primary);
-}
-
 /** main.scroll scrolls far enough to show its last child completely. */
 async function scrollsToEnd(page: Page) {
   const r = await page.locator('main.scroll').last().evaluate((el) => {
@@ -94,38 +88,38 @@ for (const textSize of ['standard', 'xxlarge'] as const) {
       expect(m.stage).toBe(VISIBLE);
     });
 
-    test('Home dock + Settings scroll', async ({ page }) => {
-      const inset = await boot(page, textSize);
+    test('Home (no dock in 2.0): 回家 row reachable inside the visible area; Settings scroll', async ({ page }) => {
+      await boot(page, textSize);
       await expect(page.getByTestId('set-your-home')).toBeVisible();
-      await dockOk(page, '.dock', '[data-testid=set-your-home]', inset);
+      // 2.0 Home has no dock: the voice hero is fully visible and the page scrolls to its last child.
+      await fullyVisible(page, '[data-testid=home-voice]');
       await scrollsToEnd(page);
       await page.goto('/settings');
       await expect(page.locator('main.scroll').last()).toBeVisible();
       await scrollsToEnd(page);
     });
 
-    test('H4 trip dock and H5 guide step card', async ({ page }) => {
-      const inset = await boot(page, textSize);
-      await page.getByTestId('to-field').click();
+    test('H3 dock (就走这条) and H5 step card (再说一遍 / 下一步)', async ({ page }) => {
+      await boot(page, textSize);
+      await page.getByTestId('home-type').click();
       await page.getByTestId('search-input').fill('tan tock');
       await page.getByTestId('search-result-0').click();
-      // H3 route list: its list scrolls to the end inside the visible area.
-      await expect(page.getByTestId('route-option-0')).toBeVisible();
+      await expect(page.getByTestId('route-card')).toBeVisible();
+      // H3 has no dock in 2.0: 就走这条 sits in the scroll; it scrolls fully into the visible area.
+      await page.getByTestId('go-this-way').evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+      await fullyVisible(page, '[data-testid=go-this-way]');
       await scrollsToEnd(page);
-      await page.getByTestId('route-option-0').click();
-      await expect(page.getByTestId('start-guide')).toBeVisible();
-      await dockOk(page, '.dock:has([data-testid=start-guide])', '[data-testid=start-guide]', inset);
-      await scrollsToEnd(page);
-      await page.getByTestId('start-guide').click();
+      await page.getByTestId('go-this-way').click();
       await expect(page).toHaveURL(/\/guide$/);
       const card = page.getByTestId('stepcard');
       await expect(card).toBeVisible();
-      const c = await card.evaluate((el) => ({ bottom: el.getBoundingClientRect().bottom, pad: parseFloat(getComputedStyle(el).paddingBottom) }));
-      expect(c.bottom, 'step card bottom ≤ visible height').toBeLessThanOrEqual(VISIBLE + 0.5);
-      if (inset) expect(c.pad).toBeGreaterThanOrEqual(inset);
-      // The card's primary action: scrolled into view inside the card, fully visible.
-      await page.getByTestId('step-next').evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
-      await fullyVisible(page, '[data-testid=step-next]');
+      // The 2.0 card scrolls inside its own column (.b-gscroll): that column ends inside the visible height.
+      const c = await page.locator('.b-gscroll').evaluate((el) => el.getBoundingClientRect().bottom);
+      expect(c, 'step column bottom ≤ visible height').toBeLessThanOrEqual(VISIBLE + 0.5);
+      for (const id of ['again', 'next']) {
+        await page.getByTestId(id).evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+        await fullyVisible(page, `[data-testid=${id}]`);
+      }
     });
   });
 }

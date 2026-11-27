@@ -98,7 +98,7 @@ export function GuideMap(p: GuideMapProps) {
   return (
     <>
       <div ref={el} class="mapcanvas" data-testid="map" aria-hidden="true" />
-      <div ref={attrib} class="attribhost" />
+      <div ref={attrib} class="attribhost" data-testid="map-credit" />
     </>
   );
 }

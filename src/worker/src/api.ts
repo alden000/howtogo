@@ -23,6 +23,7 @@ import { expandAliases, type AliasDisplay } from "@howtogo/shared/alias";
 import { collapseTenants, rankPlaces } from "@howtogo/shared/rank-places";
 import { fuzzySuggest, type FuzzySuggestion } from "@howtogo/shared/fuzzy";
 import type { Place } from "./normalise";
+import { withPlate } from "@howtogo/shared/plate";
 
 type Ctx = Pick<ExecutionContext, "waitUntil">;
 
@@ -51,7 +52,7 @@ const cacheHeaders = (maxAge: number, hit: boolean) => ({
 // ---------- /api/search ----------
 /** 1.1: where a search hit came from. */
 export type Via = "direct" | "alias" | "ai" | "fuzzy";
-type Hit = Place & { via: Via };
+type Hit = Place & { via: Via; zh?: string; zhSource?: "station" | "zhdb" | "alias" };
 const MAX_RESULTS = 10;
 /** 1.1 voice: at most 2 extra speech alternatives (`&alt=`), each searched without AI. */
 const MAX_ALTS = 2;
@@ -238,7 +239,8 @@ export async function handleSearch(url: URL, env: Env, ctx?: Ctx, ip: string | n
   const ranked = rankPlaces(results, q, bonus);
   // QA-79: tenant rows of one building ("Blood Bank Dhoby Ghaut MRT Station" …) collapse under it.
   const ordered = collapseTenants([...ranked.filter(exact), ...ranked.filter((h) => !exact(h))]);
-  const body: SearchBody = { results: ordered.slice(0, MAX_RESULTS), didYouMean };
+  // 2.0 D4 bilingual plate: `zh` + `zhSource` from the station table / zh place DB / curated aliases only.
+  const body: SearchBody = { results: ordered.slice(0, MAX_RESULTS).map(withPlate), didYouMean };
   if (usedAlternative) body.usedAlternative = usedAlternative;
   if (first.display && aliasHits > 0) body.alias = first.display;
   if (guess) body.guess = guess;

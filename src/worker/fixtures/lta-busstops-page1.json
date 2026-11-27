@@ -1,0 +1,20 @@
+{
+ "_note": "SYNTHETIC: DataMall shape, trimmed to page size 3 for the stop-index tests (not recorded).",
+ "odata.metadata": "https://datamall2.mytransport.sg/ltaodataservice/$metadata#BusStops",
+ "value": [
+  {
+   "BusStopCode": "54009",
+   "RoadName": "Ang Mo Kio Ave 6",
+   "Description": "Ang Mo Kio Int",
+   "Latitude": 1.37,
+   "Longitude": 103.85
+  },
+  {
+   "BusStopCode": "99999",
+   "RoadName": "Nowhere Rd",
+   "Description": "",
+   "Latitude": 0,
+   "Longitude": 0
+  }
+ ]
+}

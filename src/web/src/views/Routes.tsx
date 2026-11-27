@@ -1,91 +1,52 @@
-/** H3 Route options (STYLE-GUIDE §6 H3, §5.2 cards). Ranking: shared engine, least walking by default. */
-import { useEffect, useState } from 'preact/hooks';
-import { haversine, normalizeOneMapPlan, rankItineraries, summarize, type Itinerary, type Leg, type Place, type RankedItinerary } from '@howtogo/shared';
+/**
+ * 2.0 Routes (STYLE-GUIDE v2.0 H3, H3a, H3b; M7 AC 28–33). H3 shows ONE route (routesModel → pickRoute with her
+ * preference, wheelchair / lift-friendly and the live disruption / lift data): duration, "大约 11:56 到 · why", the
+ * worded timeline, 就走这条 (starts guidance, trip/startFlow) and the quiet controls. H3a (看看别的路) lists the
+ * other ≤ 2 with a comparative label; 走这条 returns to H3 with it as the route (AC 30). The fetch / location /
+ * state machine is the 1.x one (F2/F3 states, QA-9/QA-30 rules) unchanged.
+ */
+import type { ComponentChildren } from 'preact';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
+import { haversine, normalizeOneMapPlan, rankItineraries, summarize, type Itinerary, type Leg, type Place, type RankedItinerary, type RoutePreference } from '@howtogo/shared';
+import type { PickContext } from '@howtogo/shared/pick-route';
 import { online } from '../api/offline';
 import { here, inSingapore, locate } from '../state/location';
 import { isApiError } from '../api/errors';
-import { useServices, useT, type TFn } from '../context';
+import { useServices, useT, type Services } from '../context';
 import { log } from '../log';
-import { announce, Bar, HelpButton, Icon, NeedsNet, Seal, StatePanel, useStateHook } from '../ui/kit';
+import { announce, Seal, Sheet, StatePanel, useStateHook } from '../ui/kit';
+import { Icon } from '../ui/icons';
+import { TopBar } from '../ui/topbar';
+import { Button } from '../ui/button';
+import { fillParts, timelineSentence } from '../ui/timeline';
+import { BusNo } from '../ui/plate';
 import { noteRouteView } from '../pwa/launch';
-import { cardLabel, chips, clock, facts, hasBus, minutes, tagText } from './present';
+import { alerts, lifts, refreshAlerts, refreshLifts } from '../transit/live';
+import { fareText, lineName } from '../transit/m3';
+import { family } from '../state/family';
+import { toLang, type UiLang } from '../state/store';
+import { goThisWay } from '../trip/startFlow';
+import { paths } from '../router/flow';
+import { rraw, rt, type RKey } from '../i18n/routes20';
+import { routesModel, type AltCard, type RouteCard, type RoutesModel } from './routesModel';
+import { fetchSigns, hm, routeLegs } from './b20';
+import { RouteTimeline } from '../ui/timeline';
+export { hm } from './b20';
+import { ArrivalLine } from './transit';
+import { shareOnStart } from './share';
 
 /** OQ6: least-walk asks OneMap for ≤ 500 m walks first, widening to 1000 m if nothing is found. */
 const WALK_STEPS = [500, 1000];
 const FRESH_MS = 60_000;
 
-/** "Text with {p} highlighted" → [before, after]. */
-import { AffectedFact, ArrivalLine, DisruptionBanner, FareFact, FareNote, LiftFacts } from './transit';
-import { affectedBy } from '../transit/m3';
-import { alerts, refreshAlerts, refreshLifts } from '../transit/live';
-
-/** Unaffected first, keeping rank order; pairs of [option, original index]. */
-const order = (opts: RankedItinerary[]): [RankedItinerary, number][] => {
-  const pairs = opts.map((o, i) => [o, i] as [RankedItinerary, number]);
-  return [...pairs.filter(([o]) => !affectedBy(alerts.value, o.itinerary)), ...pairs.filter(([o]) => affectedBy(alerts.value, o.itinerary))];
-};
-const firstBus = (it: Itinerary) => it.legs.find((l) => l.mode === 'bus' && l.route);
-
-export function splitAround(t: TFn, key: 'how_to', p: string) {
-  const [a = '', b = ''] = t(key, { p: '\u0000' }).split('\u0000');
-  return (
-    <>
-      {a}
-      <span class="hl">{p}</span>
-      {b}
-    </>
-  );
-}
-
-export function Chips({ it }: { it: Parameters<typeof chips>[0] }) {
-  return (
-    <span class="chain" aria-hidden="true">
-      {chips(it).map((c, i) => (
-        <>
-          {i > 0 && (
-            <span class="sep">
-              <Icon name="chev" />
-            </span>
-          )}
-          {c.kind === 'walk' && (
-            <span class="walkchip">
-              <Icon name="walk" />
-              <span class="num">{c.min}</span>
-            </span>
-          )}
-          {c.kind === 'bus' && (
-            <span class="busbadge">
-              <Icon name="bus" />
-              <span class="num">{c.route}</span>
-            </span>
-          )}
-          {c.kind === 'line' && (
-            <span class="linetag">
-              <span class="sw" style={{ background: `var(--${c.token})` }} />
-              <span class="cd">
-                <Icon name="train" />
-                {c.code}
-              </span>
-            </span>
-          )}
-        </>
-      ))}
-    </span>
-  );
-}
-
 type Phase = 'idle' | 'loading' | 'need_loc' | 'loc_unavailable' | 'none' | 'close' | 'out_dest' | 'out_me' | 'error' | 'busy' | 'offline';
 
 /** F3 `close`: closer than this, offer walking (AC 34). */
 export const TOO_CLOSE_M = 200;
-/** Assumed walking pace for the too-close estimate (straight line, unhurried ~1 m/s). */
 const WALK_MPS = 1;
 const SLOW_MS = 6000;
-
 export const WALK_ONLY_ID = 'walk-only';
-/** Below this straight-line distance a single option is "close by" (Creative #11); otherwise it is just the only one found. */
-const ONLY_ONE_NEAR_M = 1000;
-/** F3 close: metres rounded to 10 (min 10); under this, "you're already nearby" (Creative #18). */
 const NEARBY_M = 30;
 export const roundM = (m: number) => Math.max(10, Math.round(m / 10) * 10);
 
@@ -99,20 +60,88 @@ export function walkOnly(start: Place, end: Place, now = Date.now()): RankedItin
   return { itinerary, score: 0, labels: [], summary: summarize(itinerary) };
 }
 
+
+/** H3a 走这条 → H3 shows that option (AC 30) until the plan is fetched again. */
+const picked = signal<{ at: number; index: number } | null>(null);
+
+/** Live alerts / lifts → pick context: any listed line that is not "normal" drops rail options on it. */
+function pickContext(): PickContext {
+  const a = alerts.value;
+  const l = lifts.value;
+  const ctx: PickContext = {};
+  if (a && a.status !== 'normal' && Array.isArray(a.lines) && a.lines.length) ctx.disruptedLines = a.lines.map((x) => x.line);
+  if (l?.lifts?.length) ctx.liftsOut = [...new Set(l.lifts.map((x) => x.station))];
+  return ctx;
+}
+
+/** routesModel for the current plan (re-picks on preference / prefs / alerts / lifts). */
+function useModel(): RoutesModel {
+  const { store } = useServices();
+  const plan = store.plan.value;
+  const pref = store.settings.value.preference;
+  const prefs = family.prefs.value;
+  const ctx = pickContext();
+  return useMemo(
+    () => routesModel(plan.options, { name: plan.to?.name ?? '', ...(plan.to?.zh ? { zh: plan.to.zh } : {}) }, { preference: pref, wheelchair: prefs.wheelchair, liftFriendly: prefs.liftFriendly }, ctx),
+    [plan.options, plan.to?.name, pref, prefs.wheelchair, prefs.liftFriendly, JSON.stringify(ctx)],
+  );
+}
+
+/** The card H3 shows: the pick, or the H3a choice for this fetch. */
+function shownCard(m: RoutesModel, fetchedAt: number | undefined): { card: RouteCard; chosen: boolean } | null {
+  const p = picked.value;
+  if (p && p.at === (fetchedAt ?? 0)) {
+    const alt = m.alternatives.find((a) => a.index === p.index);
+    if (alt) return { card: alt, chosen: true };
+  }
+  return m.best ? { card: m.best, chosen: false } : null;
+}
+
+const destName = (to: Place | null | undefined, lang: UiLang) => (to ? (lang === 'zh' && to.zh ? to.zh : to.name) : '');
+
+/** Line code (NSL / NS) → its name in the UI language. */
+const lname = (code: string, lang: UiLang) => lineName(code.length === 3 ? code.slice(0, 2) : code, toLang(lang));
+
+function dropSentence(m: RoutesModel, lang: UiLang): string | null {
+  const kept = m.best?.kept;
+  const reasons = kept?.length ? kept : m.dropped;
+  if (!reasons.length) return null;
+  const r = reasons.find((x) => x.kind === 'disruption') ?? reasons[0]!;
+  if (r.kind === 'disruption') {
+    const line = (r.lines ?? []).map((c) => lname(c, lang)).join(lang === 'zh' ? '、' : ', ');
+    return rt(lang, kept?.length ? 'r_kept_dis' : 'r_drop_dis', { line });
+  }
+  return rt(lang, 'r_drop_lift', { st: (r.stations ?? []).join(lang === 'zh' ? '、' : ', ') });
+}
+
+/** Start option `index` (H3 就走这条): fetch the sign data once, then guidance (or G6 end-first). */
+function startRoute(s: Services, index: number, myLocation: string) {
+  const it = s.store.plan.peek().options[index]?.itinerary;
+  if (it) fetchSigns(s, it);
+  return goThisWay(s, myLocation, index);
+}
+
+/** `/routes` (H3) and `/routes/other` (H3a) share one lazy chunk. */
 export function Routes() {
-  const { store, router, api, platform, flags } = useServices();
+  return useServices().router.route.value.name === 'routes_other' ? <OtherWays /> : <BestWay />;
+}
+
+function BestWay() {
+  const services = useServices();
+  const { store, router, api, platform } = services;
   const t = useT();
   const plan = store.plan.value;
   const settings = store.settings.value;
   const lang = settings.lang;
   const me = here.value;
-  // The F3 "walking way" plan is shown on Route detail only; back here, the too-close state is worked out again (QA-9).
   const walkOnlyPlan = plan.options[0]?.itinerary.id === WALK_ONLY_ID;
   const [phase, setPhase] = useState<Phase>(plan.options.length && !walkOnlyPlan ? 'idle' : 'loading');
   const [attempt, setAttempt] = useState(0);
   const [slow, setSlow] = useState(false);
   const [closeM, setCloseM] = useState(0);
-  // M3 AC 18: alerts on every route search (cached 60 s); lifts for the lift facts.
+  useEffect(() => {
+    if (!plan.to) router.reset('/');
+  }, []);
   useEffect(() => {
     void refreshAlerts(api);
     refreshLifts(api);
@@ -120,7 +149,6 @@ export function Routes() {
 
   useEffect(() => {
     if (!plan.to) return;
-    // QA-30: options ranked for another preference are not reused (the Route options sheet changed it).
     const samePref = (plan.pref ?? 'least_walk') === settings.preference;
     if (plan.options.length && !walkOnlyPlan && plan.fetchedAt && Date.now() - plan.fetchedAt < FRESH_MS && attempt === 0 && samePref) return;
     let cancelled = false;
@@ -130,7 +158,6 @@ export function Routes() {
       let start: Place;
       if (plan.from) start = plan.from;
       else {
-        // F2: never trigger the browser prompt without the explainer (AC 25).
         if (!me) {
           const perm = await platform.location.permission().catch(() => 'prompt' as PermissionState);
           if (cancelled) return;
@@ -142,7 +169,7 @@ export function Routes() {
           const r = await locate(platform, api);
           if (cancelled) return;
           if (r !== 'ok') return setPhase(r === 'denied' ? 'need_loc' : 'loc_unavailable');
-          return; // `here` changed → this effect runs again with the fix
+          return;
         }
         start = { name: me.label ?? t('my_location'), lat: me.lat, lng: me.lng };
       }
@@ -180,140 +207,102 @@ export function Routes() {
     };
   }, [plan.to?.lat, plan.to?.lng, plan.from?.lat, plan.from?.lng, me?.lat, me?.lng, settings.preference, attempt]);
 
-  // Loading: after 6 s add "still looking" (F3).
   useEffect(() => {
     setSlow(false);
     if (phase !== 'loading') return;
     const id = setTimeout(() => setSlow(true), SLOW_MS);
     return () => clearTimeout(id);
   }, [phase]);
-  // Offline: look again by itself when the connection comes back (F3).
   useEffect(() => {
     if (phase === 'offline' && online.value) setAttempt((a) => a + 1);
   }, [online.value]);
-
-  const options = phase === 'idle' ? plan.options : [];
-  // M5 L4 (AC 26): the install card waits for the 2nd completed route view (counted once per fetch).
   useEffect(() => {
     if (phase === 'idle' && plan.options.length && !walkOnlyPlan) noteRouteView(plan.fetchedAt ?? 0);
   }, [phase, plan.fetchedAt]);
-  // M5 L6: offline, the cards say "需要网络" and do not open (the trip needs fresh times).
+
+  const m = useModel();
+  const ready = phase === 'idle' && m.status === 'ready' && !walkOnlyPlan;
+  const shown = ready ? shownCard(m, plan.fetchedAt) : null;
+  useStateHook(ready ? `routes-${m.canSeeOthers ? 'some' : 'one'}` : phase === 'loading' || phase === 'need_loc' ? `routes-${phase}` : phase === 'idle' && m.status === 'none' ? 'routes-none' : null);
   const off = !online.value;
-  // State panels log their own `state:` line; here only the list and loading states.
-  useStateHook(phase === 'idle' ? `routes-${options.length === 1 ? 'one' : 'some'}` : phase === 'loading' || phase === 'need_loc' ? `routes-${phase}` : null);
-  const from = plan.from ?? (me ? { name: me.label ?? t('my_location') } : plan.start);
   const retry = () => setAttempt((a) => a + 1);
-  // F8 Swap (AC 22 as amended): the destination becomes the start and vice versa. "My location" swaps as the resolved start.
+  // F8 Swap (AC 22 as amended): the destination becomes the start and vice versa; "my location" swaps as the resolved start.
   const swapFrom: Place | null = plan.from ?? plan.start ?? (me ? { name: me.label ?? t('my_location'), lat: me.lat, lng: me.lng } : null);
   const swap = () => {
     if (!swapFrom || !plan.to) return;
     log('swap');
+    picked.value = null;
     store.setPlan({ from: plan.to, to: swapFrom, options: [], selected: 0, fetchedAt: 0 });
     setAttempt((a) => a + 1);
   };
-  const retryBtn = (
-    <button type="button" class="btn btn-primary" data-testid="routes-retry" onClick={retry}>
-      {t('try_again')}
-    </button>
+  const from = plan.from ?? null;
+
+  const title = (
+    <>
+      <h1 class="b-title kp" data-testid="routes-title">
+        {rt(lang, 'r_title', { p: destName(plan.to, lang) })}
+      </h1>
+      {lang === 'zh' && plan.to?.zh && plan.to.zh !== plan.to.name && (
+        <p class="cap x-big b-sub" lang="en">
+          {plan.to.name}
+        </p>
+      )}
+      {/* M-7 (H3 item 3): the from line sits between the title and the card; it is the card's context. */}
+      <button
+        type="button"
+        class="bt quiet inline b-from"
+        data-testid="routes-from"
+        aria-label={rt(lang, 'r_from_sr', { p: from?.name ?? t('my_location') })}
+        onClick={() => router.navigate('/search?field=from')}
+      >
+        <Icon name="loc" />
+        <span class="kp">{from ? rt(lang, 'r_from', { p: from.name }) : rt(lang, 'r_from_here')}</span>
+      </button>
+    </>
   );
-  const otherBtn = (
-    <button type="button" class="btn btn-secondary" data-testid="routes-other" onClick={() => router.navigate('/search')}>
+
+  const retryBtn = <Button variant="primary" testid="routes-retry" icon="refresh" onClick={retry}>{rt(lang, 'r_retry')}</Button>;
+  const otherPlace = (
+    <Button variant="sec" testid="routes-other-place" onClick={() => router.navigate('/search')}>
       {t('choose_other')}
-    </button>
-  );
-  const typeStartBtn = (key: 'type_start' | 'type_place') => (
-    <button type="button" class="btn btn-secondary" data-testid="routes-type-start" onClick={() => router.navigate('/search?field=from')}>
-      {t(key)}
-    </button>
+    </Button>
   );
 
   return (
-    <>
-      <Bar>
-        <HelpButton />
-        <button type="button" class="iconbtn" data-testid="routes-swap" aria-label={t('swap_sr')} disabled={!swapFrom} onClick={swap}>
-          <Icon name="route" cls="rot90" />
-          {t('swap')}
-        </button>
-      </Bar>
-      <main class="scroll">
-        <div class="q">
-          <h1 class="t-title" style={{ margin: 0 }} data-testid="routes-title">
-            {splitAround(t, 'how_to', plan.to?.name ?? '')}
-          </h1>
-          {from && (
-            <div class="from" data-testid="routes-from">
-              <Icon name="loc" />
-              <span>{t('from_here', { p: from.name })}</span>
-            </div>
-          )}
-          {flags.has('guide') && plan.to && (
-            <button
-              type="button"
-              class="btn btn-secondary small"
-              style={{ marginTop: 'var(--s-3)' }}
-              data-testid="add-stop"
-              onClick={() => {
-                if (!plan.stops?.length) store.setPlan({ stops: [plan.to!], journey: undefined });
-                router.navigate('/journey');
-              }}
-            >
-              <Icon name="plus" />
-              {t('add_stop')}
-            </button>
-          )}
-          {plan.to && (
-            // M3 AC 33 / QA-30: Route options sheet (preference + Lift-friendly).
-            <button type="button" class="btn btn-secondary small" style={{ marginTop: 'var(--s-3)' }} data-testid="route-prefs" onClick={() => router.openSheet('route-prefs')}>
-              <Icon name="sliders" />
-              {t('pref_btn')}
-            </button>
-          )}
-        </div>
-
+    <div class="b-scr" data-screen="H3">
+      <TopBar lang={lang} onBack={() => router.back()} onHelp={() => router.openSheet('help')} />
+      <main class="scroll b-routes">
+        {title}
         {(phase === 'loading' || phase === 'need_loc') && (
-          <div aria-busy="true" aria-label={t('r_finding_sr')} data-testid="routes-loading">
-            <div class="loadline">
+          <div aria-busy="true" aria-label={t('r_finding_sr')} data-testid="routes-loading" class="b-loading">
+            <div class="b-loadline">
               <Seal pulse />
-              <p class="t-headline" role="status" style={{ margin: 0 }}>
+              <p role="status">
                 {t('routes_loading')}
-                {slow && (
-                  <>
-                    <br />
-                    <span class="t-caption">{t('r_loading_more')}</span>
-                  </>
-                )}
+                {slow && <span class="cap b-block">{t('r_loading_more')}</span>}
               </p>
             </div>
-            <div class="cards" aria-hidden="true">
-              <div class="skel cardsk" />
-              <div class="skel cardsk" />
-            </div>
+            <div class="skel b-skel" aria-hidden="true" />
           </div>
         )}
         {phase === 'loc_unavailable' && (
           <StatePanel id="routes-loc-unavailable" icon="loc" title={t('loc_unavail')}>
             {retryBtn}
-            {typeStartBtn('type_place')}
+            <Button variant="sec" testid="routes-type-start" onClick={() => router.navigate('/search?field=from')}>{t('type_place')}</Button>
           </StatePanel>
         )}
-        {phase === 'none' && (
-          <StatePanel id="routes-none" icon="route" title={t('r_none_t')} body={t('r_none_b')}>
+        {(phase === 'none' || (phase === 'idle' && m.status === 'none' && !walkOnlyPlan)) && (
+          <StatePanel id="routes-none" icon="route" title={rt(lang, 'r_none')}>
             {retryBtn}
-            {otherBtn}
+            <Button variant="sec" testid="routes-taxi" icon="car" onClick={() => router.openSheet('help')}>{rt(lang, 'r_taxi')}</Button>
+            <Button variant="sec" testid="routes-driver" onClick={() => router.openSheet('driver', { tab: 'dest' })}>{rt(lang, 'r_driver')}</Button>
           </StatePanel>
         )}
         {phase === 'close' && (
-          <StatePanel
-            id="routes-close"
-            icon="walk"
-            title={t('r_close_t')}
-            body={closeM < NEARBY_M ? t('r_close_here') : t('r_close_b', { m: roundM(closeM), min: Math.max(1, Math.round(closeM / WALK_MPS / 60)) })}
-          >
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-testid="routes-show-walk"
+          <StatePanel id="routes-close" icon="walk" title={t('r_close_t')} body={closeM < NEARBY_M ? t('r_close_here') : t('r_close_b', { m: roundM(closeM), min: Math.max(1, Math.round(closeM / WALK_MPS / 60)) })}>
+            <Button
+              variant="primary"
+              testid="routes-show-walk"
               onClick={() => {
                 const start = store.plan.peek().start;
                 if (!start || !plan.to) return;
@@ -322,24 +311,24 @@ export function Routes() {
               }}
             >
               {t('show_walk')}
-            </button>
-            {otherBtn}
+            </Button>
+            {otherPlace}
           </StatePanel>
         )}
         {phase === 'out_dest' && (
           <StatePanel id="routes-outside" icon="loc" title={t('r_out_dest_t')} body={t('r_out_dest_b')}>
-            {otherBtn}
+            {otherPlace}
           </StatePanel>
         )}
         {phase === 'out_me' && (
           <StatePanel id="routes-outside-me" icon="loc" title={t('r_out_me_t')} body={t('r_out_me_b')}>
-            {typeStartBtn('type_start')}
+            <Button variant="sec" testid="routes-type-start" onClick={() => router.navigate('/search?field=from')}>{t('type_start')}</Button>
           </StatePanel>
         )}
         {phase === 'error' && (
           <StatePanel id="routes-error" icon="refresh" title={t('r_err_t')} body={t('r_err_b')}>
             {retryBtn}
-            {otherBtn}
+            {otherPlace}
           </StatePanel>
         )}
         {phase === 'busy' && (
@@ -352,86 +341,243 @@ export function Routes() {
             {retryBtn}
           </StatePanel>
         )}
-        {options.length > 0 && <DisruptionBanner where="h3" itinerary={(options.find((o) => affectedBy(alerts.value, o.itinerary)) ?? options[0]!).itinerary} />}
-        {options.length > 0 && options.every((o) => affectedBy(alerts.value, o.itinerary)) && (
-          <p class="note" data-testid="all-affected">
-            <Icon name="train-off" />
-            <span>{t('dis_all')}</span>
-          </p>
-        )}
-        {options.length > 0 && (
-          <div class="cards">
-            {/* AC 20: affected cards move to the bottom and lose the top tag (never removed: the user may know better) */}
-            {order(options).map(([o, i], pos) => {
-              const affected = !!affectedBy(alerts.value, o.itinerary);
-              const tag = affected ? null : tagText(o, pos, options.length, t);
-              return (
-                <button
-                  type="button"
-                  key={o.itinerary.id}
-                  class={`card${pos === 0 && !affected ? ' best' : ''}`}
-                  data-testid={`route-option-${i}`}
-                  aria-label={`${cardLabel(o, i, options.length, lang, t)}${off ? `${t('sr_sep')}${t('need_net')}` : ''}`}
-                  onClick={() => {
-                    if (off) {
-                      void platform.vibrate('tick');
-                      return announce(t('need_net_sr'));
-                    }
-                    store.setPlan({ selected: i });
-                    router.navigate('/trip');
-                  }}
-                >
-                  {tag && (
-                    <span class="tag">
-                      {pos === 0 && <Icon name="check" />}
-                      {tag}
-                    </span>
-                  )}
-                  <span class="dur">
-                    <b class="num">
-                      {minutes(o.itinerary.durationS)}
-                      <small>{' '}{t('min')}</small>
-                    </b>
-                    <span class="num">{t('arrive_at', { t: clock(o.itinerary.endTime, lang) })}</span>
-                  </span>
-                  <Chips it={o.itinerary} />
-                  <span class="facts">
-                    {facts(o.itinerary, t).map((f) => (
-                      <span>
-                        <Icon name={f.icon} />
-                        {f.text}
-                      </span>
-                    ))}
-                    <AffectedFact itinerary={o.itinerary} />
-                    <FareFact itinerary={o.itinerary} />
-                    <LiftFacts itinerary={o.itinerary} />
-                    {pos === 0 && firstBus(o.itinerary) && <ArrivalLine stop={firstBus(o.itinerary)!.from.code} svc={firstBus(o.itinerary)!.route ?? ''} />}
-                  </span>
-                  {off && <NeedsNet />}
-                  <span class="choose">
-                    {t('choose')}
-                    <Icon name="chev" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-        <FareNote any={options.some((o) => typeof o.itinerary.fare === 'number' && o.itinerary.fare > 0)} />
-        {options.length === 1 && (
-          <div class="honest" data-testid="note-only-one">
-            <Icon name="check" />
-            <span>{t(plan.start && plan.to && haversine(plan.start, plan.to) < ONLY_ONE_NEAR_M ? 'only_one' : 'only_one_far')}</span>
-          </div>
-        )}
-        {/* Director ruling 1: M1 has schedules only, so the "live" note waits for flag `live` (M3). */}
-        {flags.has('live') && options.some((o) => hasBus(o.itinerary)) && (
-          <div class="honest" data-testid="note-honest">
-            <Icon name="clock" />
-            <span>{t('honest')}</span>
-          </div>
+        {shown && (
+          <>
+            {/* M-7: no 看全程 row (G-all opens from the step number in guidance). After 走这条 on H3a the why is the
+                alternative's own reason, never 你选的路. */}
+            <WayCard
+              lang={lang}
+              card={shown.card}
+              why={shown.chosen ? altWhy(shown.card as AltCard, lang) : rt(lang, m.best!.whyKey as RKey)}
+              drop={shown.chosen ? null : dropSentence(m, lang)}
+              dest={destName(plan.to, lang)}
+            />
+            <Button
+              variant="hero"
+              testid="go-this-way"
+              icon="nav"
+              ariaLabel={rt(lang, 'r_go_sr', { n: shown.card.minutes, t: hm(shown.card.arriveAt, lang) })}
+              why={off ? t('need_net') : undefined}
+              onClick={() => startRoute(services, shown.card.index, t('my_location'))}
+            >
+              {rt(lang, 'r_go')}
+            </Button>
+            {m.canSeeOthers && (
+              <Button variant="sec" testid="routes-other" onClick={() => router.navigate(paths.otherWays())}>
+                {rt(lang, 'r_other')}
+              </Button>
+            )}
+            <div class="b-quiet" role="group">
+              <Button
+                variant="quiet"
+                inline
+                testid="routes-tell-family"
+                icon="share"
+                why={off ? t('need_net') : undefined}
+                onClick={() => {
+                  // 1.x AC 8 deviation kept: sharing needs a running trip, so this starts it and opens P1 on H5.
+                  shareOnStart.value = true;
+                  startRoute(services, shown.card.index, t('my_location'));
+                }}
+              >
+                {rt(lang, 'r_tell')}
+              </Button>
+              <Button variant="quiet" inline testid="routes-map" icon="map" onClick={() => (store.setPlan({ selected: shown.card.index }), router.openSheet('map', { from: 'routes' }))}>
+                {rt(lang, 'r_map')}
+              </Button>
+              <Button variant="quiet" inline testid="route-prefs" icon="sliders" onClick={() => router.openSheet('route-prefs')}>
+                {rt(lang, 'r_prefs')}
+              </Button>
+              <Button
+                variant="quiet"
+                inline
+                testid="add-stop"
+                icon="plus"
+                onClick={() => {
+                  if (!plan.stops?.length && plan.to) store.setPlan({ stops: [plan.to], journey: undefined });
+                  router.navigate('/journey');
+                }}
+              >
+                {rt(lang, 'r_add')}
+              </Button>
+              <Button variant="quiet" inline testid="routes-swap" icon="route" onClick={swap}>
+                {rt(lang, 'r_swap')}
+              </Button>
+            </div>
+          </>
         )}
       </main>
-    </>
+    </div>
+  );
+}
+
+/** The `.way` card (H3; compact on H3a). Duration + timeline read as one sentence (AC 33). */
+function WayCard(p: { lang: UiLang; card: RouteCard; why?: string; label?: string; drop?: string | null; dest: string; testid?: string; children?: ComponentChildren; compact?: boolean }) {
+  const { lang, card } = p;
+  const legs = routeLegs(card.timeline, lang, p.dest);
+  const dur = rt(lang, 'r_min', { n: card.minutes });
+  const bus = card.firstBus;
+  const it = useServices().store.plan.value.options[card.index]?.itinerary;
+  const firstLeg = it?.legs.find((l) => l.mode === 'bus' && l.route);
+  return (
+    <section class={`way${p.compact ? ' b-compact' : ''}`} data-testid={p.testid ?? 'route-card'} role="group" aria-label={`${p.label ? `${p.label}，` : ''}${dur}。${timelineSentence(lang, legs)}`}>
+      {p.label && <p class="b-label">{p.label}</p>}
+      <p class="b-dur" data-testid="route-duration">
+        <span class="nb">{dur}</span>
+      </p>
+      <p class="cap b-why" data-testid="route-why">
+        <span class="nb">{rt(lang, 'r_about', { t: hm(card.arriveAt, lang) })}</span>
+        {p.why && <span class="x-big"> · {p.why}</span>}
+      </p>
+      <RouteTimeline lang={lang} legs={legs} />
+      {p.drop && (
+        <p class="b-drop" data-testid="drop-note">
+          <Icon name="train-off" />
+          <span>{p.drop}</span>
+        </p>
+      )}
+      {typeof card.fare === 'number' && card.fare > 0 && (
+        /* Parity 16 (STYLE-GUIDE H3 §4): quiet fare caption when the itinerary has one; never invented; dropped at big-text. */
+        <p class="cap x-big b-fare" data-testid="route-fare">
+          {rt(lang, family.prefs.value.concession ? 'r_fare_conc' : 'r_fare', { f: fareText(card.fare).slice(1) })}
+        </p>
+      )}
+      {!p.compact && bus && firstLeg && (
+        <p class="cap x-big b-fact">
+          {/* M-7: 下一班 [139]：4 分钟 · 实时 (badge, qualifier; icon gap s-2 via .arr-h3). */}
+          <ArrivalLine
+            stop={firstLeg.from.code}
+            svc={bus}
+            render={(state, n) => fillParts(rraw(lang, state === 'live' ? 'r_next' : 'r_next_est'), { svc: <BusNo n={bus} />, n: <span class="nb">{n}</span> })}
+          />
+        </p>
+      )}
+      {p.children}
+    </section>
+  );
+}
+
+const ALT_KEY: Record<AltCard['whyKey'], RKey> = {
+  alt_faster: 'alt_faster',
+  alt_fewer_transfers: 'alt_fewer_transfers',
+  alt_less_walk: 'alt_less_walk',
+  alt_no_changes: 'alt_no_changes',
+  alt_other: 'alt_longer',
+};
+
+/** M-8: an H3a card label from the set only; with no comparative reason, the duration difference (多 6 分钟). */
+export function altLabel(a: AltCard, bestMinutes: number | undefined, lang: UiLang): string {
+  return rt(lang, ALT_KEY[a.whyKey], { n: Math.max(1, a.minutes - (bestMinutes ?? a.minutes)) });
+}
+
+/** M-7: H3's {why} after 走这条 on H3a is the alternative's own reason (最快的路 / 换车最少的路 / 走路最少的路). */
+const ALT_WHY: Record<AltCard['whyKey'], RKey | null> = {
+  alt_faster: 'why_fastest',
+  alt_fewer_transfers: 'why_fewest_transfers',
+  alt_no_changes: 'why_fewest_transfers',
+  alt_less_walk: 'why_least_walk',
+  alt_other: null,
+};
+export function altWhy(a: AltCard, lang: UiLang): string | undefined {
+  const k = ALT_WHY[a.whyKey];
+  return k ? rt(lang, k) : undefined;
+}
+
+/** H3a Other ways (看看别的路): ≤ 2 other options + the preference control + access line. */
+export function OtherWays() {
+  const { store, router } = useServices();
+  const lang = store.settings.value.lang;
+  const plan = store.plan.value;
+  const prefs = family.prefs.value;
+  const m = useModel();
+  useEffect(() => {
+    if (!plan.to || !plan.options.length) router.reset('/');
+  }, []);
+  useStateHook(`routes-other-${m.alternatives.length}`);
+  const pick = (a: AltCard) => {
+    picked.value = { at: plan.fetchedAt ?? 0, index: a.index };
+    store.setPlan({ selected: a.index });
+    log(`routes:other ${a.index}`);
+    router.back();
+  };
+  return (
+    <div class="b-scr" data-screen="H3a">
+      <TopBar lang={lang} onBack={() => router.back()} onHelp={() => router.openSheet('help')} />
+      <main class="scroll b-routes" data-testid="other-routes">
+        <h1 class="b-title">{rt(lang, 'o_title')}</h1>
+        {m.alternatives.length === 0 && <p class="b-lead">{rt(lang, 'o_none')}</p>}
+        {m.alternatives.map((a, i) => {
+          const label = altLabel(a, m.best?.minutes, lang);
+          return (
+            <WayCard key={a.index} lang={lang} card={a} label={label} dest={destName(plan.to, lang)} testid={`other-route-${i}`} compact>
+              <p class="cap x-big">{rt(lang, 'o_walk_total', { n: a.walkMinutes })}</p>
+              <Button variant="sec" testid={`other-go-${i}`} ariaLabel={rt(lang, 'o_go_sr', { why: label, n: a.minutes })} onClick={() => pick(a)}>
+                {rt(lang, 'o_go')}
+              </Button>
+            </WayCard>
+          );
+        })}
+        {/* M-8: one quiet 路线选项 button opens the H3b sheet (no inline option list). */}
+        <Button variant="quiet" testid="route-prefs" icon="sliders" onClick={() => router.openSheet('route-prefs')}>
+          {rt(lang, 'r_prefs')}
+        </Button>
+        <p class="cap b-access" data-testid="access-line">
+          <Icon name={prefs.wheelchair ? 'wheelchair' : 'info'} />
+          <span>{rt(lang, prefs.wheelchair ? 'acc_wc' : prefs.liftFriendly ? 'acc_lift' : 'acc_off')}</span>
+        </p>
+      </main>
+    </div>
+  );
+}
+
+const PREFS: RoutePreference[] = ['least_walk', 'fewest_transfers', 'fastest'];
+
+/** H3b / H3a preference radios (same setting as S-route). A pick re-picks at once and is announced. */
+function PrefRadios({ onPicked }: { onPicked?: () => void }) {
+  const { store } = useServices();
+  const lang = store.settings.value.lang;
+  const cur = store.settings.value.preference;
+  return (
+    <div class="b-prefs">
+      <h2 class="b-h2" id="b-pref-t">
+        {rt(lang, 'p_title')}
+      </h2>
+      <div role="radiogroup" aria-labelledby="b-pref-t" class="b-radios">
+        {PREFS.map((p) => {
+          const label = rt(lang, `pref_${p}` as RKey);
+          return (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={cur === p}
+              class={`b-radio${cur === p ? ' on' : ''}`}
+              data-testid={`pref-${p}`}
+              onClick={() => {
+                if (cur !== p) store.updateSettings({ preference: p });
+                announce(rt(lang, 'p_now', { label }));
+                onPicked?.();
+              }}
+            >
+              <span class="b-rmark" aria-hidden="true">
+                {cur === p && <Icon name="check" />}
+              </span>
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p class="cap">{rt(lang, 'p_cap')}</p>
+    </div>
+  );
+}
+
+/** H3b Route options (sheet). */
+export function RoutePrefsSheet() {
+  const { store, router } = useServices();
+  const lang = store.settings.value.lang;
+  return (
+    <Sheet id="route-prefs" title={rt(lang, 'r_prefs')}>
+      <PrefRadios onPicked={() => router.closeSheet()} />
+    </Sheet>
   );
 }

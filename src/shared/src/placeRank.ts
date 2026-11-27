@@ -21,9 +21,20 @@ const CIVIC = /\b(hospital|polyclinic|medical centre|clinic|market|food cent(re|
 /** Landmarks. */
 const LANDMARK = /\b(park|garden|gardens|museum|temple|church|mosque|stadium|sports (centre|hall)|swimming complex|shopping cent(re|er)|mall|plaza|city|square|hub|polytechnic|university|school|college|airport|terminal \d|ferry terminal|zoo|reservoir|beach)\b/i;
 
+/**
+ * QA-83 (2.0): OneMap heritage markers ("H.S. of Tan Tock Seng Hospital (Historic Site)", "Historic Site of …")
+ * are plaques, not the place an older rider travels to. Checked before everything else.
+ */
+const HERITAGE = /^(?:h\.?\s?s\.?|historic(?:al)? site)\s+of\b|\(\s*historic(?:al)? site\s*\)/i;
+
+export function isHeritageMarker(name: string): boolean {
+  return HERITAGE.test(name.trim());
+}
+
 /** Category points: higher ranks first. */
 export function placeCategoryScore(p: RankablePlace): number {
   const name = p.name.trim();
+  if (HERITAGE.test(name)) return -3;
   if (TENANT.test(name)) return -2;
   if (TRANSPORT.test(name)) return 3;
   if (CIVIC.test(name)) return 2;
@@ -47,12 +58,13 @@ export function placeScore(p: RankablePlace, query = ''): number {
 
 /**
  * Stable best-first order (ties keep the incoming order). Returns a new array. `bonus` adds caller points,
- * e.g. the Worker's +2 for a curated alias hit (the place the typed short form names).
+ * e.g. the Worker's +2 for a curated alias hit (the place the typed short form names). QA-83: heritage markers
+ * always go after every other row, whatever bonus they carry.
  */
 export function rankPlaces<T extends RankablePlace>(places: readonly T[], query = '', bonus?: (p: T) => number): T[] {
   return places
-    .map((p, i) => ({ p, i, s: placeScore(p, query) + (bonus ? bonus(p) : 0) }))
-    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .map((p, i) => ({ p, i, m: isHeritageMarker(p.name) ? 1 : 0, s: placeScore(p, query) + (bonus ? bonus(p) : 0) }))
+    .sort((a, b) => a.m - b.m || b.s - a.s || a.i - b.i)
     .map((x) => x.p);
 }
 

@@ -67,10 +67,10 @@ describe('runMigrations (AC 17d)', () => {
     expect(kv.data).toEqual(once);
   });
 
-  it('a fresh install just gets the schema stamp', () => {
+  it('a fresh install just gets the schema stamp (2.0: plus the What is new 2.0 seen stamp, AC 64)', () => {
     const kv = memoryKV();
     runMigrations(kv);
-    expect(kv.data).toEqual({ [SCHEMA_KEY]: String(CURRENT_SCHEMA) });
+    expect(kv.data).toEqual({ [SCHEMA_KEY]: String(CURRENT_SCHEMA), settings: JSON.stringify({ whatsNewSeen: '2.0' }) });
   });
 
   it('repairs broken shapes without losing the good parts', () => {

@@ -16,6 +16,7 @@ import {
   type SpeechApi,
   type PlatformCapabilities,
   type VisibilityApi,
+  type VoiceSupport,
   type WakeLockApi,
 } from './types';
 
@@ -152,11 +153,23 @@ function createSpeech(): SpeechApi {
       s.addEventListener?.('voiceschanged', done, { once: true });
       setTimeout(done, 1500);
     });
+  // Review M-1: resolve the voice list once, early (next task after start-up), and keep it.
+  let known: VoiceSupport | null = null;
+  let pending: Promise<VoiceSupport> | null = null;
+  const resolveVoices = (): Promise<VoiceSupport> =>
+    (pending ??= loaded().then(() => {
+      known = { zh: !!pick('zh-CN'), en: !!pick('en-SG') };
+      // A list that arrives later (voiceschanged after the timeout) still updates the cache.
+      synth()?.addEventListener?.('voiceschanged', () => (known = { zh: !!pick('zh-CN'), en: !!pick('en-SG') }));
+      return known;
+    }));
+  if (synth()) setTimeout(() => void resolveVoices(), 0);
   return {
     async voices() {
-      await loaded();
+      await resolveVoices();
       return { zh: !!pick('zh-CN'), en: !!pick('en-SG') };
     },
+    known: () => known,
     speak(text: string, lang: Lang, priority: CuePriority, opts: SpeakOptions = {}) {
       const s = synth();
       if ((muted && !opts.force) || !s || !text) return Promise.resolve();

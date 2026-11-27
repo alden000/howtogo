@@ -3,7 +3,6 @@
  * Screens follow creative/STYLE-GUIDE.md frames (H1–H4, H13); Guide/Share/Viewer/Help are
  * still shell placeholders (M2/M4).
  */
-import { online } from './api/offline';
 import { sampleMode } from './state/sample';
 import { useServices, useT } from './context';
 import { helpShare } from './state/helpShare';
@@ -19,7 +18,7 @@ import { lazyView } from './ui/lazy';
 // (main.tsx), not at idle. The Help sheet stays in the entry: it must open offline even before the service
 // worker has precached the lazy chunks.
 export const Search = lazyView(() => import('./views/Search').then((m) => m.Search));
-const EndTripSheet = lazyView(() => import('./views/sheets').then((m) => m.EndTripSheet));
+const BSheets = lazyView(() => import('./views/sheets').then((m) => m.BSheets));
 const Routes = lazyView(() => import('./views/Routes').then((m) => m.Routes));
 const TripDetail = lazyView(() => import('./views/TripDetail').then((m) => m.TripDetail));
 const Guide = lazyView(() => import('./views/Guide').then((m) => m.Guide));
@@ -37,14 +36,13 @@ const HomeSheet = lazyView(() => settings().then((m) => m.HomeSheet));
 const InstallSheet = lazyView(() => settings().then((m) => m.InstallSheet));
 const NameSheet = lazyView(() => settings().then((m) => m.NameSheet));
 const ReportSheet = lazyView(() => settings().then((m) => m.ReportSheet));
-const RoutePrefsSheet = lazyView(() => settings().then((m) => m.RoutePrefsSheet));
 const SettingsScreen = lazyView(() => settings().then((m) => m.SettingsScreen), { name: 'settings' });
 const locSheets = () => import('./views/LocationSheets');
 const LocDeniedSheet = lazyView(() => locSheets().then((m) => m.LocDeniedSheet));
 const LocExplainSheet = lazyView(() => locSheets().then((m) => m.LocExplainSheet));
 const JourneyBuilder = lazyView(() => import('./views/Journey').then((m) => m.JourneyBuilder));
 const tripSheets = () => import('./views/tripSheets');
-const AllStepsSheet = lazyView(() => tripSheets().then((m) => m.AllStepsSheet));
+const EndFirstSheet = lazyView(() => tripSheets().then((m) => m.EndFirstSheet));
 const DriverSheet = lazyView(() => tripSheets().then((m) => m.DriverSheet));
 const DwellSheet = lazyView(() => tripSheets().then((m) => m.DwellSheet));
 const StaleSheet = lazyView(() => tripSheets().then((m) => m.StaleSheet));
@@ -66,13 +64,30 @@ const SetupImport = lazyView(() => familyViews().then((m) => m.SetupImport));
 const SetupStart = lazyView(() => familyViews().then((m) => m.SetupStart));
 // M5 UI-2: L3 What's new, L4b picture guide, L4d iOS in-app-browser help (6f.3, 6f.4).
 const launchViews = () => import('./views/launch');
-const WhatsNewSheet = lazyView(() => launchViews().then((m) => m.WhatsNewSheet));
 const InstallGuideSheet = lazyView(() => launchViews().then((m) => m.InstallGuideSheet));
 const IabHelpSheet = lazyView(() => launchViews().then((m) => m.IabHelpSheet));
 // M6 (6h): native-only frames (idle: false — the web build never needs them).
 const m6Views = () => import('./views/m6');
 const m6 = <K extends keyof Awaited<ReturnType<typeof m6Views>>>(k: K) => lazyView(() => m6Views().then((m) => m[k] as never), { idle: false });
 const LocExplainNative = m6('LocExplainNative');
+// 2.0 screen rounds: lazy views (docs/process/2.0-ui-contract.md §6).
+// ── 2.0 round A (Home + Search) lazy views: add below, keep this line ──
+// 2.0 F1 is lazy again (M7 AC 66 Home ≤ 100 KB; the Lighthouse LCP gate is on `/`, not the first run).
+const Welcome = lazyView(() => import('./views/Welcome').then((m) => m.Welcome));
+const homeSheets = () => import('./views/homeSheets');
+const WhatsNew20Sheet = lazyView(() => homeSheets().then((m) => m.WhatsNewSheet));
+const PlaceMenuSheet = lazyView(() => homeSheets().then((m) => m.PlaceMenuSheet));
+const MicHowSheet = lazyView(() => homeSheets().then((m) => m.MicHowSheet));
+
+// ── 2.0 round B (Routes + Guidance) lazy views: add below, keep this line ──
+
+// ── 2.0 round C (Help, Driver, Viewer, Settings, other) lazy views: add below, keep this line ──
+const SettingsSub = lazyView(() => settings().then((m) => m.SettingsSub));
+const MoreHelpSheet = lazyView(() => import('./views/moreHelp').then((m) => m.MoreHelpSheet));
+const NotFound = lazyView(() => import('./views/notFound').then((m) => m.NotFound));
+
+// ── end of 2.0 round blocks (lazy views) ──
+
 const LocDeniedNative = m6('LocDeniedNative');
 const LocApproxSheet = m6('LocApproxSheet');
 const NotifySheet = m6('NotifySheet');
@@ -82,14 +97,23 @@ const BrandSheet = m6('BrandSheet');
 const BatteryGuideSheet = m6('BatteryGuideSheet');
 const BatteryGuideScreen = m6('BatteryGuideScreen');
 
+/**
+ * QA-90 (LCP): request the first screen's lazy chunk at the very start of boot, in parallel with the API / platform
+ * chunks, instead of after the first render (one network round trip less before the first-run title or the
+ * Settings heading paints). Best effort; a failure is retried by the lazy view itself.
+ */
+export function preloadFirstView(path: string, firstRun: boolean): void {
+  const p = path.replace(/\/+$/, '') || '/';
+  const view = firstRun || p === '/welcome' || p.startsWith('/welcome/') ? Welcome : p === '/settings' ? SettingsScreen : p.startsWith('/settings/') ? SettingsSub : p === '/about' ? About : p === '/privacy' ? Privacy : null;
+  view?.preload().catch(() => {});
+}
+
 /** D-10: screens that show route data get the sample-routes banner while the Worker is in fixture mode. */
 const SAMPLE_SCREENS = new Set(['home', 'search', 'routes']);
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { ghost } from './ui/ghost';
 import { connectivityToasts } from './ui/toasts';
-// QA-58 (AC 2): F1 is in the entry again — as a lazy chunk it added a request wave before the first-run LCP.
-// Room in the 100 KB Home budget came from the trip-tile helpers (now lazy, main.tsx).
-import { Welcome } from './views/Welcome';
+import { confirmPendingStart } from './trip/startFlow';
 
 export function App() {
   const { router, store, runtime, api, platform } = useServices();
@@ -170,6 +194,8 @@ export function App() {
       view = <Privacy />;
       break;
     case 'welcome':
+    // 2.0 F1 pages 2–4 (/welcome/size|name|home): the first-run round renders one page per path.
+    case 'welcome_step':
       view = <Welcome />;
       break;
     case 'search':
@@ -194,6 +220,7 @@ export function App() {
       view = <Viewer id={r.params.id!} />;
       break;
     case 'help':
+    case 'where':
       view = <Help />;
       break;
     case 'family':
@@ -209,7 +236,8 @@ export function App() {
       view = <SetupFamily />;
       break;
     case 'battery':
-      view = platform.capabilities.native ? <BatteryGuideScreen /> : null;
+      // Director ruling (2.0): the battery guide is native-only; the web deep link goes to Settings.
+      view = platform.capabilities.native ? <BatteryGuideScreen /> : <Redirect to="/settings" />;
       break;
     case 'places':
       view = <PlacesScreen />;
@@ -217,26 +245,27 @@ export function App() {
     case 'setup_import':
       view = <SetupImport code={r.params.code!} />;
       break;
+    // ── 2.0 round A (Home + Search) route cases: add below, keep this line ──
+
+    // ── 2.0 round B (Routes + Guidance) route cases: add below, keep this line ──
+    case 'routes_other':
+      view = <Routes />;
+      break;
+
+    // ── 2.0 round C (Help, Driver, Viewer, Settings, other) route cases: add below, keep this line ──
+    case 'settings_sub':
+      view = <SettingsSub />;
+      break;
+
+    // ── end of 2.0 round blocks (route cases) ──
     default:
-      view = (
-        <main class="scroll">
-          <h1 class="t-title">404</h1>
-          <button type="button" class="btn btn-secondary" data-testid="go-home" onClick={() => router.navigate('/', { replace: true })}>
-            {t('app_name')}
-          </button>
-        </main>
-      );
+      view = <NotFound />;
   }
   return (
     <div class="stage" ref={stage}>
       <div class="ghosts" />
       <IconSprite />
       <div class={prev.current.dir === 'none' ? 'screen' : `screen enter-${prev.current.dir}`} key={r.path} data-screen={r.name}>
-        {!online.value && r.name === 'home' && (
-          <p class="note" role="status" data-testid="offline-notice">
-            {t('offline_notice')}
-          </p>
-        )}
         {sampleMode.value && SAMPLE_SCREENS.has(r.name) && (
           <p class="note sample" role="note" data-testid="sample-banner">
             <Icon name="info" />
@@ -245,14 +274,15 @@ export function App() {
         )}
         {view}
       </div>
-      {sheet === 'end-trip' && <EndTripSheet />}
+      {sheet === 'end-trip' && <BSheets />}
+      {/* G6 from H3/H3a 就走这条 (2.0 starts guidance directly); Trip detail draws its own. */}
+      {sheet === 'end-first' && r.name !== 'trip' && <EndFirstSheet onGo={confirmPendingStart} />}
       {sheet === 'help' && <HelpSheet />}
       {sheet === 'confirm-995' && <Confirm995Sheet />}
       {sheet === 'share' && <ShareSheet />}
       {sheet === 'lta-notice' && <LtaNoticeSheet />}
       {sheet === 'delete-all' && <DeleteAllSheet />}
       {sheet === 'dis-offer' && <DisruptionOfferSheet />}
-      {sheet === 'all-steps' && <AllStepsSheet />}
       {sheet === 'driver' && <DriverSheet />}
       {sheet === 'voice-help' && <VoiceHelpSheet />}
       {sheet === 'stale-trip' && <StaleSheet />}
@@ -280,15 +310,32 @@ export function App() {
       {sheet === 'install' && <InstallSheet />}
       {sheet === 'report' && <ReportSheet />}
       {sheet === 'battery' && <BatterySheet />}
-      {sheet === 'route-prefs' && <RoutePrefsSheet />}
-      {sheet === 'whatsnew' && <WhatsNewSheet />}
       {sheet === 'install-guide' && <InstallGuideSheet />}
       {sheet === 'iab-help' && <IabHelpSheet />}
+      {/* ── 2.0 round A (Home + Search) sheets: add below, keep this line ── */}
+      {sheet === 'whatsnew' && <WhatsNew20Sheet />}
+      {sheet === 'place-menu' && <PlaceMenuSheet />}
+      {sheet === 'mic-how' && <MicHowSheet />}
+
+      {/* ── 2.0 round B (Routes + Guidance) sheets: add below, keep this line ── */}
+      {(sheet === 'all-steps' || sheet === 'route-prefs' || sheet === 'map') && <BSheets />}
+
+      {/* ── 2.0 round C (Help, Driver, Viewer, Settings, other) sheets: add below, keep this line ── */}
+      {sheet === 'more-help' && <MoreHelpSheet />}
+
+      {/* ── end of 2.0 round blocks (sheets) ── */}
       <Toast />
       <LiveRegion />
       <div class="ghosts over" />
     </div>
   );
+}
+
+/** Replaces the current entry with `to` (a deep link that has no screen on this platform). */
+function Redirect({ to }: { to: string }) {
+  const { router } = useServices();
+  useEffect(() => router.navigate(to, { replace: true }), []);
+  return null;
 }
 
 /** Shared header with the labelled Back button (in-app history). Title is the screen heading. */

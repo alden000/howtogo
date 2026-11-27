@@ -14,13 +14,10 @@ export const defaultMe = (lang: Lang) => (lang === 'zh' ? '你的家人' : 'your
 
 const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 
-export function timeText(lang: Lang, t: number): string {
+/** M-12 (STYLE-GUIDE v2.0 §1.2 rule 5): the viewer shows 24-hour times, "10:39" / "14:05", in both languages. */
+export function timeText(_lang: Lang, t: number): string {
   const d = new Date(t);
-  const h = d.getHours();
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  if (lang === 'zh') return `${h < 12 ? '上午' : '下午'} ${h12}:${mm}`;
-  return `${h12}:${mm} ${h < 12 ? 'am' : 'pm'}`;
+  return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
 /** A rail station code ("NS17") in the viewer's language; anything else as sent. */
@@ -75,6 +72,11 @@ export function copy(c: CopyCtx) {
     notYetLine: T(`${zhP}出发后，这里会显示${zhP}在哪里。`, 'Once they set off, you’ll see where they are here.'),
     goingTo: T(`要去：${dest}`, `Going to: ${dest}`),
     etaAbout: (t: number) => T(`约 ${timeText('zh', t)} 到达`, `Arriving about ${timeText('en', t)}`),
+    // 2.0 V item 3: 大约 11:54 到 陈笃生医院 / Arriving at Tan Tock Seng Hospital about 11:54.
+    etaTo: (t: number) => T(`大约 ${timeText('zh', t)} 到 ${dest}`, `Arriving at ${dest} about ${timeText('en', t)}`),
+    // 2.0 V item 2: the plain sentence from the step line ("妈妈在 139 号巴士上，还有 3 站" / "Mum is on bus 139, …").
+    doing: (line: string) => T(`${me}${line}`, `${Me} is ${line ? line[0]!.toLowerCase() + line.slice(1) : ''}`),
+    nowIs: (line: string) => T(`现在：${line}`, `Now: ${line}`),
     minLeft: (n: number) => T(`还有 ${n} 分钟`, `${n} min to go`),
     mayChange: T('（可能有变化）', '(may change)'),
     helpTitle: T(`${me}按了“帮忙”`, `${Me} tapped Help`),
@@ -84,7 +86,7 @@ export function copy(c: CopyCtx) {
     helpCleared: T(`${me}说自己没事了。`, `${Me} says everything’s okay now.`),
     arrivedTitle: T(`${me}已经到了 ${dest}`, `${Me} has arrived at ${dest}`),
     arrivedAt: (t: number) => T(`${timeText('zh', t)} 到的`, `Arrived at ${timeText('en', t)}`),
-    stopsAt: (t: number) => T(`分享会在 ${timeText('zh', t)} 停止`, `Sharing stops at ${timeText('en', t)}`),
+    stopsAt: (t: number) => T(`分享会在 ${timeText('zh', t)} 自己停止`, `Sharing stops by itself at ${timeText('en', t)}`),
     noSignal: T(`${me}的手机暂时没有信号`, `${Me}’s phone has no signal right now`),
     lastSeen: (n: number | null, place: string | null) =>
       n === null
@@ -107,10 +109,12 @@ export function copy(c: CopyCtx) {
     offline: T('你的网络断了，正在重新连接…', 'Your internet dropped. Reconnecting…'),
     updatedNow: T('刚刚更新', 'Updated just now'),
     updatedAgo: (n: number) => T(`${n} 分钟前更新`, `Updated ${n} min ago`),
-    call: T(`打电话给${me}`, `Call ${me}`),
+    call: T(`打给${me}`, `Call ${Me}`),
     mapLabel: T(`${me}现在的位置的地图`, `Map of where ${me} is`),
     locate: T(`回到${zhP}的位置`, 'Back to their position'),
-    foot1: T(`${me}到了 30 分钟后，这个链接会停止（最长 4 小时）。`, `This link stops 30 minutes after ${me} arrives (4 hours at most).`),
+    foot1: T(`${me}到了 30 分钟后，分享会自己停止（最长 4 小时）。`, `Sharing stops by itself 30 minutes after ${me} arrives (4 hours at most).`),
+    showMap: T('看地图', 'Show map'),
+    hideMap: T('关上地图', 'Hide map'),
     foot2: T('怎么去? 不会保存任何人的位置。', '怎么去? doesn’t keep anyone’s location.'),
     // M5 UI-1 (6f.8 L8): footer link to the privacy page.
     privacy: T('隐私说明', 'Privacy'),

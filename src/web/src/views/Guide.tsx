@@ -1,118 +1,95 @@
 /**
- * H5 live guidance and its states (STYLE-GUIDE §6 H5/H6/H11/H12, §6c): solid top band,
- * follow-me map window, step card with trip notes and G5 actions, H6/H6b get-off alerts,
- * G1 pocket view, G3 waypoint arrival and H12 arrival. Everything is rendered from
- * `runtime.ui` + `store.trip`; every decision lives in the runtime (no logic duplicated here).
+ * 2.0 guidance (STYLE-GUIDE v2.0 H5, H6, H6b, H11, H12, G1, G3; M7 AC 34–48). The screen IS the full-height step
+ * card: top band (帮忙 left · voice · 家人 · 结束 right, then the sharing / re-route / voice rows), the card (trip note
+ * → step number → instruction → distance → sign card / arrival line / stops → action → 再说一遍 → 上一步 / 下一步 /
+ * 放口袋), then the quiet 看地图 row (the map is a full-screen view on demand, never a strip). Everything comes from
+ * `runtime.ui` + `store.trip` through guidanceModel (sign cards from the engine only, never invented); every decision
+ * stays in the runtime. 1.2.x fixes kept: the compass arrow reads runtime.heading in its own component (1.2.1, no
+ * Guide re-render per sample) and only shows when the compass is reliable; the band/card/map row are flex children
+ * inside --app-h (1.2.2); the last walk draws a sign card, not a stretched icon (1.2.3).
  */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { createSaverState } from '../state/battery';
-import type { AlertState, Lang, Step } from '@howtogo/shared';
+import { bearing, type AlertState, type Step } from '@howtogo/shared';
 import { online } from '../api/offline';
 import { useT5 } from '../i18n/m5lazy';
 import { useServices, useT, type TFn } from '../context';
 import { log } from '../log';
-import { GuideMap } from '../map/GuideMap';
-import { toLang, type ActiveTrip } from '../state/store';
+import type { ActiveTrip, UiLang } from '../state/store';
 import { announce, Icon, showToast, useStateHook, type IconName } from '../ui/kit';
-import { clock } from './present';
+import { TopBar, RoundButton } from '../ui/topbar';
+import { Button } from '../ui/button';
+import { BusNo, LineTag, PlacePlate } from '../ui/plate';
+import { CompassArrow } from '../ui/compass';
+import { fillParts } from '../ui/timeline';
 import { ArrivedFamily, SharePill, useShareOnStart } from './share';
-import { ArrivalChip, rerouteAvoid, StepExtras, TripDisruption } from './transit';
+import { ArrivalChip, rerouteAvoid, TripDisruption } from './transit';
 import { lineName } from '../transit/m3';
 import { HelpNote } from './helpNote';
-import {
-  alertCopy,
-  cardMaxHeight,
-  followZoom,
-  mapPadding,
-  metresLeft,
-  minutesLeft,
-  nextStopName,
-  pickNote,
-  pocketText,
-  STALE_PUCK_MS,
-  stepActions,
-  stepGroup,
-  stepIcon,
-  stopDots,
-  walkMinutes,
-  type NoteId,
-  isTrainChange,
-} from './guideModel';
+import { lazyView } from '../ui/lazy';
 
-/** `tick` haptic for UI-only moments (the runtime gives every other haptic). */
+/** AC 50 demo controls (`?demo=1` only), loaded on demand so guidance does not pull the trip sheets in. */
+const DemoControls = lazyView(() => import('./tripSheets').then((m) => m.DemoControls), { idle: false });
+import { alertCopy, pickNote, pocketText, stepActions, stepGroup, walkMinutes, type NoteId } from './guideModel';
+import { guidanceModel, rideRows, stopLabel, type RideRow, type StepCardModel } from './guidanceModel';
+import { stopsTable } from '@howtogo/shared/signs';
+import { hm, signProps } from './b20';
+import { SignCard } from '../ui/signCard';
+import { StepCard } from '../ui/stepCard';
+import { rraw, rt } from '../i18n/routes20';
+import { toLang } from '../state/store';
+import { family } from '../state/family';
+
 export { useTick, dwellLabel } from './viewUtil';
 import { useTick, dwellLabel } from './viewUtil';
 import { m6t, type M6Key } from '../i18n/m6';
 import { enVoice, killed as m6killed } from '../m6/core';
 
 const placeOf = (s: Step | undefined): string => String(s?.params.dest ?? s?.params.stop ?? '');
-const focusHeadline = () => requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="current-step"]')?.focus());
+const focusHeadline = () => requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="instr"]')?.focus());
 
 export function Guide() {
   const { store, router, runtime } = useServices();
-  const t = useT();
   const trip = store.trip.value;
   const ui = runtime.ui.value;
   useStateHook(trip ? null : 'guide-none');
-  if (!trip) {
-    return (
-      <main class="scroll">
-        <p class="t-headline">{t('no_route')}</p>
-        <button type="button" class="btn btn-primary" data-testid="go-home" onClick={() => router.reset('/')}>
-          {t('app_name')}
-        </button>
-      </main>
-    );
-  }
+  // AC 60: /guide without an active trip goes Home.
+  useEffect(() => {
+    if (!trip) router.reset('/');
+  }, [!trip]);
+  if (!trip) return null;
   const phase = trip.phase ?? (trip.guidance.status === 'arrived' ? 'arrived' : 'guiding');
   if (phase === 'arrived' || ui.phase === 'arrived') return <Arrival trip={trip} />;
   if (phase === 'waypoint' || ui.phase === 'waypoint') return <Waypoint trip={trip} />;
-  return <Live trip={trip} t={t} />;
+  return <Live trip={trip} />;
 }
+
+/** Destination of the current segment (journeys) or the trip. */
+const destOf = (trip: ActiveTrip) => trip.places[(trip.journey?.segment ?? 0) + 1] ?? trip.places[trip.places.length - 1];
+const placeName = (p: { name: string; zh?: string } | undefined, lang: UiLang) => (p ? (lang === 'zh' && p.zh ? p.zh : p.name) : '');
 
 // ------------------------------------------------------------------ H5
 
-function Live({ trip, t }: { trip: ActiveTrip; t: TFn }) {
+function Live({ trip }: { trip: ActiveTrip }) {
   useShareOnStart();
-  const { store, router, runtime } = useServices();
+  const { store, router, runtime, platform: plat, mode } = useServices();
+  const t = useT();
   const tick = useTick();
   const ui = runtime.ui.value;
   const g = trip.guidance;
   const step = g.steps[g.stepIndex];
   const group = stepGroup(step);
-  const isLast = g.stepIndex === g.steps.length - 1;
   const lang = store.settings.value.lang;
   const muted = store.settings.value.muted;
   const sheet = router.sheet.value;
+  const dest = destOf(trip);
 
-  // ---- layout (6c.0): band and card are measured; the map window sits between them.
-  const root = useRef<HTMLDivElement>(null);
-  const band = useRef<HTMLDivElement>(null);
-  const card = useRef<HTMLElement>(null);
-  const [box, setBox] = useState({ h: 844, band: 84, card: 380 });
-  useLayoutEffect(() => {
-    const measure = () => {
-      const h = root.current?.getBoundingClientRect().height ?? 0;
-      const b = Math.ceil(band.current?.getBoundingClientRect().height ?? 0);
-      const c = Math.ceil(card.current?.getBoundingClientRect().height ?? 0);
-      root.current?.style.setProperty('--band', `${b}px`);
-      setBox((o) => (o.h === h && o.band === b && o.card === c ? o : { h, band: b, card: c }));
-    };
-    measure();
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
-    [root, band, card].forEach((r) => r.current && ro?.observe(r.current));
-    return () => ro?.disconnect();
-  }, []);
-
-  // ---- sheets over H5 stop pocket view (runtime rule); resume toast.
   useEffect(() => runtime.setSheetOpen(!!sheet), [sheet]);
   useEffect(() => {
     if (!ui.resumed) return;
     showToast('resume', t('resume_toast'));
     runtime.dismissResumed();
   }, [ui.resumed]);
-
-  // ---- manual → auto: "Found you" note for 4.2 s (6c.7).
   const [foundYou, setFoundYou] = useState(false);
   const wasManual = useRef(ui.manual);
   useEffect(() => {
@@ -127,7 +104,6 @@ function Live({ trip, t }: { trip: ActiveTrip; t: TFn }) {
   useEffect(() => {
     if (ui.reroute !== 'searching' && ui.reroute !== 'found') rerouteAvoid.value = null;
   }, [ui.reroute]);
-  const { platform: plat } = useServices();
   const native = !!plat.capabilities.native;
   useEffect(() => {
     if (native) void plat.speech.voices().then((v) => (enVoice.value = v.en)).catch(() => {});
@@ -135,30 +111,28 @@ function Live({ trip, t }: { trip: ActiveTrip; t: TFn }) {
   const note = pickNote(ui, { online: online.value, foundYou, noVoiceDismissed: noVoiceOff, native, killed: m6killed.value });
   useStateHook(note ? `note-${note}` : null);
 
-  // ---- follow-me
-  const [overviewN, setOverviewN] = useState(0);
-  const following = ui.follow === 'follow';
-  const fix = g.fix;
-  const puckPos = g.snapped ?? fix;
-  const stale = !!fix && ui.gpsWeak && Date.now() - fix.t > STALE_PUCK_MS;
-  // 1.2.1: the compass heading goes from runtime.heading straight to the map (GuideMap), not through this view's
-  // render: reading it here re-rendered the whole Guide on every compass sample.
-  const puck = puckPos ? { pos: puckPos, acc: fix?.acc ?? 0, stale } : null;
-  const windowH = Math.max(0, box.h - box.band - box.card);
-
-  // ---- step card text
-  const icon = stepIcon(step, isLast);
+  const gm = useMemo(
+    () =>
+      guidanceModel({
+        itinerary: trip.itinerary,
+        steps: g.steps,
+        stepIndex: g.stepIndex,
+        signs: trip.signs ?? null,
+        destination: { name: dest?.name ?? '', ...(dest?.zh ? { zh: dest.zh } : {}) },
+        distanceToNextActionM: g.distanceToNextActionM,
+        stopsLeft: ui.stopsLeft,
+      }),
+    [trip.itinerary, g.steps, g.stepIndex, trip.signs, g.distanceToNextActionM, ui.stopsLeft, dest?.name],
+  );
+  const cm = gm.current;
   const mrt = group === 'ride' && step?.mode !== 'bus' ? ui.mrt : null;
-  // F1: the H5 headline is the spoken guidance line (`say`); H3/H4 keep the planner sentence (`text`).
-  const headline = mrt ? t('g_mrt_head', { n: mrt.stopsLeft }) : (step?.say ?? step?.text ?? '');
-  const etaMs = Date.now() + g.remainingS * 1000;
-  const minLeft = minutesLeft(g.remainingS);
-  const acts = stepActions(group, { manual: ui.manual, gpsWeak: ui.gpsWeak });
+  const acts0 = stepActions(group, { manual: ui.manual, gpsWeak: ui.gpsWeak });
+  // AC 41 (Director ruling): a walk change between stations is the 换车 card and keeps 我上车了 (the model's action);
+  // on_board then skips the boarding step that follows it, straight to the ride.
+  const acts = cm?.action === 'on_board' && acts0.a !== 'im_on' ? { ...acts0, a: 'im_on' as const } : acts0;
   const prog = ui.progress && ui.progress.places > 1 ? ui.progress : null;
-  const first = g.stepIndex === 0;
-  const left = ui.stopsLeft ?? step?.stopCount ?? 0;
+  const etaMs = Date.now() + g.remainingS * 1000;
 
-  // ---- pointer/key anywhere restarts the pocket clock (not from inside the pocket view itself).
   const onTouch = (e: Event) => {
     if ((e.target as Element | null)?.closest?.('.pocket')) return;
     runtime.touch();
@@ -167,312 +141,418 @@ function Live({ trip, t }: { trip: ActiveTrip; t: TFn }) {
     runtime.repeat();
     if (ui.noVoice) showToast('cant-speak', t('cant_speak'));
   };
-
-  const act = (name: 'im_on' | 'got_off' | 'next', cls: string) =>
+  const actBtn = (name: 'im_on' | 'got_off' | 'next', primary: boolean) =>
     name === 'im_on' ? (
-      <button type="button" class={cls} data-testid="im-on" onClick={() => runtime.onBoard()}>
-        <Icon name={step?.mode === 'bus' ? 'bus' : 'train'} />
+      <Button variant={primary ? 'primary' : 'sec'} hero={primary} testid="im-on" icon={step?.mode === 'bus' ? 'bus' : 'train'} onClick={() => runtime.onBoard()}>
         {t('im_on')}
-      </button>
+      </Button>
     ) : name === 'got_off' ? (
-      <button type="button" class={cls} data-testid="got-off" onClick={() => runtime.gotOff()}>
-        <Icon name="exit" />
+      <Button variant={primary ? 'primary' : 'sec'} hero={primary} testid="got-off" icon="exit" onClick={() => runtime.gotOff()}>
         {t('got_off2')}
-      </button>
+      </Button>
     ) : (
-      <button type="button" class={cls} data-testid="step-next" onClick={() => runtime.next()}>
+      <Button variant={primary ? 'primary' : 'sec'} hero={primary} testid="step-next" icon="chev" onClick={() => runtime.next()}>
         {t('step_next')}
-        <Icon name="chev" />
-      </button>
+      </Button>
     );
 
-  // T6: a train-to-train change says so in the step meta ("换车 · 第 3 步，共 5 步").
-  const change = isTrainChange(step, trip.itinerary.legs);
-  const stepOf = `${change ? `${t('tr_meta')} · ` : ''}${t('g_step_of', { a: g.stepIndex + 1, b: g.steps.length })}`;
-  // H5 bus wait: the chip leaves the text column (review #1a); the sign line and extras follow it.
-  const chipStep = step?.kind === 'board_bus' && step.route ? step : null;
-  const stepBody = (
-    <>
-      <StepSub step={step} group={group} t={t} stopsLeft={ui.stopsLeft} mrt={!!mrt} metres={metresLeft(g)} minutes={minLeft} />
-      <StepExtras step={step} itinerary={trip.itinerary} pocket={ui.pocket} />
-    </>
+  const noteEl = (
+    <div class="b-notes">
+      {note && note !== 'wakelock' && <TripNote id={note} trip={trip} t={t} onNoVoiceOff={() => setNoVoiceOff(true)} />}
+      <HelpNote />
+      <TripDisruption itinerary={trip.itinerary} legIndex={step?.legIndex ?? 0} />
+      {prog && (
+        <p class="cap b-seg" data-testid="journey-progress">
+          {t('jp_to', { k: prog.place, n: prog.places, p: prog.to?.name ?? '' })}
+        </p>
+      )}
+    </div>
   );
 
+  const alert = trip.alert;
+  // A new step (or the get-off takeover) starts at the top of the card.
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0;
+  }, [g.stepIndex, alert?.kind]);
+  const screen = alert ? (alert.kind === 'now' ? 'H6b' : 'H6') : 'H5';
   return (
-    <div class="guide" ref={root} data-testid="guide" data-step={g.stepIndex} onPointerDownCapture={onTouch} onKeyDownCapture={onTouch}>
-      <div class="mapwin" style={{ top: `${box.band}px`, bottom: `${box.card}px` }} aria-hidden="true">
-        <GuideMap
-          steps={g.steps}
-          puck={puck}
-          course={fix}
-          group={group}
-          stepIndex={g.stepIndex}
-          mode={ui.follow}
-          overview={overviewN}
-          padding={mapPadding(box.h, box.band, box.card)}
-          zoom={followZoom(group)}
-          paused={ui.pocket}
-          onGesture={() => runtime.mapGesture()}
-        />
-      </div>
-
-      <div class="top" ref={band} data-testid="guide-band">
-        <button type="button" class="iconbtn" data-testid="guide-end" aria-label={t('g_end_sr')} onClick={() => router.openSheet('end-trip')}>
-          <Icon name="close" />
-          {t('g_end')}
-        </button>
-        <span class="grow" />
-        <button
-          type="button"
-          class="iconbtn sq"
-          data-testid="guide-mute"
-          aria-pressed={muted}
-          aria-label={muted ? t('g_unmute_sr') : t('g_mute_sr')}
-          onClick={() => {
-            tick();
-            store.updateSettings({ muted: !muted });
-          }}
-        >
-          <Icon name={muted ? 'mute' : 'speaker'} />
-        </button>
-        <button type="button" class="helppill" data-testid="guide-help" onClick={() => router.openSheet('help')}>
-          <Icon name="help" />
-          {t('help')}
-        </button>
-        <div class="bandrow">
+    <div class={`b-scr b-guide${alert?.kind === 'now' ? ' b-now' : ''}`} data-screen={screen} data-testid="guide" data-step={g.stepIndex} onPointerDownCapture={onTouch} onKeyDownCapture={onTouch}>
+      <div class="b-band" data-testid="guide-band">
+        <TopBar lang={lang} onHelp={() => router.openSheet('help')} onEnd={() => router.openSheet('end-trip')}>
+          <RoundButton
+            icon={muted ? 'mute' : 'speaker'}
+            label={rt(lang, muted ? 'g_unmute_sr' : 'g_mute_sr')}
+            testid="guide-mute"
+            onClick={() => {
+              tick();
+              store.updateSettings({ muted: !muted });
+            }}
+          />
+        </TopBar>
+        <div class="b-rows">
           <SharePill onOpen={() => router.openSheet('share')} />
-          <TripDisruption itinerary={trip.itinerary} legIndex={step?.legIndex ?? 0} />
-          {(ui.reroute === 'searching' || ui.reroute === 'found') && <RerouteBanner found={ui.reroute === 'found'} t={t} trip={trip} lang={toLang(lang)} />}
+          {(ui.reroute === 'searching' || ui.reroute === 'found') && <RerouteBanner found={ui.reroute === 'found'} trip={trip} lang={lang} />}
           {ui.mrtPreAlert && mrt && (
-            <div class="banner gbanner" role="status" data-testid="mrt-prealert">
+            <div class="bnr ok" role="status" data-testid="mrt-prealert">
               <Icon name="train" />
-              <div class="tx">
-                <b>{t('g_mrt_pre_t')}</b>
-                <span>{t('g_mrt_pre_s', { p: mrt.station })}</span>
-              </div>
+              <p class="bx">
+                <b>{t('g_mrt_pre_t')}</b> · {t('g_mrt_pre_s', { p: mrt.station })}
+              </p>
             </div>
           )}
           {ui.voiceUnlockNeeded && (
-            <button type="button" class="btn btn-primary voicebar" data-testid="voice-unlock" onClick={() => void runtime.unlockVoice()}>
-              <Icon name={muted ? 'eye' : 'speaker'} />
+            <Button variant="primary" testid="voice-unlock" icon={muted ? 'eye' : 'speaker'} onClick={() => void runtime.unlockVoice()}>
               {t(muted ? 'voice_bar_muted' : 'voice_bar')}
-            </button>
+            </Button>
           )}
         </div>
       </div>
-
-      <div class="mapctl" style={{ bottom: `${box.card + 14}px`, display: windowH < 136 ? 'none' : undefined }}>
-        <button
-          type="button"
-          class={`iconbtn${following ? ' on' : ''}`}
-          data-testid="map-follow"
-          aria-label={following ? t('g_overview') : t('g_follow')}
-          onClick={() => {
-            tick();
-            if (following) {
-              runtime.overview();
-              setOverviewN((n) => n + 1);
-            } else runtime.recentre();
-          }}
-        >
-          <Icon name={following ? 'route' : 'nav'} />
-        </button>
-        <button type="button" class="iconbtn" data-testid="guide-share" aria-label={t('g_share_sr')} onClick={() => router.openSheet('share')}>
-          <Icon name="share" />
-        </button>
-      </div>
-
-      <section class="stepcard" ref={card} style={{ maxHeight: `${cardMaxHeight(box.h, box.band)}px` }} aria-label={t('g_card_sr')} data-testid="stepcard">
-        <div class="grab" aria-hidden="true" />
-        {/* M34 review #1c: the screen-awake note sits below the step so the step leads the sheet. */}
-        {note && note !== 'wakelock' && <TripNote id={note} trip={trip} t={t} onNoVoiceOff={() => setNoVoiceOff(true)} />}
-        <HelpNote />
-        {prog && (
-          <div class="segline" data-testid="journey-progress">
-            <span class="segdots" aria-hidden="true">
-              {Array.from({ length: prog.places }, (_, i) => (
-                <i class={i + 1 < prog.place ? 'done' : i + 1 === prog.place ? 'cur' : i === prog.places - 1 ? 'goal' : ''} />
-              ))}
-            </span>
-            <span>{t('jp_to', { k: prog.place, n: prog.places, p: prog.to?.name ?? '' })}</span>
-          </div>
-        )}
-        <div class="stepmeta">
-          {/* AC 12: the step counter opens the All-steps sheet (a history entry; Back closes it). */}
-          <button
-            type="button"
-            class="stepof"
-            data-testid="all-steps-btn"
-            aria-label={`${t('all_steps')}，${stepOf}`}
-            onClick={() => router.openSheet('all-steps')}
-          >
-            {stepOf}
-            <Icon name="chev" />
+      <div class="b-gscroll" ref={scroller}>
+        {alert ? (
+          <GetOffAlert alert={alert} cm={cm} lang={lang} t={t} onAgain={sayAgain} />
+        ) : cm && step ? (
+          <StepView
+            trip={trip}
+            step={step}
+            cm={cm}
+            lang={lang}
+            t={t}
+            note={noteEl}
+            noteBottom={note === 'wakelock' ? <TripNote id={note} trip={trip} t={t} onNoVoiceOff={() => setNoVoiceOff(true)} /> : undefined}
+            mrt={mrt}
+            arrive={hm(etaMs, lang)}
+            action={acts.a ? actBtn(acts.a, acts.aPrimary) : undefined}
+            pocket={acts.pocket && !ui.manual ? () => runtime.pocket() : undefined}
+            onAgain={sayAgain}
+          />
+        ) : null}
+        <div class="b-botrow">
+          <button type="button" class="bt quiet" data-testid="show-map" onClick={() => router.openSheet('map', { from: 'guide' })}>
+            <Icon name="map" />
+            {rt(lang, 'g_map')}
           </button>
-          <span class="num" data-testid="guide-eta">
-            {t('g_arrive_left', { t: clock(etaMs, lang), n: minLeft })}
-          </span>
-          <LeafChip />
+          <button type="button" class="bt quiet" data-testid="guide-family" aria-label={rt(lang, 'g_fam_sr')} onClick={() => router.openSheet('share')}>
+            <Icon name="family" />
+            {rt(lang, 'g_fam')}
+          </button>
         </div>
-        <div class="steprow">
-          <div class={`stepicon ${icon.cls}`} aria-hidden="true">
-            <Icon name={icon.icon} />
-          </div>
-          <div class="steptx">
-            {/* M5 integration (a11y): the step headline is the guidance screen's h1. */}
-            <h1 aria-live="polite" tabIndex={-1} data-testid="current-step" lang={trip.lang}>
-              {headline}
-            </h1>
-            {group === 'walk' && (step?.kind === 'walk_to_stop' || step?.kind === 'walk_transfer') && (
-              <span class="sign" data-testid="walk-sign">
-                {String(step.params.stop ?? '')}
-                {step.params.code ? <span class="num">{` · ${step.params.code}`}</span> : null}
-              </span>
-            )}
-            {!chipStep && stepBody}
-          </div>
-        </div>
-        {/* M34 review #1a: the arrival chip runs full card width straight under the headline row, before the sign line. */}
-        {chipStep && (
-          <>
-            <ArrivalChip stop={chipStep.fromCode} svc={chipStep.route!} active={!ui.pocket} />
-            <div class="steptx stepbelow">{stepBody}</div>
-          </>
-        )}
-        {group === 'ride' && (
-          <div class="ridebox">
-            <Badge step={step} />
-            <span class="stopsleft num" data-testid="stops-left">
-              {mrt ? t('pk_n_est', { n: mrt.stopsLeft }) : left === 1 ? t('g_stop_left1') : t('g_stops_left', { n: left })}
-            </span>
-            <div class={`stops${mrt ? ' est' : ''}`} aria-hidden="true">
-              {stopDots(step, mrt ? mrt.stopsLeft : ui.stopsLeft).map((d) => (
-                <i class={d} />
-              ))}
-            </div>
-          </div>
-        )}
-        <div class="prog" aria-hidden="true" data-testid="guide-progress" data-step={g.stepIndex} data-status={g.status}>
-          <i style={{ width: `${Math.round(Math.min(1, Math.max(0, g.progress)) * 100)}%` }} />
-        </div>
-        <div class="stepacts">
-          {acts.a && <div class="row">{act(acts.a, acts.aPrimary ? 'btn btn-primary' : 'btn btn-secondary')}</div>}
-          <div class="row">
-            <button type="button" class="btn btn-secondary" data-testid="say-again" onClick={sayAgain}>
-              <Icon name="speaker" />
-              {t('say_again')}
-            </button>
-            {acts.pocket && (
-              <button type="button" class="btn btn-secondary" data-testid="pocket-btn" onClick={() => runtime.pocket()}>
-                <Icon name="moon" />
-                {t('pocket_btn')}
-              </button>
-            )}
-          </div>
-          <div class="row quiet">
-            <button
-              type="button"
-              class="btn btn-quiet"
-              data-testid="step-prev"
-              aria-disabled={first}
-              onClick={() => {
-                if (!first) runtime.previous();
-              }}
-            >
-              <Icon name="back" />
-              {t('step_prev')}
-            </button>
-            {acts.quietNext && act('next', 'btn btn-quiet')}
-          </div>
-        </div>
-        {note === 'wakelock' && <TripNote id={note} trip={trip} t={t} onNoVoiceOff={() => setNoVoiceOff(true)} />}
-      </section>
-
-      {trip.alert && <GetOffAlert alert={trip.alert} t={t} />}
-      {/* F12: a sheet over pocket view (Back → End) unmounts the pocket view first; the sheet fades in over H5. */}
-      {ui.pocket && !trip.alert && !sheet && <Pocket trip={trip} t={t} />}
+        {mode.demo && <DemoControls />}
+      </div>
+      {alert && <div class={`edgeglow${alert.kind === 'now' ? ' now' : ''}`} aria-hidden="true" data-testid="edge-glow" />}
+      {ui.pocket && !alert && !sheet && <Pocket trip={trip} t={t} />}
     </div>
   );
 }
 
-function StepSub(p: { step: Step | undefined; group: 'walk' | 'wait' | 'ride'; t: TFn; stopsLeft: number | null; mrt: boolean; metres: number; minutes: number }) {
-  const { step, t } = p;
-  if (!step) return null;
-  // F2: this walk's own minutes, not the whole trip's (the ETA row keeps those).
-  if (p.group === 'walk') return <p data-testid="step-sub">{t('g_walk_s', { m: p.metres, n: walkMinutes(p.metres) })}</p>;
-  if (p.group === 'wait') {
-    if (step.mode === 'bus')
-      return (
-        <p data-testid="step-sub">
-          <Badge step={step} /> {t('g_wait_s')} <span class="sign">{String(step.params.stop ?? '')}</span>
-        </p>
-      );
-    return (
-      <p data-testid="step-sub">
-        <Badge step={step} />{' '}
-        {step.params.towards ? t('g_towards', { p: String(step.params.towards) }) : ''}
-      </p>
+/** The step card for the current step (H5 step table). */
+let lastShown = '';
+
+function StepView(p: {
+  trip: ActiveTrip;
+  step: Step;
+  cm: StepCardModel;
+  lang: UiLang;
+  t: TFn;
+  note: ComponentChildren;
+  noteBottom?: ComponentChildren;
+  mrt: { stopsLeft: number; station: string } | null;
+  arrive: string;
+  action?: ComponentChildren;
+  pocket?: () => void;
+  onAgain: () => void;
+}) {
+  const { router, runtime } = useServices();
+  const { trip, step, cm, lang, t } = p;
+  const g = trip.guidance;
+  const ui = runtime.ui.value;
+  const legs = trip.itinerary.legs;
+  const dest = destOf(trip);
+  const dname = placeName(dest, lang);
+  const svc = cm.service ?? step.route ?? '';
+  const lineRef = step.line ? { code: step.line.code, colorToken: step.line.colorToken } : null;
+  const nextRide = legs.slice(step.legIndex + 1).find((l) => l.mode !== 'walk');
+  // M-2: a direct rail→rail change is the boarding step itself (its own line is the one to change to).
+  const direct = step.kind === 'board_train';
+  const nextLine =
+    direct && lineRef ? lineRef
+    : cm.sign && cm.sign.kind === 'station' && cm.sign.rideLine ? cm.sign.rideLine
+    : nextRide?.line ? { code: nextRide.line.code, colorToken: nextRide.line.colorToken }
+    : null;
+  const towards = typeof step.params.towards === 'string' && step.params.towards ? step.params.towards : undefined;
+  const nb = (s: string | number) => <span class="nb">{s}</span>;
+
+  // ---- instruction (long, short, SR)
+  let long: ComponentChildren = step.say ?? step.text;
+  let short: ComponentChildren | undefined;
+  let sr = step.say ?? step.text;
+  const tpl = (key: Parameters<typeof rt>[1], nodes: Record<string, ComponentChildren>, text: Record<string, string | number>) => {
+    sr = rt(lang, key, text);
+    return <>{fillParts(rraw(lang, key), nodes)}</>;
+  };
+  const sign = cm.sign;
+  switch (cm.kind) {
+    case 'walk':
+      if (sign?.kind === 'bus_stop') {
+        long = tpl('g_walk_stop', {}, {});
+        short = rt(lang, 'g_walk_stop_s');
+      } else if (sign?.kind === 'station') {
+        long = tpl('g_walk_station', {}, {});
+        short = rt(lang, 'g_walk_station_s');
+      }
+      break;
+    case 'wait-bus':
+      if (svc) {
+        short = fillParts(rraw(lang, 'g_wait_bus_s'), { bus: <BusNo n={svc} /> });
+        long = tpl('g_wait_bus', { bus: <BusNo n={svc} /> }, { bus: svc });
+      }
+      break;
+    case 'wait-train':
+      if (lineRef) {
+        short = rt(lang, 'g_wait_train_s');
+        long = towards
+          ? tpl('g_wait_train', { line: <LineTag line={lineRef} />, x: <span lang="en">{towards}</span> }, { line: lineName(lineRef.code, toLang(lang)), x: towards })
+          : tpl('g_wait_train_nt', { line: <LineTag line={lineRef} /> }, { line: lineName(lineRef.code, toLang(lang)) });
+      }
+      break;
+    case 'ride-bus':
+    case 'ride-train':
+      long = tpl('g_ride', {}, {});
+      break;
+    case 'transfer':
+      if (nextLine) {
+        short = fillParts(rraw(lang, 'g_transfer_s'), { line: <LineTag line={nextLine} /> });
+        const nm = lineName(nextLine.code, toLang(lang));
+        long = tpl('g_transfer', { line: <LineTag line={nextLine} />, name: nm !== nextLine.code ? nm : '' }, { line: nextLine.code, name: nm !== nextLine.code ? nm : '' });
+      }
+      break;
+    case 'exit':
+      if (sign?.kind === 'station' && sign.exit) long = tpl('g_exit', { x: <b lang="en">{sign.exit.code}</b> }, { x: sign.exit.code });
+      break;
+    case 'last-walk':
+      if (dname) long = tpl('g_last', { p: <span class="kp">{dname}</span> }, { p: dname });
+      break;
+  }
+
+  // ---- line 3: distance / count
+  let distance: ComponentChildren;
+  let count = false;
+  const metres = cm.metres ?? 0;
+  const mins = cm.minutes ?? walkMinutes(metres);
+  if (cm.kind === 'walk' || cm.kind === 'exit' || cm.kind === 'last-walk') {
+    distance = (
+      <>
+        <span class="not-big">{fillParts(rraw(lang, 'g_far'), { m: nb(metres), n: nb(mins) })}</span>
+        <span class="only-big" aria-hidden="true">
+          {fillParts(rraw(lang, 'g_far_s'), { m: nb(metres) })}
+        </span>
+      </>
+    );
+  } else if (cm.kind === 'transfer' && direct) {
+    // No walk leg from OneMap: the walking time is unknown, so line 3 only says which signs to follow.
+    distance = nextLine ? <span class="x-big">{fillParts(rraw(lang, 'g_transfer_far_nt'), { line: <LineTag line={nextLine} /> })}</span> : null;
+  } else if (cm.kind === 'transfer') {
+    distance = nextLine ? (
+      <>
+        <span class="not-big">{fillParts(rraw(lang, 'g_transfer_far'), { line: <LineTag line={nextLine} />, n: nb(mins) })}</span>
+        <span class="only-big" aria-hidden="true">
+          {fillParts(rraw(lang, 'g_transfer_far_s'), { n: nb(mins) })}
+        </span>
+      </>
+    ) : (
+      fillParts(rraw(lang, 'g_far'), { m: nb(metres), n: nb(mins) })
+    );
+  } else if (cm.kind === 'ride-bus' || cm.kind === 'ride-train') {
+    const n = p.mrt ? p.mrt.stopsLeft : (cm.stopsLeft ?? step.stopCount);
+    count = true;
+    distance = (
+      <span data-testid="stops-left" class="nb">
+        {rt(lang, p.mrt ? 'g_stops_est' : 'g_stops', { n })}
+      </span>
     );
   }
-  if (p.mrt) return <p data-testid="step-sub">{t('g_mrt_sub')}</p>;
-  const next = nextStopName(step, p.stopsLeft);
+
+  // ---- body: sign card / arrival line / stops
+  const signFor = (o: Parameters<typeof signProps>[2] = {}) => {
+    const sp = signProps(lang, sign, o);
+    return sp ? <SignCard {...sp} /> : null;
+  };
+  let body: ComponentChildren = null;
+  switch (cm.kind) {
+    case 'walk':
+      body = signFor();
+      break;
+    case 'wait-bus':
+      // Review H-4: no separate "上车前看清楚" line; the check lives in the chip's arriving state (看清楚车头的号码，再上车。).
+      body = (
+        <>
+          {svc && (
+            <div class="b-arrline" data-testid="arrival-line">
+              <span class="b-svc nb x-big">{fillParts(rraw(lang, 'g_bus_no'), { bus: <BusNo n={svc} /> })}</span>
+              <ArrivalChip stop={step.fromCode} svc={svc} active={!ui.pocket} />
+            </div>
+          )}
+          {signFor()}
+        </>
+      );
+      break;
+    case 'wait-train':
+      body = signFor({ ...(towards ? { towards } : {}) });
+      break;
+    case 'ride-bus':
+    case 'ride-train': {
+      // M-5: display names (station table "Braddell · 布莱德 NS18", LTA "Blk 190"), never OneMap's upper case.
+      const rail = cm.kind === 'ride-train';
+      const table = stopsTable(trip.signs ?? null);
+      const lc = step.line?.code;
+      const names = (step.stops ?? []).map((s) => stopLabel(s, rail, table, lc));
+      const board = legs[step.legIndex]?.from;
+      const left = p.mrt ? p.mrt.stopsLeft : ui.stopsLeft;
+      const rows = rideRows(board ? stopLabel(board, rail, table, lc) : '', names, left);
+      const nowRow = rows.find((r) => r.kind === 'now');
+      const next = nowRow && nowRow.kind === 'now' ? nowRow.name : placeOf(step);
+      body = (
+        <>
+          <p class="b-next kp" data-testid="next-stop">
+            {p.mrt ? rt(lang, 'g_no_loc') : rt(lang, 'g_next_stop', { p: next })}
+          </p>
+          {!p.mrt && <p class="x-big b-tell">{rt(lang, 'g_tell')}</p>}
+          {rows.length > 0 && <RideList rows={rows} lang={lang} est={!!p.mrt} />}
+        </>
+      );
+      break;
+    }
+    case 'transfer': {
+      const prev = legs.slice(0, step.legIndex).reverse().find((l) => l.mode !== 'walk');
+      const from = prev?.line ? { code: prev.line.code, colorToken: prev.line.colorToken, name: lineName(prev.line.code, toLang(lang)) } : undefined;
+      body = (
+        <>
+          {signFor({ change: from, ...(towards ? { towards } : {}) })}
+          <p class="cap">{rt(lang, 'g_transfer_sub')}</p>
+        </>
+      );
+      break;
+    }
+    case 'exit':
+      body =
+        sign?.kind === 'station' && sign.exit ? (
+          <>
+            {signFor()}
+            <p class="cap">{rt(lang, 'g_exit_sub', { x: sign.exit.code })}</p>
+          </>
+        ) : dest ? (
+          <SignCard kind="dest" lang={lang} en={dest.name} {...(dest.zh ? { zh: dest.zh } : {})} />
+        ) : null;
+      break;
+    case 'last-walk':
+      body = cm.destPlate ? <SignCard kind="dest" lang={lang} en={cm.destPlate.name} {...(cm.destPlate.zh ? { zh: cm.destPlate.zh } : {})} /> : null;
+      break;
+  }
+
+  // AC 72: a step change is announced once, politely, in the shared live region (not on the first paint).
+  // Keyed by trip + step at module level: the card may remount on a step change.
+  useEffect(() => {
+    const k = `${trip.id}:${g.stepIndex}`;
+    if (lastShown && lastShown !== k && lastShown.startsWith(`${trip.id}:`)) announce(sr);
+    lastShown = k;
+  }, [g.stepIndex]);
+
+  const walking = cm.kind === 'walk' || cm.kind === 'transfer' || cm.kind === 'exit' || cm.kind === 'last-walk';
+  const prefix = cm.kind === 'transfer' ? `${t('tr_meta')} · ` : undefined;
   return (
-    <p data-testid="step-sub">
-      {next && t('g_ride_next', { p: next })}
-      {next && <br />}
-      {t('g_ride_tell')}
-    </p>
+    <StepCard
+      lang={lang}
+      kind={cm.kind}
+      n={g.stepIndex + 1}
+      total={g.steps.length}
+      arrive={p.arrive}
+      {...(prefix ? { prefix } : {})}
+      stepNoSr={`${rt(lang, 'a_title')}，${prefix ?? ''}${t('g_step_of', { a: g.stepIndex + 1, b: g.steps.length })}`}
+      onStepNo={() => router.openSheet('all-steps')}
+      instruction={long}
+      {...(short ? { instructionShort: short } : {})}
+      instructionSr={sr}
+      instrLang={trip.lang}
+      distance={distance}
+      count={count}
+      note={p.note}
+      noteBottom={p.noteBottom}
+      action={p.action}
+      heading={walking ? <Heading trip={trip} step={step} lang={lang} /> : undefined}
+      onAgain={p.onAgain}
+      onPrev={() => runtime.previous()}
+      onNext={() => runtime.next()}
+      prevOff={g.stepIndex === 0}
+      nextOff={g.stepIndex >= g.steps.length - 1}
+      onLast={() => announce(rt(lang, 'g_last_step'))}
+      {...(p.pocket ? { onPocket: p.pocket } : {})}
+    >
+      {body}
+    </StepCard>
   );
 }
 
-/** §5.4 transit badge: bus badge (ink block, bus icon + number) or line tag (colour stripe + code, never colour-only). */
-function Badge({ step }: { step: Step | undefined }) {
-  if (!step) return null;
-  if (step.mode === 'bus')
-    return step.route ? (
-      <span class="busbadge" data-testid="bus-badge">
-        <Icon name="bus" />
-        {step.route}
-      </span>
-    ) : null;
-  return step.line ? (
-    <span class="linetag" data-testid="line-tag">
-      <span class="sw" style={{ background: `var(--${step.line.colorToken})` }} />
-      <span class="cd">{step.line.code}</span>
-    </span>
-  ) : null;
+/** M-4: the vertical stop list (max 5 rows; dropped at big text, where the count and the next stop stay). */
+function RideList({ rows, lang, est }: { rows: RideRow[]; lang: UiLang; est: boolean }) {
+  return (
+    <ol class={`b-sl x-big${est ? ' est' : ''}`} data-testid="ride-stops" aria-hidden="true">
+      {rows.map((r) => {
+        const cls = r.kind === 'first' || r.kind === 'passed' ? 'past' : r.kind === 'now' ? (r.goal ? 'now dest' : 'now') : r.kind === 'goal' ? 'dest' : '';
+        const text =
+          r.kind === 'passed' ? <span class="cap">{rt(lang, 'g_sl_passed', { n: r.n })}</span>
+          : r.kind === 'more' ? <span class="cap">{rt(lang, 'g_sl_more', { n: r.n })}</span>
+          : r.kind === 'now' ? <span class="kp">{rt(lang, 'g_sl_now', { p: r.name })}</span>
+          : <span class="kp" lang="en">{r.name}</span>;
+        return (
+          <li class={cls} data-row={r.kind}>
+            <span class="d" />
+            {text}
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
-function RerouteBanner({ found, t, trip, lang }: { found: boolean; t: TFn; trip: ActiveTrip; lang: Lang }) {
+/**
+ * Heading disc (G-walk, OQ4): own component so each compass sample re-renders only the arrow (1.2.1). Hidden when the
+ * compass is unreliable (runtime.heading is null then), she is still, or reduce motion is on.
+ */
+function Heading({ trip, step, lang }: { trip: ActiveTrip; step: Step; lang: UiLang }) {
+  const { runtime } = useServices();
+  const heading = runtime.heading.value;
+  const g = trip.guidance;
+  const pos = g.snapped ?? g.fix;
+  if (!pos || document.documentElement.classList.contains('rm')) return null;
+  if (g.fix?.speed !== undefined && g.fix.speed < 0.2) return null;
+  const b = bearing(pos, step.end);
+  return <CompassArrow lang={lang} heading={heading} bearing={b} reliable={heading != null} />;
+}
+
+function RerouteBanner({ found, trip, lang }: { found: boolean; trip: ActiveTrip; lang: UiLang }) {
+  const t = useT();
   useStateHook(found ? 'reroute-found' : 'reroute-searching');
-  // T4: after "find another way" round a disruption, the result says where it goes and which line it avoids.
   const avoid = rerouteAvoid.value;
-  const dest = trip.places[(trip.journey?.segment ?? 0) + 1] ?? trip.places[trip.places.length - 1];
+  const dest = destOf(trip);
+  const first = trip.guidance.steps[trip.guidance.stepIndex];
+  const text = !found
+    ? rt(lang, 'g_rr_search')
+    : avoid
+      ? `${t('rr_title', { dest: dest?.name ?? '' })} · ${t('rr_note', { line: lineName(avoid, toLang(lang)) })}`
+      : rt(lang, 'g_rr_found', { x: first?.say ?? first?.text ?? '' }).replace(/。。$/, '。');
   return (
-    <div class="banner gbanner" role="status" data-testid="reroute-banner" data-state={found ? 'found' : 'searching'}>
+    <div class="bnr ok" role="status" data-testid="reroute-banner" data-state={found ? 'found' : 'searching'}>
       {found ? <Icon name="check" /> : <span class="spinner" aria-hidden="true" />}
-      <div class="tx">
-        {avoid && found ? (
-          <>
-            <b data-testid="rr-title">{t('rr_title', { dest: dest?.name ?? '' })}</b>
-            <span data-testid="rr-note">{t('rr_note', { line: lineName(avoid, lang) })}</span>
-          </>
-        ) : (
-          <>
-            <b>{t(found ? 'found_t' : 'offr_t')}</b>
-            <span>{t(found ? 'found_s' : 'off_s')}</span>
-          </>
-        )}
-      </div>
+      <p class="bx">{text}</p>
     </div>
   );
 }
 
-// ------------------------------------------------------------------ trip note (6c.10)
+// ------------------------------------------------------------------ trip note (6c.10; H11 copy without the map)
 
 const NOTE: Record<NoteId, { icon: IconName; title: Parameters<TFn>[0]; line?: Parameters<TFn>[0] }> = {
-  'reroute-failed': { icon: 'route', title: 'rf_t', line: 'rf_s' },
-  'reroute-offline': { icon: 'route', title: 'ro_t', line: 'ro_s' },
+  'reroute-failed': { icon: 'route', title: 'rf_t' },
+  'reroute-offline': { icon: 'route', title: 'ro_t' },
   offline: { icon: 'wifi-off', title: 'note_offline' },
   weak: { icon: 'loc', title: 'note_weak' },
   manual: { icon: 'loc', title: 'note_manual' },
@@ -485,7 +565,7 @@ const NOTE: Record<NoteId, { icon: IconName; title: Parameters<TFn>[0]; line?: P
 };
 
 /** M6 notes inside the app (6h.3 A5, 6h.4 B3, 6h.5 C1 native copy). */
-function NativeNote({ id, trip, onNoVoiceOff }: { id: NoteId; trip: ActiveTrip; onNoVoiceOff: () => void }) {
+function NativeNote({ id, onNoVoiceOff }: { id: NoteId; onNoVoiceOff: () => void }) {
   const s = useServices();
   const { runtime, router, platform, store } = s;
   const L = (k: M6Key) => m6t(store.settings.value.lang, k);
@@ -546,14 +626,13 @@ function NativeNote({ id, trip, onNoVoiceOff }: { id: NoteId; trip: ActiveTrip; 
         </div>
       </div>
     );
-  // novoice, zh trip: speaking English (6h.5) with the installer link.
   return (
     <div class="tripnote m6n" role="status" data-testid="trip-note" data-note={id}>
       <Icon name="mute" />
       <div class="tx">
-        <b>{L('c1_note')}</b>
+        <b>{keepWords(L('c1_note'))}</b>
         <button type="button" class="btn-quiet linkish" data-testid="no-voice-add" onClick={() => void platform.device?.openSettings('tts-install')}>
-          {L('c1_add')}
+          {keepWords(L('c1_add'))}
         </button>
       </div>
       <button type="button" class="iconbtn x" data-testid="trip-note-close" aria-label={L('ok_sr')} onClick={onNoVoiceOff}>
@@ -563,13 +642,21 @@ function NativeNote({ id, trip, onNoVoiceOff }: { id: NoteId; trip: ActiveTrip; 
   );
 }
 
+/** Review M-1: the voice words never break inside (中文语 / 音); the rest of the sentence wraps normally. */
+const KEEP = /(中文语音|英文语音|Chinese voice|English voice)/;
+function keepWords(s: string): ComponentChildren {
+  return s.split(KEEP).map((p, i) => (i % 2 ? <span class="nb">{p}</span> : p));
+}
+
 function TripNote({ id, trip, t, onNoVoiceOff }: { id: NoteId; trip: ActiveTrip; t: TFn; onNoVoiceOff: () => void }) {
-  const { runtime, router, platform } = useServices();
+  const { runtime, router, platform, store } = useServices();
   if (platform.capabilities.native && (id === 'notify-denied' || id === 'killed' || (id === 'novoice' && trip.lang === 'zh-CN' && enVoice.value)))
-    return <NativeNote id={id} trip={trip} onNoVoiceOff={onNoVoiceOff} />;
+    return <NativeNote id={id} onNoVoiceOff={onNoVoiceOff} />;
+  const lang = store.settings.value.lang;
   const n = NOTE[id];
   const title = id === 'novoice' && trip.lang === 'en-SG' ? t('note_novoice_en') : t(n.title);
   const reroute = id === 'reroute-failed' || id === 'reroute-offline';
+  const line = reroute ? rt(lang, id === 'reroute-failed' ? 'g_rf_s' : 'g_ro_s') : n.line ? t(n.line) : null;
   const close = reroute
     ? () => runtime.dismissRerouteNote()
     : id === 'wakelock'
@@ -579,15 +666,16 @@ function TripNote({ id, trip, t, onNoVoiceOff }: { id: NoteId; trip: ActiveTrip;
         : id === 'novoice'
           ? onNoVoiceOff
           : null;
+  const fam = family.contacts.value[0];
   return (
     <div class="tripnote" role="status" data-testid="trip-note" data-note={id}>
       <Icon name={n.icon} />
       <div class="tx">
-        <b>{title}</b>
-        {n.line && <span>{t(n.line)}</span>}
+        <b>{keepWords(title)}</b>
+        {line && <span>{line}</span>}
         {id === 'novoice' && (
           <button type="button" class="btn-quiet linkish" data-testid="no-voice" onClick={() => router.openSheet('voice-help')}>
-            {t('novoice_how')}
+            {keepWords(t('novoice_how'))}
           </button>
         )}
       </div>
@@ -602,6 +690,12 @@ function TripNote({ id, trip, t, onNoVoiceOff }: { id: NoteId; trip: ActiveTrip;
             <Icon name="car" />
             {t('show_driver')}
           </button>
+          {fam?.phone && (
+            <a class="btn btn-secondary b-jade" href={`tel:${fam.phone}`} data-testid="note-call">
+              <Icon name="phone" />
+              {rt(lang, 'g_call', { fam: fam.name })}
+            </a>
+          )}
           <a class="btn btn-danger-outline" href="tel:995" data-testid="note-995">
             <Icon name="phone" />
             {t('emergency')}
@@ -612,10 +706,10 @@ function TripNote({ id, trip, t, onNoVoiceOff }: { id: NoteId; trip: ActiveTrip;
   );
 }
 
-// ------------------------------------------------------------------ H6 / H6b
+// ------------------------------------------------------------------ H6 / H6b (state of the ride step)
 
-function GetOffAlert({ alert, t }: { alert: AlertState; t: TFn }) {
-  const { runtime, store } = useServices();
+function GetOffAlert({ alert, cm, lang, t, onAgain }: { alert: AlertState; cm: StepCardModel | null; lang: UiLang; t: TFn; onAgain: () => void }) {
+  const { runtime } = useServices();
   const c = alertCopy(alert);
   const now = alert.kind === 'now';
   const title = useRef<HTMLHeadingElement>(null);
@@ -625,76 +719,64 @@ function GetOffAlert({ alert, t }: { alert: AlertState; t: TFn }) {
     runtime.ackAlert();
     focusHeadline();
   };
+  const sp = signProps(lang, cm?.sign);
+  const lineText = t(c.line);
   return (
-    <>
-      <div class={`edgeglow${now ? ' now' : ''}`} aria-hidden="true" data-testid="edge-glow" />
-      <div
-        class={`alert${now ? ' now' : ''}`}
-        key={alert.kind}
-        role="alertdialog"
-        aria-labelledby="ga-t"
-        aria-describedby="ga-d"
-        data-testid={now ? 'getoff-now' : 'getoff-next'}
-        data-escalated={alert.escalated ? '1' : '0'}
-      >
-        <div class="bellwrap" aria-hidden="true" key={alert.escalated ? 'e' : 'n'}>
-          <Icon name={c.icon} />
-        </div>
-        {/* F3: two unbreakable phrases, so a title never orphans one character. */}
-        <h2 id="ga-t" tabIndex={-1} ref={title} aria-label={t(c.title)}>
-          <span class="ph">{t(c.t1)}</span>
-          {store.settings.value.lang === 'en' ? ' ' : ''}
-          <span class="ph">{t(c.t2)}</span>
-        </h2>
-        <div id="ga-d">
-          <p>{t(c.line)}</p>
-          {/* F4 / ruling 2: the chip shows the sign text (English), plus the code on train signs. */}
-          <span class="sign" data-testid="getoff-sign">
-            {alert.code && alert.mode === 'train' ? t('sign_train_code', { s: alert.sign ?? alert.stop, code: alert.code }) : t(c.sign, { s: alert.sign ?? alert.stop })}
+    <section class={`stepfull ${now ? 'k-now' : 'k-sun'} b-alert`} data-testid="stepcard" data-kind={now ? 'get-off-now' : 'get-off-next'} key={alert.kind}>
+      <div class="b-alertin" role="alertdialog" aria-labelledby="ga-t" aria-describedby="ga-d" data-testid={now ? 'getoff-now' : 'getoff-next'} data-escalated={alert.escalated ? '1' : '0'}>
+        {!now && (
+          <span class="b-bell" aria-hidden="true" key={alert.escalated ? 'e' : 'n'}>
+            <Icon name={c.icon} />
           </span>
+        )}
+        <h2 id="ga-t" class="b-atitle kp" tabIndex={-1} ref={title}>
+          {t(c.title)}
+        </h2>
+        <div id="ga-d" class="b-adesc">
+          {!now && <p class="b-ahero">{lineText}</p>}
+          <div data-testid="getoff-sign">
+            {sp ? (
+              <>
+                <SeeOut lang={lang} />
+                <SignCard {...sp} inv lead={false} />
+              </>
+            ) : (
+              <>
+                <SeeOut lang={lang} />
+                <p class="b-signtext">{alert.code && alert.mode === 'train' ? t('sign_train_code', { s: alert.sign ?? alert.stop, code: alert.code }) : t(c.sign, { s: alert.sign ?? alert.stop })}</p>
+              </>
+            )}
+          </div>
+          {now && <p class="b-ahero">{lineText}</p>}
         </div>
-        {now && <div class="grow" />}
-        <button type="button" class="btn" data-testid={now ? 'getoff-now-ack' : 'getoff-ack'} onClick={ack}>
+        <span class="spacer" />
+        <button type="button" class="bt hero b-ack" data-testid={now ? 'getoff-now-ack' : 'getoff-ack'} onClick={ack}>
           <Icon name="check" />
           {t('ok_got_it')}
         </button>
-        {now && <div class="pad" />}
+        {!now && (
+          <button type="button" class="bt sec" data-testid="getoff-again" onClick={onAgain}>
+            <Icon name="speaker" />
+            {t('say_again')}
+          </button>
+        )}
       </div>
-      <div class="sr" aria-live="assertive" id="live2">
+      <div class="sr" aria-live="assertive" id="live2" data-testid="live-assertive">
         {`${t(c.title)}。${t(c.line)}`}
       </div>
-    </>
+    </section>
   );
 }
 
-// ------------------------------------------------------------------ L5 leaf chip
-
-/**
- * 6f.5 L5: while battery saver is active on a trip, a plain-text chip at the right end of the step meta row
- * (not a button, not focusable). When Auto turns it on mid-trip it fades in and one polite line is announced;
- * turning off (charging) removes it silently. No voice, toast or haptic.
- */
-function LeafChip() {
-  const { runtime, store } = useServices();
-  const t = useT();
-  const t5 = useT5();
-  const saverState = useMemo(() => createSaverState(store), [store]);
-  const on = runtime.power.value.saver;
-  const was = useRef(on);
-  const [fresh, setFresh] = useState(false);
-  useEffect(() => {
-    if (on && !was.current) {
-      setFresh(true);
-      if (saverState.peek().reason === 'battery') announce(t5('bs_announce'));
-    }
-    was.current = on;
-  }, [on]);
-  if (!on) return null;
+/** H6 / H6b caption: 窗外会看到这个牌子： (big text: 窗外会看到：, review H-2b); the long form stays for screen readers. */
+function SeeOut({ lang }: { lang: UiLang }) {
   return (
-    <span class={`leafchip${fresh ? ' fadein' : ''}`} data-testid="leaf-chip">
-      <Icon name="leaf" />
-      {t5('bs_row')}
-    </span>
+    <p class="see b-seeout">
+      <span class="sr-big">{rt(lang, 'g_see_out')}</span>
+      <span class="only-big" aria-hidden="true">
+        {rt(lang, 'g_see_out_s')}
+      </span>
+    </p>
   );
 }
 
@@ -712,7 +794,6 @@ function Pocket({ trip, t }: { trip: ActiveTrip; t: TFn }) {
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
   }, []);
-  // The first touch only wakes the screen; it never activates what is under the finger.
   const exit = (e: Event) => {
     e.preventDefault();
     e.stopPropagation();
@@ -722,7 +803,7 @@ function Pocket({ trip, t }: { trip: ActiveTrip; t: TFn }) {
     focusHeadline();
   };
   return (
-    <div class="pocket" ref={ref} role="region" aria-label={t('pocket_l')} tabIndex={-1} data-testid="pocket" onClick={exit} onKeyDown={exit}>
+    <div class="pocket" ref={ref} role="region" aria-label={t('pocket_l')} tabIndex={-1} data-testid="pocket-view" data-screen="G1" onClick={exit} onKeyDown={exit}>
       <div class="glyph" aria-hidden="true">
         <Icon name={pt.glyph} />
       </div>
@@ -735,8 +816,8 @@ function Pocket({ trip, t }: { trip: ActiveTrip; t: TFn }) {
         </p>
       )}
       {pt.count && (
-        <p class="count num" data-testid="pocket-count">
-          {t(pt.count.key, pt.count.p)}
+        <p class="count" data-testid="pocket-count">
+          <span class="nb">{t(pt.count.key, pt.count.p)}</span>
         </p>
       )}
       {store.settings.value.muted && (
@@ -749,7 +830,9 @@ function Pocket({ trip, t }: { trip: ActiveTrip; t: TFn }) {
         <Icon name="eye" />
         {t('pocket_show')}
       </button>
-      <p class="hint">{t('pocket_hint')}</p>
+      <p class="hint">
+        <span class="nb">{t('pocket_hint')}</span>
+      </p>
       <p class="sr" aria-live="polite">
         {t('pocket_on')}
       </p>
@@ -759,11 +842,11 @@ function Pocket({ trip, t }: { trip: ActiveTrip; t: TFn }) {
 
 // ------------------------------------------------------------------ G3 waypoint arrival
 
-
 function Waypoint({ trip }: { trip: ActiveTrip }) {
-  const { runtime } = useServices();
+  const { runtime, store } = useServices();
   const t = useT();
   const ui = runtime.ui.value;
+  const lang = store.settings.value.lang;
   const seg = trip.journey?.segment ?? 0;
   const here = trip.places[seg + 1];
   const next = trip.places[seg + 2];
@@ -772,60 +855,48 @@ function Waypoint({ trip }: { trip: ActiveTrip }) {
   const cont = () => void runtime.continueJourney();
   if (ui.segmentError && next) {
     return (
-      <main class="scroll" data-testid="waypoint">
-        <h1 class="t-title" style={{ margin: 'var(--s-4) 0' }}>
-          {t('how_to', { p: next.name })}
-        </h1>
-        <div class="state" data-testid="state-none">
-          <span class="stile" aria-hidden="true">
-            <Icon name="route" />
-          </span>
-          <p class="t-headline" role="status">
-            {t('no_route')}
-          </p>
-          <div class="opts">
-            <button type="button" class="btn btn-primary" data-testid="waypoint-continue" onClick={cont}>
-              <Icon name="refresh" />
-              {t('try_again')}
-            </button>
-            <button type="button" class="btn btn-secondary" data-testid="waypoint-end" onClick={() => runtime.endAtWaypoint()}>
-              {t('wp_end')}
-            </button>
+      <div class="b-scr" data-screen="G3">
+        <main class="scroll b-routes" data-testid="waypoint">
+          <h1 class="b-title">{t('how_to', { p: next.name })}</h1>
+          <div class="state" data-testid="state-none">
+            <p role="status">{t('no_route')}</p>
+            <div class="b-stack">
+              <Button variant="primary" testid="waypoint-continue" icon="refresh" onClick={cont}>
+                {t('try_again')}
+              </Button>
+              <Button variant="sec" testid="waypoint-end" onClick={() => runtime.endAtWaypoint()}>
+                {t('wp_end')}
+              </Button>
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     );
   }
   return (
-    <div class="wpscreen" data-testid="waypoint">
+    <div class="wpscreen b-scr" data-testid="waypoint" data-screen="G3">
       <main class="arrive wp" tabIndex={0} aria-label={t('wp_t', { p: here?.name ?? '' })}>
-        <p class="t-label eyebrow" data-testid="waypoint-count">
+        <p class="cap eyebrow" data-testid="waypoint-count">
           {t('wp_eyebrow', { k: seg + 1, n: places })}
         </p>
-        <svg class="wpmark" viewBox="0 0 200 120" aria-hidden="true">
-          <path d="M20 100 C 60 100, 80 40, 144 52" fill="none" stroke="var(--c-primary)" stroke-width="10" stroke-linecap="round" />
-          <circle class="ringout" cx="160" cy="54" r="16" fill="none" stroke="var(--c-saffron)" stroke-width="5" />
-          <circle class="drop" cx="160" cy="54" r="16" fill="var(--c-saffron)" stroke="var(--c-on-saffron)" stroke-width="4" />
-        </svg>
-        <h1 class="t-display" aria-live="polite">
+        <h1 class="b-arrtitle" aria-live="polite">
           {t('wp_t', { p: here?.name ?? '' })}
         </h1>
-        <p class="sbody">{t('wp_b')}</p>
+        <p>{t('wp_b')}</p>
         {next && (
-          <div class="nextcard">
-            <b>{t('wp_next', { p: next.name })}</b>
-            <span>{t('wp_stay', { d: dwellLabel(here?.dwellMin ?? 30, t) })}</span>
+          <div class="b-nextcard">
+            <PlacePlate lang={lang} en={next.name} {...(next.zh ? { zh: next.zh } : {})} variant="row" />
+            <span class="cap">{t('wp_stay', { d: dwellLabel(here?.dwellMin ?? 30, t) })}</span>
           </div>
         )}
       </main>
-      <div class="dock">
-        <button type="button" class="btn btn-primary" data-testid="waypoint-continue" aria-busy={ui.continuing} disabled={ui.continuing} onClick={cont}>
-          {ui.continuing ? <span class="spinner" aria-hidden="true" /> : <Icon name="nav" />}
+      <div class="dock stack">
+        <Button variant="hero" testid="waypoint-continue" icon="nav" onClick={() => !ui.continuing && cont()}>
           {ui.continuing ? t('wp_finding') : t('wp_continue')}
-        </button>
-        <button type="button" class="btn btn-secondary small" data-testid="waypoint-end" onClick={() => runtime.endAtWaypoint()}>
+        </Button>
+        <Button variant="quiet" testid="waypoint-end" onClick={() => runtime.endAtWaypoint()}>
           {t('wp_end')}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -836,14 +907,14 @@ function Waypoint({ trip }: { trip: ActiveTrip }) {
 function Arrival({ trip }: { trip: ActiveTrip }) {
   const { runtime, router, store } = useServices();
   const t = useT();
+  const lang = store.settings.value.lang;
   const seg = trip.journey?.segment ?? 0;
-  // A journey ended at a waypoint ("End the trip here") arrives at that place.
   const dest = trip.journey ? trip.places[seg + 1] : trip.places[trip.places.length - 1];
   const mins = Math.max(1, Math.round((Date.now() - trip.startedAt) / 60000));
   const home = store.places.value.home;
   const isHome = !!home && !!dest && Math.abs(home.lat - dest.lat) < 1e-4 && Math.abs(home.lng - dest.lng) < 1e-4;
   useStateHook('arrived');
-  const rm = document.documentElement.classList.contains('rm');
+  useEffect(() => announce(isHome ? rt(lang, 'h_home') : t('arr_t')), []);
   const done = async () => {
     await runtime.end();
     router.reset('/');
@@ -854,23 +925,9 @@ function Arrival({ trip }: { trip: ActiveTrip }) {
     router.reset('/', '/routes');
   };
   return (
-    <div class="wpscreen">
-      <main class="arrive" role="region" aria-label={t('arr_t')} tabIndex={0}>
-        {!rm &&
-          Array.from({ length: 18 }, (_, i) => {
-            const a = (i / 18) * Math.PI * 2;
-            const r = 120 + ((i * 37) % 90);
-            const col = ['var(--c-primary)', 'var(--c-saffron)', 'var(--c-jade)'][i % 3];
-            return (
-              <span
-                class="petal"
-                aria-hidden="true"
-                style={`left:50%;top:30%;background:${col};--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r - 40}px;--rot:${(i * 67) % 360}deg;--dur:${1.6 + (i % 5) * 0.2}s;--del:${1.5 + (i % 6) * 0.05}s`}
-              />
-            );
-          })}
-        <svg class="mark seal" viewBox="0 0 512 512" aria-hidden="true">
-          <rect class="inkring" x="0" y="0" width="512" height="512" rx="112" fill="none" stroke="var(--c-primary)" stroke-width="10" />
+    <div class="wpscreen b-scr b-arr" data-testid="arrived" data-screen="H12">
+      <main class="arrive" role="region" aria-labelledby="arr-t" tabIndex={0}>
+        <svg class="mark seal b-seal" viewBox="0 0 512 512" aria-hidden="true">
           <g class="stamp">
             <rect width="512" height="512" rx="112" fill="#9A3412" />
             <rect x="40" y="40" width="432" height="432" rx="80" fill="none" stroke="#FBF5EC" stroke-width="12" opacity=".9" />
@@ -878,35 +935,34 @@ function Arrival({ trip }: { trip: ActiveTrip }) {
               <path d="M256 96V204" stroke-width="56" />
               <path d="M196 128H316M100 216H412" stroke-width="50" />
               <path class="qpath" pathLength={1} d="M262 292L178 408L304 396" stroke-width="56" />
-              <circle class="dotring" cx="388" cy="392" r="44" stroke="#FFD23F" stroke-width="12" />
               <circle class="drop" cx="388" cy="392" r="44" fill="#FFD23F" stroke="none" />
             </g>
           </g>
         </svg>
-        <h1 class="rise" style={{ animationDelay: '1.3s' }} data-testid="arrived" aria-live="assertive">
-          {t('arr_t')}
+        <h1 id="arr-t" class="b-arrtitle" data-testid="arrived-title">
+          {isHome ? rt(lang, 'h_home') : t('arr_t')}
         </h1>
-        <div class="dest rise" style={{ animationDelay: '1.45s' }}>
-          {dest?.name ?? ''}
-        </div>
-        <div class="stats rise" style={{ animationDelay: '1.6s' }}>
-          <span class="num" data-testid="took-min">
-            {t('took_min', { n: mins })}
-          </span>
-          <span>{t('well_done')}</span>
-        </div>
+        {dest && (
+          <div data-testid="arrived-plate" class="b-arrplate">
+            <PlacePlate lang={lang} en={dest.name} {...(dest.zh ? { zh: dest.zh } : {})} variant="sun" />
+          </div>
+        )}
+        <p class="x-big b-took" data-testid="took-min">
+          {t('took_min', { n: mins })}
+        </p>
+        <p class="b-well" data-testid="well-done">
+          {t('well_done')}
+        </p>
         <ArrivedFamily shared={!!trip.share} dest={dest?.name ?? ''} />
       </main>
-      <div class="dock">
-        <button type="button" class="btn btn-primary" data-testid="finish-trip" onClick={done}>
-          <Icon name="check" />
+      <div class="dock stack">
+        <Button variant="hero" testid="arrived-done" icon="check" onClick={done}>
           {t('done')}
-        </button>
+        </Button>
         {home && !isHome && (
-          <button type="button" class="btn btn-quiet" data-testid="route-home" onClick={routeHome}>
-            <Icon name="home" />
+          <Button variant="quiet" testid="route-home" icon="home" onClick={routeHome}>
             {t('route_home')}
-          </button>
+          </Button>
         )}
       </div>
     </div>

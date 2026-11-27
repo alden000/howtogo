@@ -1,215 +1,146 @@
 /**
- * H4 Trip overview (STYLE-GUIDE §6 H4) and H4 journey (§6c.4): fitted map + timeline.
- * "开始出发 / Start" (flag `guide`) is the ONLY way a trip starts (AC 1/2): every entry point
- * (Home tile, Take me home, search, recent, H12 Route home, multi-stop, deep link) reaches
- * this screen and `useStartTrip()`, which runs the same runtime start call.
+ * Trip detail (看全程, M7 AC 31; STYLE-GUIDE v2.0 "H4 removed for single trips" — every H4 fact stays reachable here)
+ * and H4j Today's trip (journeys, §6c.4 restyled: it keeps its map, the only route screen with an inline map).
+ * Single: the worded timeline, the live first-bus chip (实时 / 约 honesty), fare line (never under the dock), lift and
+ * exit facts, share-before-start and 开始 (80 px). Starting goes through trip/startFlow (G6 end-first when a trip runs).
  */
 import { useEffect, useMemo } from 'preact/hooks';
-import { buildSteps, type Itinerary, type Journey, type Place } from '@howtogo/shared';
+import { buildSteps, type Itinerary, type Journey } from '@howtogo/shared';
 import { useServices, useT, type TFn } from '../context';
-import { MapPanel } from '../map/MapPanel';
+import { MapPanel } from '../map/MapPanelView';
 import { toLang } from '../state/store';
-import { here } from '../state/location';
-import { log } from '../log';
-import { Bar, HelpButton, Icon, useStateHook } from '../ui/kit';
-import { Chips } from './Routes';
+import { useStateHook } from '../ui/kit';
+import { Icon } from '../ui/icons';
+import { TopBar } from '../ui/topbar';
+import { Button } from '../ui/button';
+import { Dock } from '../ui/dock';
+import { timelineSentence } from '../ui/timeline';
 import { dwellLabel } from './viewUtil';
-import { clock, minutes, timeline } from './present';
 import { ArrivalChip, DisruptionBanner, ExitForTrip, LiftFacts } from './transit';
 import { refreshAlerts, refreshLifts } from '../transit/live';
 import { fareText } from '../transit/m3';
 import { family } from '../state/family';
 import { shareOnStart } from './share';
 import { EndFirstSheet } from './tripSheets';
+import { confirmPendingStart, requestStart, type StartArgs } from '../trip/startFlow';
+import { timelineRows } from './routesModel';
+import { fetchSigns, hm, routeLegs } from './b20';
+import { RouteTimeline } from '../ui/timeline';
+import { rt } from '../i18n/routes20';
 
-const ICON = { walk: 'walk', bus: 'bus', train: 'train', dest: 'check' } as const;
+export type { StartArgs } from '../trip/startFlow';
 
-type StartArgs = { it: Itinerary; places: Place[] } | { journey: Journey };
-let pending: (() => Promise<void>) | null = null;
-
-/**
- * The single Start flow (AC 4/5): the tap is the user gesture that asks for compass permission
- * (iOS), unlocks audio and takes the wake lock (runtime.start). Location denied → the runtime
- * starts in manual mode. An active trip first asks "End your current trip?" (G6).
- */
+/** The single Start flow (AC 4/5): trip/startFlow.ts; the sign data is fetched once for the chosen route (AC 44). */
 export function useStartTrip() {
   const services = useServices();
-  const { store, router, runtime, platform } = services;
-  const go = async (s: StartArgs) => {
-    // Inside the tap: iOS needs DeviceOrientationEvent.requestPermission() from a gesture.
-    void platform.heading.requestPermission().catch(() => false);
-    log('ui:start');
-    // M6 (6h.10): inside the app the first Start runs A2 → A3 → A6 → C1 → B1 (each only when due) before the trip.
-    if (platform.capabilities.native) {
-      const { preflight } = await import('./m6');
-      if (!(await preflight(services))) return log('m6:start-left');
-    }
-    if ('journey' in s) await runtime.startJourney(s.journey);
-    else await runtime.start(s.it, s.places);
-    router.enterGuide();
-  };
   return (s: StartArgs) => {
-    const cur = store.trip.peek();
-    if (cur && (cur.phase ?? 'guiding') !== 'arrived') {
-      pending = () => go(s);
-      return router.openSheet('end-first');
-    }
-    return go(s);
+    if ('it' in s) fetchSigns(services, s.it);
+    return requestStart(services, s);
   };
 }
 
 export function TripDetail() {
-  const { store, router, flags } = useServices();
+  const { store, router } = useServices();
   const t = useT();
   const plan = store.plan.value;
   const isJourney = router.route.value.query.get('j') === '1' && !!plan.journey?.ok;
-  return isJourney ? <JourneyOverview journey={plan.journey!} t={t} /> : <SingleOverview guide={flags.has('guide')} t={t} />;
+  return isJourney ? <JourneyOverview journey={plan.journey!} t={t} /> : <SingleOverview t={t} />;
 }
 
 function EndFirst() {
   const { router } = useServices();
   if (router.sheet.value !== 'end-first') return null;
-  return (
-    <EndFirstSheet
-      onGo={async () => {
-        const run = pending;
-        pending = null;
-        if (run) await run();
-      }}
-    />
-  );
+  return <EndFirstSheet onGo={confirmPendingStart} />;
 }
 
-function SingleOverview({ guide, t }: { guide: boolean; t: TFn }) {
-  const { store } = useServices();
+function SingleOverview({ t }: { t: TFn }) {
+  const { store, router } = useServices();
   const start = useStartTrip();
   const plan = store.plan.value;
-  const me = here.value;
   const lang = store.settings.value.lang;
   const option = plan.options[plan.selected];
-  const steps = useMemo(
-    () => (option ? buildSteps(option.itinerary, toLang(lang), plan.to?.name ? { destinationName: plan.to.name } : {}) : []),
-    [option?.itinerary.id, lang],
-  );
   const legs = option?.itinerary.legs ?? [];
   const kind = legs.some((l) => l.mode === 'bus') ? 'bus' : legs.some((l) => l.mode !== 'walk') ? 'mrt' : 'walk';
   useStateHook(option ? `trip-${kind}` : 'trip-none');
-  if (!option || !plan.to) {
-    return (
-      <>
-        <Bar />
-        <main class="scroll">
-          <p class="t-headline">{t('no_route')}</p>
-        </main>
-      </>
-    );
-  }
+  useEffect(() => {
+    if (!option || !plan.to) router.reset('/');
+  }, []);
+  if (!option || !plan.to) return null;
   const it = option.itinerary;
+  const dest = lang === 'zh' && plan.to.zh ? plan.to.zh : plan.to.name;
+  const tl = routeLegs(timelineRows(it, plan.to), lang, dest);
   const onStart = () => {
     const from = plan.start ?? plan.from ?? { name: t('my_location'), lat: it.legs[0]!.from.lat, lng: it.legs[0]!.from.lng };
     return start({ it, places: [from, plan.to!] });
   };
+  const mins = Math.max(1, Math.round(it.durationS / 60));
   return (
-    <>
-      <Bar>
-        <HelpButton />
-      </Bar>
-      <main class="scroll" style={{ padding: 0 }}>
-        <div style={{ padding: '0 var(--s-5) var(--s-3)' }}>
-          <h1 class="t-title" style={{ margin: 0 }}>
-            {t('go_to', { p: plan.to.name })}
-          </h1>
-          <p class="t-headline num" style={{ margin: '6px 0 0', color: 'var(--c-ink-2)' }} data-testid="trip-summary">
-            {minutes(it.durationS)} {t('min')} · {t('arrive_at', { t: clock(it.endTime, lang) })}
+    <div class="b-scr" data-screen="trip-detail">
+      <TopBar lang={lang} onBack={() => router.back()} onHelp={() => router.openSheet('help')} />
+      <main class="scroll b-routes" data-testid="trip-detail">
+        <h1 class="b-title kp">{rt(lang, 'r_title', { p: dest })}</h1>
+        <section class="way" role="group" aria-label={`${rt(lang, 'r_min', { n: mins })}。${timelineSentence(lang, tl)}`}>
+          <p class="b-dur" data-testid="trip-summary">
+            <span class="nb">{rt(lang, 'r_min', { n: mins })}</span>
           </p>
-        </div>
-        <MapPanel steps={steps} me={me ? { pos: me, ...(me.acc !== undefined ? { acc: me.acc } : {}) } : null} toggle />
-        <div style={{ padding: '0 var(--s-5) var(--s-6)' }}>
-          <H4Extras it={it} />
-          <ol class="timeline" data-testid="step-list">
-            {timeline(it, plan.to, t, lang).map((row) => (
-              <li class={row.kind === 'bus' || row.kind === 'train' ? 'ride' : ''}>
-                <span class={`ic${row.kind === 'walk' ? '' : ` ${row.kind}`}`} aria-hidden="true">
-                  <Icon name={ICON[row.kind]} />
-                </span>
-                <div>
-                  {row.line ? (
-                    <b>
-                      {row.line.before}
-                      <span class="linetag inline">
-                        <span class="sw" style={{ background: `var(--${row.line.token})` }} />
-                        <span class="cd">{row.line.code}</span>
-                      </span>
-                      {row.line.after}
-                    </b>
-                  ) : (
-                    <b>{row.title}</b>
-                  )}
-                  {row.sub && <span>{row.sub}</span>}
-                </div>
-              </li>
-            ))}
-          </ol>
-          <ExitForTrip itinerary={it} />
-          {guide && (
-          <button
-              type="button"
-              class="btn btn-quiet"
-              data-testid="share-before"
-              onClick={() => {
-                // AC 8 (deviation): sharing needs a running trip on this phone, so Start opens the share sheet on H5.
-                shareOnStart.value = true;
-                void onStart();
-              }}
-            >
-              <Icon name="share" />
-              {t('sh_before')}
-            </button>
-          )}
-        </div>
+          <p class="cap b-why">
+            <span class="nb">{rt(lang, 'r_about', { t: hm(it.endTime, lang) })}</span>
+          </p>
+          <RouteTimeline lang={lang} legs={tl} />
+        </section>
+        <TripFacts it={it} />
+        <ExitForTrip itinerary={it} />
+        <Button
+          variant="quiet"
+          testid="share-before"
+          icon="share"
+          onClick={() => {
+            // 1.x AC 8 deviation: sharing needs a running trip on this phone, so Start opens the share sheet on H5.
+            shareOnStart.value = true;
+            void onStart();
+          }}
+        >
+          {rt(lang, 'r_tell')}
+        </Button>
       </main>
-      {guide && (
-        <div class="dock">
-          <button type="button" class="btn btn-primary" data-testid="start-guide" onClick={onStart}>
-            <Icon name="nav" />
-            {t('start')}
-          </button>
-
-        </div>
-      )}
+      <Dock>
+        <Button variant="hero" testid="start-guide" icon="nav" onClick={onStart}>
+          {t('start')}
+        </Button>
+      </Dock>
       <EndFirst />
-    </>
+    </div>
   );
 }
 
-
-/** H4 (6d): disruption banner, first-bus chip (compact), fare line, lift facts. */
-function H4Extras({ it }: { it: Itinerary }) {
-  const { api } = useServices();
-  const t = useT();
+/** First-bus chip (compact, 实时 / 约 / 按时间表), fare line, lift facts, disruption (6d). Plain icon + text lines. */
+function TripFacts({ it }: { it: Itinerary }) {
+  const { api, store } = useServices();
+  const lang = store.settings.value.lang;
   useEffect(() => {
     void refreshAlerts(api);
     refreshLifts(api);
   }, []);
   const bus = it.legs.find((l) => l.mode === 'bus' && l.route);
-  const fare = typeof it.fare === 'number' && it.fare > 0 ? fareText(it.fare) : null;
+  const fare = typeof it.fare === 'number' && it.fare > 0 ? fareText(it.fare).slice(1) : null;
   return (
-    <div data-testid="h4-extras">
+    <div class="b-facts" data-testid="h4-extras">
       <DisruptionBanner where="h4" itinerary={it} />
       {bus && <ArrivalChip stop={bus.from.code} svc={bus.route!} active compact />}
       {fare && (
-        <p class="xline" data-testid="fare-h4">
-          <Icon name="card" /> {t(family.prefs.value.concession ? 'fare_h4_conc' : 'fare_h4', { f: fare })}
+        <p class="b-fact" data-testid="fare">
+          <Icon name="card" />
+          <span>{rt(lang, family.prefs.value.concession ? 'r_fare_conc' : 'r_fare', { f: fare })}</span>
         </p>
       )}
-      <p class="xline">
+      <p class="b-fact">
         <LiftFacts itinerary={it} detail />
       </p>
     </div>
   );
 }
 
-/** H4 journey (6c.4): one block per segment, dwell rows between, final arrival estimate. */
+/** H4j Today's trip (6c.4): one block per segment, dwell rows between, final arrival estimate, map card kept. */
 function JourneyOverview({ journey, t }: { journey: Journey; t: TFn }) {
   const { store, router } = useServices();
   const start = useStartTrip();
@@ -221,51 +152,42 @@ function JourneyOverview({ journey, t }: { journey: Journey; t: TFn }) {
     [journey.startTime, lang],
   );
   return (
-    <>
-      <Bar>
-        <HelpButton />
-      </Bar>
-      <main class="scroll" style={{ padding: 0 }}>
-        <div style={{ padding: '0 var(--s-5) var(--s-3)' }}>
-          <h1 class="t-title" style={{ margin: 0 }}>
-            {t('hj_title')}
-          </h1>
-          <p class="t-label num" style={{ margin: '6px 0 0', color: 'var(--c-ink-2)' }} data-testid="trip-summary">
-            {t('hj_line', { n, t: journey.endTime ? clock(journey.endTime, lang) : '—' })}
-          </p>
-        </div>
+    <div class="b-scr" data-screen="H4j">
+      <TopBar lang={lang} onBack={() => router.back()} onHelp={() => router.openSheet('help')} />
+      <main class="scroll b-routes">
+        <h1 class="b-title">{t('hj_title')}</h1>
+        <p class="cap" data-testid="trip-summary">
+          {t('hj_line', { n, t: journey.endTime ? hm(journey.endTime, lang) : '—' })}
+        </p>
         <MapPanel steps={steps} toggle />
-        <div style={{ padding: '0 var(--s-5) var(--s-6)' }} data-testid="journey-timeline">
+        <div data-testid="journey-timeline">
           {journey.segments.map((s, k) => (
             <>
               {k > 0 && s.dwellS > 0 && (
-                <div class="dwellrow">
+                <p class="b-fact">
                   <Icon name="clock" />
-                  {t('hj_stay', { p: s.from.name, d: dwellLabel(Math.round(s.dwellS / 60), t) })}
-                </div>
+                  <span>{t('hj_stay', { p: s.from.name, d: dwellLabel(Math.round(s.dwellS / 60), t) })}</span>
+                </p>
               )}
-              <div class="seghead" data-testid={`segment-${k}`}>
-                <b>{t('hj_part', { k: k + 1, p: s.to.name })}</b>
-                {s.arriveAt && <span class="num">{t('hj_about', { t: clock(s.arriveAt, lang) })}</span>}
+              <div class="way b-compact" data-testid={`segment-${k}`}>
+                <p class="b-label">{t('hj_part', { k: k + 1, p: s.to.name })}</p>
+                {s.arriveAt && <p class="cap">{t('hj_about', { t: hm(s.arriveAt, lang) })}</p>}
+                {s.itinerary && <RouteTimeline lang={lang} legs={routeLegs(timelineRows(s.itinerary, s.to), lang)} />}
               </div>
-              {s.itinerary && <Chips it={s.itinerary} />}
             </>
           ))}
-          <p class="t-caption" style={{ color: 'var(--c-ink-2)', marginTop: 'var(--s-4)' }}>
-            {t('hj_note')}
-          </p>
+          <p class="cap">{t('hj_note')}</p>
         </div>
       </main>
-      <div class="dock">
-        <button type="button" class="btn btn-primary" data-testid="start-guide" onClick={() => start({ journey })}>
-          <Icon name="nav" />
+      <Dock stack>
+        <Button variant="hero" testid="start-guide" icon="nav" onClick={() => start({ journey })}>
           {t('start')}
-        </button>
-        <button type="button" class="btn btn-quiet" data-testid="journey-change" onClick={() => router.back()}>
+        </Button>
+        <Button variant="quiet" testid="journey-change" onClick={() => router.back()}>
           {t('hj_change')}
-        </button>
-      </div>
+        </Button>
+      </Dock>
       <EndFirst />
-    </>
+    </div>
   );
 }

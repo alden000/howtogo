@@ -1,6 +1,6 @@
 /** Viewer markup per state (STYLE-GUIDE §6e.2 table). Returns HTML strings; all data is escaped. */
 import { copy, defaultMe, stepLine, type Lang } from './copy';
-import { stepKindOf, type View } from './state';
+import type { View } from './state';
 
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -19,9 +19,10 @@ export interface Parts {
   map: boolean;
   mapLabel: string;
   locate: string;
+  showMap: string;
+  hideMap: string;
 }
 
-const PILL_ICON = { walk: 'walk', wait: 'clock', bus: 'bus', train: 'train' } as const;
 
 export function renderParts(v: View, lang: Lang, near: string | null): Parts {
   const s = v.share;
@@ -39,35 +40,50 @@ export function renderParts(v: View, lang: Lang, near: string | null): Parts {
     v.updatedAgoMin === null
       ? ''
       : `<div class="upd" data-testid="viewer-updated"><i class="${off ? 'off' : ''}" aria-hidden="true"></i><span aria-live="off">${esc(v.justUpdated ? c.updatedNow : c.updatedAgo(v.updatedAgoMin))}</span></div>`;
-  const pill = (icon: string | null, text: string, textLang?: string) =>
-    `<div class="pill" data-testid="viewer-pill"${icon ? ` data-icon="${icon}"` : ''}>${icon ? ic(icon) : ''}<span${textLang ? ` lang="${textLang}"` : ''}>${esc(text)}</span></div>`;
   const eta = (sub: string | null) =>
-    v.etaAt === null ? '' : `<div class="eta"><b class="num">${esc(c.etaAbout(v.etaAt))}</b>${sub ? `<span class="num">${esc(sub)}</span>` : ''}</div>`;
-  const head = (h1: string, line?: string, av = avatar) =>
-    `<div class="who">${av}<div><h1 id="st">${esc(h1)}</h1>${line ? `<p>${esc(line)}</p>` : ''}</div></div>`;
+    v.etaAt === null ? '' : `<p class="eta" data-testid="viewer-eta"><b class="num">${esc(c.etaTo(v.etaAt))}</b>${sub ? ` <span class="num">${esc(sub)}</span>` : ''}</p>`;
+  /** V item 4: the progress list. Without the structured step list (API ask, archive §6e.9): now + destination. */
+  const stops = (now: string | null, nowLang: string | undefined, opts: { grey?: boolean; done?: boolean } = {}) =>
+    `<ol class="stops${opts.done ? ' done' : ''}" data-testid="viewer-stops">${now ? `<li class="now${opts.grey ? ' grey' : ''}" data-testid="viewer-pill"><i aria-hidden="true"></i><span${nowLang ? ` lang="${nowLang}"` : ''}>${esc(c.nowIs(now))}</span></li>` : ''}<li class="dest"><i aria-hidden="true"></i><span>${esc(s?.destName ?? '')}</span></li></ol>`;
+  const head = (h1: string, line?: string, av = avatar, h1Html?: string) =>
+    `<div class="who">${av}<div><h1 id="st" data-testid="viewer-status">${h1Html ?? esc(h1)}</h1>${line ? `<p>${esc(line)}</p>` : ''}</div></div>`;
 
   const P: Parts = {
     note: '', status: '', upd: '', call: '', foot: '', title: c.titleDefault, live: '', assertive: false,
-    map: v.pos !== null, mapLabel: c.mapLabel, locate: c.locate,
+    map: v.pos !== null, mapLabel: c.mapLabel, locate: c.locate, showMap: c.showMap, hideMap: c.hideMap,
   };
   const details = `<details class="what"><summary>${esc(c.whatIs)}</summary><p>${esc(c.whatIsBody)}</p></details>`;
   // 6f.8 L8: the privacy page in the viewer's language (same tab), after the 30 min / 4 h line.
   const priv = `<p><a class="inlink" href="/privacy?lang=${lang}" data-testid="viewer-privacy"><span class="u">${esc(c.privacy)}</span></a></p>`;
-  P.foot = `<div class="foot"><p>${esc(c.foot1)}</p>${priv}<p>${esc(c.foot2)}</p>${details}</div>`;
+  // V item 7: "分享会在 12:24 自己停止" — 30 min after arrival (or the ETA), never later than the 4 h expiry.
+  const exp = Date.parse(s?.expiresAt ?? '');
+  const endsAt = v.stopsAt ?? (v.etaAt !== null ? Math.min(v.etaAt + 30 * 60_000, Number.isFinite(exp) ? exp : Infinity) : Number.isFinite(exp) ? exp : null);
+  const ends = endsAt !== null ? c.stopsAt(endsAt) : c.foot1;
+  P.foot = `<div class="foot"><p data-testid="viewer-ends">${esc(ends)}</p><p>${esc(c.foot2)}</p>${priv}${details}</div>`;
 
   const travelling = () => {
     // Review ruling: the structured step renders the §6e.2 template in the viewer's language;
     // stepText (sender's language, lang-tagged for screen readers) only when step is absent.
     const fromStep = s ? stepLine(s.step, lang) : null;
     const raw = s?.stepText?.trim();
-    const kind = s ? (fromStep ? s.step!.k : stepKindOf(raw)) : null;
     const step = fromStep ?? raw;
     const rawLang = s?.lang?.startsWith('en') ? 'en' : 'zh-Hans';
-    P.status = `<section class="card" aria-labelledby="st">${head(c.onWay)}${eta(v.minutesLeft !== null ? c.minLeft(v.minutesLeft) : null)}${step ? pill(kind ? PILL_ICON[kind] : null, step, fromStep ? undefined : rawLang) : ''}</section>`;
+    // V item 2: "妈妈在 [139] 号巴士上，还有 3 站" — the plain sentence from the structured step.
+    const sentence = fromStep ? c.doing(fromStep) : c.onWay;
+    const svc = fromStep && s?.step?.svc ? esc(s.step.svc) : '';
+    // M-12: the badge and its words never split ("[139] 号巴士" / "bus [139]" in one .nb).
+    const badge = `<span class="busno">${svc}</span>`;
+    const html = svc
+      ? esc(sentence)
+          .replace(`${svc} 号巴士`, `<span class="nb">${badge} 号巴士</span>`)
+          .replace(`bus ${svc}`, `<span class="nb">bus ${badge}</span>`)
+      : undefined;
+    P.status = `<section class="card" aria-labelledby="st">${head(sentence, undefined, '', html)}${eta(v.minutesLeft !== null ? c.minLeft(v.minutesLeft) : null)}${stops(fromStep ? null : (raw ?? null), fromStep ? undefined : rawLang)}</section>`;
+    if (fromStep) P.status = P.status.replace('<li class="dest">', `<li class="now" data-testid="viewer-pill"><i aria-hidden="true"></i><span>${esc(c.nowIs(fromStep))}</span></li><li class="dest">`);
     P.upd = updated(false);
     P.call = callBtn();
-    P.title = c.onWay;
-    P.live = step ? `${c.onWay}。${step}` : c.onWay;
+    P.title = sentence;
+    P.live = step && !fromStep ? `${sentence}。${step}` : sentence;
   };
 
   switch (v.base) {
@@ -76,7 +92,7 @@ export function renderParts(v: View, lang: Lang, near: string | null): Parts {
       P.foot = '';
       break;
     case 'waiting':
-      P.status = `<section class="card" aria-labelledby="st">${head(c.notYet, c.notYetLine)}<div class="dest">${esc(c.goingTo)}</div></section>`;
+      P.status = `<section class="card" aria-labelledby="st">${head(c.notYet, c.notYetLine)}${stops(null, undefined)}</section>`;
       P.call = callBtn();
       P.title = c.notYet;
       P.live = c.notYet;
@@ -90,21 +106,21 @@ export function renderParts(v: View, lang: Lang, near: string | null): Parts {
       P.live = c.helpCleared;
       break;
     case 'help':
-      P.status = `<section class="helpbox" aria-labelledby="st" data-testid="viewer-help"><div class="who"><span class="avatar" aria-hidden="true">${ic('help')}</span><div><h1 id="st">${esc(c.helpTitle)}</h1></div></div><p>${esc(c.helpLine)}</p>${callBtn('btn')}${near ? `<p class="near">${esc(c.near(near))}</p>` : ''}</section>`;
+      P.status = `<section class="helpbox" aria-labelledby="st" data-testid="viewer-help"><div class="who"><span class="avatar" aria-hidden="true">${ic('help')}</span><div><h1 id="st" data-testid="viewer-status">${esc(c.helpTitle)}</h1></div></div><p>${esc(c.helpLine)}</p>${callBtn('btn')}${near ? `<p class="near">${esc(c.near(near))}</p>` : ''}</section>`;
       P.upd = updated(false);
       P.title = c.titleHelp;
       P.live = c.helpAssertive;
       P.assertive = true;
       break;
     case 'arrived':
-      P.status = `<section class="card" aria-labelledby="st">${head(c.arrivedTitle, undefined, `<span class="avatar ok" aria-hidden="true">${ic('check')}</span>`)}${v.arrivedAt !== null ? `<div class="eta"><b class="num">${esc(c.arrivedAt(v.arrivedAt))}</b></div>` : ''}${v.stopsAt !== null ? pill('clock', c.stopsAt(v.stopsAt)) : ''}</section>`;
+      P.status = `<section class="card" aria-labelledby="st">${head(c.arrivedTitle, undefined, `<span class="avatar ok" aria-hidden="true">${ic('check')}</span>`)}${v.arrivedAt !== null ? `<div class="eta"><b class="num">${esc(c.arrivedAt(v.arrivedAt))}</b></div>` : ''}${stops(null, undefined, { done: true })}</section>`;
       P.upd = updated(false);
       P.call = callBtn();
       P.title = c.titleArrived;
       P.live = c.arrivedTitle;
       break;
     case 'nosignal':
-      P.status = `<section class="card" aria-labelledby="st">${head(c.noSignal)}${eta(c.mayChange)}<div class="note" style="margin-top:16px">${ic('wifi-off')}<div><b>${esc(c.lastSeen(v.lastSeenMin, near))}</b><span>${esc(c.noSignalLine)}</span></div></div></section>`;
+      P.status = `<section class="card" aria-labelledby="st">${head(c.noSignal)}${eta(c.mayChange)}${stops(s ? (stepLine(s.step, lang) ?? s.stepText ?? null) : null, undefined, { grey: true })}<div class="note" style="margin-top:16px">${ic('wifi-off')}<div><b>${esc(c.lastSeen(v.lastSeenMin, near))}</b><span>${esc(c.noSignalLine)}</span></div></div></section>`;
       P.upd = updated(true);
       P.call = callBtn();
       P.title = c.noSignal;

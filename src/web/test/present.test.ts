@@ -3,7 +3,6 @@ import { rankItineraries } from '@howtogo/shared';
 import { FIXTURES } from '@howtogo/shared/fixtures';
 import { normalizeOneMapPlan } from '@howtogo/shared';
 import { tf, UI, type UiKey } from '../src/i18n/ui';
-import { SEARCH_UI } from '../src/i18n/search';
 import { inSingapore } from '../src/state/location';
 import { createStore, TEXT_SCALE } from '../src/state/store';
 import { greetingKey } from '../src/views/Home';
@@ -22,13 +21,8 @@ describe('i18n', () => {
   it('zh and en have the same keys and no empty strings (AC 8)', () => {
     expect(Object.keys(UI.en).sort()).toEqual(Object.keys(UI.zh).sort());
     for (const l of ['zh', 'en'] as const) for (const [k, v] of Object.entries(UI[l])) expect(v, `${l}.${k}`).not.toBe('');
-    // H2's own table (QA-63: lazy with Search): same keys, none empty, none shadowing a global key.
-    expect(Object.keys(SEARCH_UI.en).sort()).toEqual(Object.keys(SEARCH_UI.zh).sort());
-    for (const l of ['zh', 'en'] as const) for (const [k, v] of Object.entries(SEARCH_UI[l])) expect(v, `search.${l}.${k}`).not.toBe('');
-    for (const k of Object.keys(SEARCH_UI.zh)) expect(k in UI.zh, `search key ${k} also global`).toBe(false);
   });
   it('fills placeholders and leaves unknown ones', () => {
-    expect(tf('zh', 'you_are_near', { p: '家' })).toBe('你在：家附近');
     expect(tf('en', 'how_to', { p: 'abc' })).toBe('How do I get to abc?');
     expect(tf('en', 'arrive_at')).toBe('Arrive {t}');
   });
@@ -50,14 +44,14 @@ describe('presentation helpers (H3/H4)', () => {
   it('facts never mention stairs or lifts (D-8)', () => {
     for (const o of ranked('toaPayohToTTSH')) {
       const text = facts(o.itinerary, T('zh')).map((f) => f.text).join(' ');
-      expect(text).toMatch(/^走路 \d+0 米/);
+      expect(text).toMatch(/^走路 \d+0\s米/);
       expect(text).not.toMatch(/楼梯|电梯/);
     }
   });
 
   it('card SR label is one sentence', () => {
     const r = ranked('toaPayohToTTSH');
-    expect(cardLabel(r[0]!, 0, r.length, 'zh', T('zh'))).toMatch(/^推荐，最少走路，\d+ 分钟，上午 \d+:\d\d 到达。走路 \d+ 分钟，然后巴士 \d+/);
+    expect(cardLabel(r[0]!, 0, r.length, 'zh', T('zh'))).toMatch(/^推荐，最少走路，\d+\s分钟，上午 \d+:\d\d 到达。走路 \d+\s分钟，然后巴士 \d+/);
   });
 
   it('clock is Singapore time with a spaced day period in zh', () => {
@@ -71,7 +65,7 @@ describe('presentation helpers (H3/H4)', () => {
     const rows = timeline(it0, { name: '陈笃生医院', address: '11 Jalan Tan Tock Seng' }, T('zh'), 'zh');
     expect(rows.at(-1)).toEqual({ kind: 'dest', title: '到达 陈笃生医院', sub: '11 Jalan Tan Tock Seng' });
     expect(rows.at(-2)!.title).toBe('走到 陈笃生医院');
-    expect(rows.find((r) => r.kind === 'bus')!.title).toMatch(/^坐 \d+ 号巴士，坐 \d+ 站$/);
+    expect(rows.find((r) => r.kind === 'bus')!.title).toMatch(/^坐 \d+\s号巴士，坐 \d+\s站$/);
   });
 
   it('MRT rows carry the line tag inline, the direction and the stop count (Creative #12)', () => {
@@ -84,9 +78,9 @@ describe('presentation helpers (H3/H4)', () => {
       const row = timeline(it0, { name: 'X' }, T('zh'), 'zh').find((r) => r.kind === 'train')!;
       expect(row.line?.code).toBe(leg.line?.code ?? leg.route);
       expect(row.title).toBe(`${row.line!.before}${row.line!.code}${row.line!.after}`);
-      expect(row.title).toMatch(leg.headsign ? /^坐地铁 \w+，往 .+ 方向，坐 \d+ 站$/ : /^坐地铁 \w+，坐 \d+ 站$/);
+      expect(row.title).toMatch(leg.headsign ? /^坐地铁 \w+，往 .+ 方向，坐 \d+\s站$/ : /^坐地铁 \w+，坐 \d+\s站$/);
       const en = timeline(it0, { name: 'X' }, T('en'), 'en').find((r) => r.kind === 'train')!;
-      expect(en.title).toMatch(/^Take the \w+ train(, | towards .+, )\d+ stops?$/);
+      expect(en.title).toMatch(/^Take the \w+ train(, | towards .+, )\d+\sstops?$/);
       return;
     }
     throw new Error('no MRT fixture');

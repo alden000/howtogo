@@ -1,0 +1,121 @@
+/*
+ * 2.0 screen round A (Home + Search: H1, H2, F1 first run, What's new, place menu).
+ * Owned by that round only (docs/process/2.0-ui-contract.md §5). Tokens only; build on the shared classes in ui.css,
+ * never restyle them here. Imported eagerly by main.tsx (inlined into index.html: watch the 30 KB CSS budget).
+ */
+.a-frame{display:contents}
+.a-sect{display:block;font-size:.9rem;font-weight:600;line-height:1.3;color:var(--c-ink-2);margin:var(--s-2) 0 0}
+.a-title{font-size:1.45rem;line-height:1.2;font-weight:600;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.a-title:focus{outline:none}
+.a-sub{color:var(--c-ink-2);margin:0;font-size:1rem;line-height:1.45}
+.a-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-3)}
+.a-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+.a-need{display:flex;align-items:center;justify-content:center;gap:.35em;font-size:.8em;font-weight:400;margin:0}
+.a-need svg.i{width:1.1em;height:1.1em;flex:none}
+.lrow .a-need{justify-content:flex-start;font-size:.9rem;color:var(--c-ink-2)}
+
+/* ---------- H1 Home ---------- */
+.a-hbar .seal{width:44px;height:44px;flex:none}
+.a-hbar .bt{font-size:calc(21px * var(--tc))}
+.a-home{display:flex;flex-direction:column;gap:var(--s-3)}
+.a-greet{font-size:1.3rem;line-height:1.25;font-weight:600;margin:var(--s-2) 0 0}
+.voice{flex:1 0 auto;min-height:240px;max-height:420px;width:100%;border-radius:var(--r-xl);background:var(--c-primary);color:var(--c-on-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-4);padding:var(--s-6);text-align:center}
+.voice:active{transform:scale(.98)}
+.voice .ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:0 0 0 14px color-mix(in srgb,currentColor 7%,transparent)}
+.voice .ring svg.i{width:60px;height:60px;stroke-width:2.5}
+.voice b{font-size:1.3rem;line-height:1.25;font-weight:600}
+.voice .a-need{font-size:1rem}
+.a-list{display:flex;flex-direction:column;gap:var(--s-3)}
+.a-list .a-sect{margin:var(--s-3) 0 0}
+.a-prow{display:flex;gap:var(--s-2);align-items:stretch}
+.a-prow>.lrow{flex:1;min-width:0}
+.a-prow>.roundb{align-self:center}
+.a-add{background:transparent;box-shadow:none;border:2px dashed var(--c-line)}
+.lrow[aria-disabled=true]{cursor:default}
+.lrow .pl .z{font-size:1.15rem}
+.a-offband{flex:none;padding:var(--s-2) var(--s-5) max(var(--s-3),env(safe-area-inset-bottom,0px));background:var(--c-canvas)}
+.a-offband .bnr{background:var(--c-surface-2);color:var(--c-ink);border-left-color:var(--c-surface-2)}
+
+/* ---------- H2 Search ---------- */
+.a-voice,.a-list2,.a-state{display:flex;flex-direction:column;gap:var(--s-3)}
+.a-voice .answer{flex:1 0 auto}
+.a-heard{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s-1) var(--s-3);min-height:var(--tap);background:var(--c-surface-2);color:var(--c-ink);border-radius:var(--r-m);padding:var(--s-1) var(--s-2) var(--s-1) var(--s-4)}
+.a-heard>svg.i{width:24px;height:24px;flex:none;color:var(--c-ink-2)}
+.a-heard .t{flex:1 1 8rem;min-width:0;font-size:1rem}
+.a-change{margin-left:auto;padding:0 var(--s-3);text-decoration:underline;text-underline-offset:3px;font-size:calc(19px * var(--tc))}
+.a-quiet{margin:0;color:var(--c-ink-2);font-size:.9rem}
+.prow{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:96px;background:var(--c-surface);color:var(--c-ink);border-radius:var(--r-l);box-shadow:var(--e-1);padding:var(--s-3) var(--s-4);text-align:left}
+.prow .pl{flex:1}
+.prow .chev{color:var(--c-ink-2);flex:none}
+.a-field{display:flex;align-items:center;gap:var(--s-2);min-height:64px;background:var(--c-surface);border-radius:var(--r-m);box-shadow:inset 0 0 0 2px var(--c-line);padding:var(--s-1) var(--s-1) var(--s-1) var(--s-4)}
+.a-field:focus-within{box-shadow:inset 0 0 0 3px var(--c-primary)}
+.a-field input{flex:1;min-width:0;min-height:56px;border:0;background:transparent;color:var(--c-ink);font:inherit;font-size:1.1rem;outline:none}
+.a-field input::-webkit-search-cancel-button{display:none}
+.a-need#a-q-off{justify-content:flex-start;color:var(--c-ink-2);font-size:.9rem;font-weight:600}
+.a-offline,.a-assist{display:flex;align-items:center;gap:var(--s-3);margin:0;background:var(--c-surface-2);color:var(--c-ink);border-radius:var(--r-m);padding:var(--s-3) var(--s-4);font-size:1rem}
+.a-offline svg.i,.a-assist svg.i{width:28px;height:28px;flex:none}
+.a-skel li{height:96px;border-radius:var(--r-l);background:var(--c-surface-2)}
+.a-nomic{background:var(--c-surface-2);border-radius:var(--r-m);padding:var(--s-3) var(--s-4)}
+.a-listen{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center;padding-top:var(--s-6)}
+.a-listen .bt{flex:none}
+.a-ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--c-primary);color:var(--c-on-primary);box-shadow:0 0 0 14px var(--c-primary-soft);animation:a-breathe 2.4s var(--ease-out) infinite}
+.a-ring svg.i{width:60px;height:60px;stroke-width:2.5}
+@keyframes a-breathe{50%{box-shadow:0 0 0 22px var(--c-primary-soft)}}
+:root.rm .a-ring{animation:none}
+@media (prefers-reduced-motion:reduce){.a-ring{animation:none}}
+.a-static{margin:0;font-size:.9rem;font-weight:600;color:var(--c-ink-2)}
+.a-partial{margin:0;font-size:1.15rem;font-weight:600;color:var(--c-ink)}
+.a-state .state,.a-voice .state,.a-list2 .state{padding:var(--s-4) 0}
+.a-voice .state .opts .bt,.a-list2 .state .opts .bt,.a-state .state .opts .bt{flex:none}
+
+/* ---------- F1 first run ---------- */
+.a-step{font-size:.9rem;font-weight:600;color:var(--c-ink-2)}
+.a-fr{display:flex;flex-direction:column;gap:var(--s-4)}
+.a-langs{display:flex;flex-direction:column;gap:var(--s-3)}
+.a-choice{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap-call);padding:0 var(--s-5);border-radius:var(--r-l);background:var(--c-surface);color:var(--c-ink);box-shadow:inset 0 0 0 2px var(--c-line);font-size:1.3rem;font-weight:600}
+.a-choice[aria-checked=true]{background:var(--c-primary-soft);color:var(--c-on-primary-soft);box-shadow:inset 0 0 0 3px var(--c-primary)}
+.a-preview{background:var(--c-surface);border-radius:var(--r-xl);box-shadow:var(--e-1);padding:var(--s-5)}
+.a-preview p{margin:0}
+.a-preview .a-greet{margin:0 0 var(--s-1)}
+.a-two .bt[aria-pressed=true]{background:var(--c-primary-soft);color:var(--c-on-primary-soft);box-shadow:inset 0 0 0 3px var(--c-primary)}
+
+/* ---------- sheets: What's new 2.0, place menu ---------- */
+.a-wn{list-style:none;margin:0 0 var(--s-3);padding:0;display:flex;flex-direction:column;gap:var(--s-3)}
+.a-wn li{display:flex;align-items:center;gap:var(--s-4);font-size:1rem}
+.a-wn .disc{width:48px;height:48px}
+.a-menu{display:flex;flex-direction:column;gap:var(--s-3)}
+.sheet .a-field+.bt{margin-top:var(--s-4)}
+
+/* ===================== Big-text (>= 150 %) ===================== */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-title{font-size:1.1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-greet{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-sect,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-step{font-size:.8rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-home,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-voice,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-list2,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-fr{gap:var(--s-2)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .voice{min-height:200px;gap:var(--s-3);padding:var(--s-4)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .voice .ring{width:96px;height:96px}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .voice b{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .voice .a-need{font-size:.8rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .lrow .pl .z{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .prow{min-height:80px;padding:var(--s-2) var(--s-3)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .prow .disc,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .prow .chev,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-heard>svg.i{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .prow .pl .e{font-size:.75rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .prow .codes{margin-top:4px}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-heard .t{font-size:.9rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-field input{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-ring{width:96px;height:96px}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-choice{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-preview{padding:var(--s-4)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-wn li{font-size:.9rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-offline,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .a-assist{font-size:.9rem}
+
+.a-step{margin:0}
+/* Column screens: a scroll container's items keep their height (a .bt's min-height would otherwise let it shrink). */
+.a-home>*,.a-voice>*,.a-list2>*,.a-fr>*,.a-state>*,.a-listen>*{flex-shrink:0}
+.a-fr p{margin:0}

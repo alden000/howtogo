@@ -1,0 +1,14 @@
+/* Gallery page only (dev/e2e). Tokens only. */
+html,body{height:auto;overflow:auto}
+body{background:var(--c-canvas)}
+.gal{max-width:480px;margin:0 auto;padding:var(--s-3) var(--s-5) var(--s-8);display:flex;flex-direction:column;gap:var(--s-8)}
+.galg{display:flex;flex-direction:column;gap:var(--s-4)}
+.galh{font-size:.9rem;font-weight:600;color:var(--c-ink-2);margin:0}
+.galp{margin:0;display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;color:var(--c-ink-2)}
+.galtint{border-radius:var(--r-xl);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-4)}
+.galstep{display:flex;flex-direction:column;min-height:640px}
+.galcard{background:var(--c-surface);border-radius:var(--r-xl);box-shadow:var(--e-1);padding:var(--s-6) var(--s-5)}
+.galsheet{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:560px;border-radius:var(--r-l);overflow:hidden}
+.galdock{display:flex;flex-direction:column;border-radius:var(--r-l);overflow:hidden}
+.galg>.topbar{padding-left:0;padding-right:0}
+.galsheet>.sheetwrap{flex:1}

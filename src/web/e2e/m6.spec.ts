@@ -6,7 +6,6 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { hermetic, logOf, onboarded } from './util';
-import { APP_VERSION } from '../src/version';
 
 const FIXED = new Date('2026-11-20T10:15:00+08:00');
 type V = { theme: 'light' | 'dark'; size: 100 | 200; lang: 'zh' | 'en' };
@@ -117,16 +116,6 @@ test.describe('A permission explainers (6h.2, 6h.3)', () => {
     await expect(page.getByText('好了，可以带你走了。')).toBeVisible();
   });
 
-  test('A6 settings caption + native rows; web-only rows hidden in the app', async ({ page }) => {
-    await open(page, LZ, 'dnd,notify:denied,loc:coarse', { path: '/settings' });
-    await expect(page.getByTestId('row-battery-guide')).toContainText('还没设置');
-    await expect(page.getByTestId('row-notify')).toContainText('关');
-    await expect(page.getByTestId('row-loc-perm')).toContainText('只给了大概位置');
-    await expect(page.getByTestId('dnd-caption')).toContainText('勿扰模式下可能没有声音。');
-    await expect(page.getByTestId('row-install')).toHaveCount(0);
-    await page.getByTestId('dnd-caption').scrollIntoViewIfNeeded();
-    await shot(page, name('A6-settings-note', LZ));
-  });
 });
 
 test.describe('B battery guide (6h.4)', () => {
@@ -215,79 +204,26 @@ test.describe('D update notice + Get-the-app card (6h.8)', () => {
     expect(urls[0]).toMatch(/\/android\?from=1\.2\.0$/);
     await page.getByTestId('nav-settings').click();
     await expect(page.getByTestId('d1-update')).toBeVisible();
-    await expect(page.getByTestId('row-version-new')).toContainText(`版本 ${APP_VERSION} · 有新版本`);
+    // QA-86: 2.0 moved the version row to 更多设置 (S-more), native only (APK) — out of web scope; the banner is the web check.
     await shot(page, name('D1-settings', LZ));
     await page.getByTestId('d1-later').click();
     await expect(page.getByTestId('d1-update')).toHaveCount(0);
   });
 
-  test('D2 card in Settings on Android Chrome only; 不用了 hides it for good', async ({ browser }) => {
-    const ctx = await browser.newContext({ userAgent: ANDROID_CHROME, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-    const page = await ctx.newPage();
-    await open(page, LZ, null, { path: '/settings' });
-    await expect(page.getByTestId('d2-card')).toContainText('下载安卓版 怎么去');
-    await expect(page.getByTestId('d2-go')).toHaveAttribute('href', '/android');
-    await shot(page, name('D2-settings', LZ));
-    await page.getByTestId('d2-no').click();
-    await expect(page.getByTestId('d2-card')).toHaveCount(0);
-    await page.reload();
-    await expect(page.getByTestId('settings-title').or(page.locator('h1'))).toBeVisible();
-    await expect(page.getByTestId('d2-card')).toHaveCount(0);
-    await ctx.close();
-  });
-
-  test('QA-74: the D2 card is in the first paint of Settings - no layout shift on Android Chrome (CLS < 0.05)', async ({ browser }) => {
-    const ctx = await browser.newContext({ userAgent: ANDROID_CHROME, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-    const page = await ctx.newPage();
-    await page.addInitScript(() => {
-      const w = window as unknown as { __cls: number };
-      w.__cls = 0;
-      new PerformanceObserver((list) => {
-        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) w.__cls += e.value;
-      }).observe({ type: 'layout-shift', buffered: true });
-    });
-    await open(page, LZ, null, { path: '/settings' });
-    await expect(page.getByTestId('d2-card')).toBeVisible();
-    await expect(page.getByTestId('row-name')).toBeVisible();
-    // let every lazy piece of the screen (update bar, version row, idle preloads) arrive
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1500);
-    const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
-    expect(cls).toBeLessThan(0.05);
-    await ctx.close();
-  });
-
-  test('no D2 card on desktop / iOS, none inside the app', async ({ browser, page }) => {
-    // The suite's default device (Pixel 7) is Android Chrome, so desktop and iOS get their own user agents.
-    // The card is in the first paint of Settings (QA-74), so a count of 0 once the list is up is final.
-    for (const userAgent of [
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-    ]) {
-      const ctx = await browser.newContext({ userAgent, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-      const p = await ctx.newPage();
-      await open(p, LZ, null, { path: '/settings' });
-      await expect(p.getByTestId('row-name')).toBeVisible();
-      await expect(p.getByTestId('d2-card')).toHaveCount(0);
-      await ctx.close();
-    }
-    await open(page, LZ, 'upd', { path: '/settings' });
-    await expect(page.getByTestId('row-name')).toBeVisible();
-    await expect(page.getByTestId('d2-card')).toHaveCount(0);
-  });
 });
 
+// 2.0 integration: the 1.x Settings-row tests (A6 caption, D2 card in the first screen) are retired with the 1.x
+// Settings (round C moved D2 to S-more; c20-screens covers S); the trip flows below are re-pointed at H1/H3 2.0.
 test.describe('first use in the app (6h.10): A2 (my location), then Start: A3 → A6 → C1 → B1, then the trip', () => {
   test('each sheet once, in order; Back on B1 leaves the trip unstarted', async ({ page }) => {
     await open(page, LZ, 'loc:prompt,grant:precise,sdk:34,notify:default,dnd,nozh', { demo: true });
-    await page.getByTestId('to-field').click();
+    await page.getByTestId('home-type').click();
     await page.getByTestId('search-input').fill('tan tock');
     await page.getByTestId('search-result-0').click();
     // A2 on the first use of "my location" (route options from here), never at launch
     await expect(page.getByTestId('sheet-loc-explain')).toBeVisible();
     await page.getByTestId('loc-ok').click();
-    await page.getByTestId('route-option-0').click();
-    await page.getByTestId('start-guide').click();
+    await page.getByTestId('go-this-way').click();
     await expect(page.getByTestId('sheet-m6-notify')).toBeVisible();
     await page.getByTestId('notify-ok').click();
     await expect(page.getByTestId('sheet-m6-dnd')).toBeVisible();
@@ -296,10 +232,10 @@ test.describe('first use in the app (6h.10): A2 (my location), then Start: A3 �
     await page.getByTestId('novoice-later').click();
     await expect(page.getByTestId('battery-guide')).toBeVisible();
     await page.getByTestId('back').click();
-    await expect(page.getByTestId('start-guide')).toBeVisible();
+    await expect(page.getByTestId('go-this-way')).toBeVisible();
     expect(await logOf(page)).toContain('m6:start-left');
     // second Start: only the battery guide is still due; 以后再说 starts the trip
-    await page.getByTestId('start-guide').click();
+    await page.getByTestId('go-this-way').click();
     await expect(page.getByTestId('battery-guide')).toBeVisible();
     await page.getByTestId('bg-later').click();
     await expect(page.getByTestId('guide')).toBeVisible();
@@ -310,13 +246,12 @@ test.describe('first use in the app (6h.10): A2 (my location), then Start: A3 �
 
 /** Demo trip in the fake app: search → route → Start, dismissing whatever first-use sheet is due, until the guide. */
 async function startTrip(page: Page) {
-  await page.getByTestId('to-field').click();
+  await page.getByTestId('home-type').click();
   await page.getByTestId('search-input').fill('tan tock');
   await page.getByTestId('search-result-0').click();
   const a2 = page.getByTestId('loc-ok');
   if (await a2.isVisible().catch(() => false)) await a2.click();
-  await page.getByTestId('route-option-0').click();
-  await page.getByTestId('start-guide').click();
+  await page.getByTestId('go-this-way').click();
   for (let i = 0; i < 6 && !(await page.getByTestId('guide').isVisible()); i++) {
     for (const id of ['notify-ok', 'dnd-no', 'novoice-later', 'bg-later']) {
       const b = page.getByTestId(id);

@@ -9,7 +9,8 @@ import { useServices } from '../context';
 import { tf } from '../i18n/ui';
 import { PRIVACY_NOTICE, PV_EN, PV_ZH, type PvKey } from '../i18n/privacy';
 import { dataDate } from '../transit/m3';
-import { Bar, Icon, type IconName } from '../ui/kit';
+import { Icon, type IconName } from '../ui/kit';
+import { TopBar } from '../ui/topbar';
 import { APP_VERSION } from '../version';
 
 /** `**x**` → <strong>, `[x]` → a link-styled button (`onLink`). */
@@ -64,27 +65,22 @@ export function Privacy() {
   );
   return (
     <>
+      {/* 2.0 L1: in the app the normal bar; on its own with history (V/W, same tab) a normal Back; opened on its own
+          with no history: a secondary 56 px "打开 怎么去?" button at the top (not an underlined link above the title). */}
       {inApp ? (
-        <Bar />
+        <TopBar lang={lang} onBack={() => router.back()} />
+      ) : history.length > 1 ? (
+        <TopBar lang={lang} onBack={() => history.back()} backLabel={back} />
       ) : (
-        <header class="bar">
-          {/* From V/W (`?lang=`, same tab) Back returns there; opened on its own: a quiet link to the app. */}
-          {external && history.length > 1 ? (
-            <button type="button" class="backbtn" data-testid="back" aria-label={back} onClick={() => history.back()}>
-              <Icon name="back" />
-              <span>{back}</span>
-            </button>
-          ) : (
-            <a class="inlink" href="/" data-testid="pv-open" onClick={(e) => (e.preventDefault(), router.navigate('/', { replace: true }))}>
-              <span class="u">{t('pv_open')}</span>
-            </a>
-          )}
-          <span class="grow" />
+        <header class="topbar">
+          <a class="bt sec inline" href="/" data-testid="pv-open" onClick={(e) => (e.preventDefault(), router.navigate('/', { replace: true }))}>
+            {t('pv_open')}
+          </a>
         </header>
       )}
-      <main class="scroll" lang={lang === 'en' ? 'en' : 'zh-CN'} data-testid="privacy-page">
+      <main class="scroll c-pv" data-screen="L1" lang={lang === 'en' ? 'en' : 'zh-CN'} data-testid="privacy-page">
         <div class="pv">
-          <h1 class="t-title" style={{ margin: '0 0 var(--s-3)' }}>
+          <h1 class="c-title">
             {t('pv_title')}
           </h1>
           <p class="lead t-body">{t('pv_lead')}</p>

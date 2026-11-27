@@ -1,0 +1,30 @@
+{
+ "_note": "SYNTHETIC: DataMall shape, trimmed to page size 3 for the stop-index tests (not recorded).",
+ "odata.metadata": "https://datamall2.mytransport.sg/ltaodataservice/$metadata#BusRoutes",
+ "value": [
+  {
+   "ServiceNo": "139",
+   "Operator": "SBST",
+   "Direction": 1,
+   "StopSequence": 1,
+   "BusStopCode": "52009",
+   "Distance": 0
+  },
+  {
+   "ServiceNo": "139",
+   "Operator": "SBST",
+   "Direction": 1,
+   "StopSequence": 9,
+   "BusStopCode": "50111",
+   "Distance": 3.1
+  },
+  {
+   "ServiceNo": "410W",
+   "Operator": "SBST",
+   "Direction": 1,
+   "StopSequence": 1,
+   "BusStopCode": "52009",
+   "Distance": 0
+  }
+ ]
+}

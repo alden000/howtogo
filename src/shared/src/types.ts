@@ -20,6 +20,8 @@ export interface Place extends LatLng {
   name: string;
   address?: string;
   postal?: string;
+  /** 2.0 bilingual plate: official Chinese name from our data (search result `zh`), never machine-translated. */
+  zh?: string;
   id?: string;
   /** Minutes the user plans to stay at this place when it is a waypoint (multi-stop). */
   dwellMin?: number;

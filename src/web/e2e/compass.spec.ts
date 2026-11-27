@@ -9,20 +9,21 @@ test.use({ serviceWorkers: 'block' });
 
 type MapHook = { cone(): number | null; turns(): number };
 
+const TTSH = { name: 'Tan Tock Seng Hospital', zh: '陈笃生医院', address: '11 Jalan Tan Tock Seng Singapore 308433', postal: '308433', lat: 1.32135, lng: 103.8465 };
+
+/** 2.0: H3 (seeded plan) → 就走这条 → 看地图 (the follow-me map is a full-screen view on demand). */
 async function toGuide(page: Page) {
   await hermetic(page);
   await onboarded(page, { motion: 'on' });
-  await page.goto('/?demo=1&demoMs=100000');
+  await page.addInitScript((to) => sessionStorage.getItem('howtogo.plan') || sessionStorage.setItem('howtogo.plan', JSON.stringify({ from: null, to, options: [], selected: 0 })), TTSH);
+  await page.goto('/routes?demo=1&demoMs=100000');
   await page.waitForFunction(() => '__howtogo' in window);
-  await page.getByTestId('to-field').click();
-  await page.getByTestId('search-input').fill('tan tock');
-  await page.getByTestId('search-result-0').click();
-  await page.getByTestId('route-option-0').click();
-  await page.getByTestId('start-guide').click();
-  await expect(page.getByTestId('guide')).toBeVisible();
-  await page.waitForFunction(() => !!(document.querySelector('.guide [data-testid=map]') as unknown as { __howtogoMap?: unknown })?.__howtogoMap);
+  await page.getByTestId('go-this-way').click();
+  await expect(page.getByTestId('stepcard')).toBeVisible();
   // a first fix for the puck
   await page.evaluate(() => (window as unknown as { __howtogo: { platform: { fake: { step(): boolean } } } }).__howtogo.platform.fake.step());
+  await page.getByTestId('show-map').click();
+  await page.waitForFunction(() => !!(document.querySelector('.b-map [data-testid=map]') as unknown as { __howtogoMap?: unknown })?.__howtogoMap);
 }
 
 /** GPS course the map may show without a compass (AC 14: moving > 1 m/s), else null. */
@@ -37,7 +38,7 @@ const diff = (a: number, b: number) => Math.abs(((((b - a) % 360) + 540) % 360) 
 test('cone follows a slow 90° phone turn within 300 ms; the camera turns in a few steps, not on every sample', async ({ page }) => {
   await toGuide(page);
   // No compass yet (desktop): no compass direction — the GPS course while the demo fix moves, else the plain dot.
-  const coneNow = () => page.evaluate(() => (document.querySelector('.guide [data-testid=map]') as unknown as { __howtogoMap: MapHook }).__howtogoMap.cone());
+  const coneNow = () => page.evaluate(() => (document.querySelector('.b-map [data-testid=map]') as unknown as { __howtogoMap: MapHook }).__howtogoMap.cone());
   await expect
     .poll(async () => {
       const [course, cone] = [await courseOf(page), await coneNow()];
@@ -47,7 +48,7 @@ test('cone follows a slow 90° phone turn within 300 ms; the camera turns in a f
   const cone0 = await coneNow();
 
   const r = await page.evaluate(async () => {
-    const hook = (document.querySelector('.guide [data-testid=map]') as unknown as { __howtogoMap: MapHook }).__howtogoMap;
+    const hook = (document.querySelector('.b-map [data-testid=map]') as unknown as { __howtogoMap: MapHook }).__howtogoMap;
     const fire = (alpha: number, absolute = true) => {
       const e = new Event(absolute ? 'deviceorientationabsolute' : 'deviceorientation');
       // Phone held up to read the map: beta 70°. Heading = 360 − alpha.
@@ -100,14 +101,14 @@ test('cone follows a slow 90° phone turn within 300 ms; the camera turns in a f
   expect(r.turns).toBeLessThanOrEqual(11);
   // and the map bearing followed: heading-up ≈ 270°
   await expect
-    .poll(async () => page.evaluate(() => (document.querySelector('.guide [data-testid=map]') as unknown as { __howtogoMap: { map: { getBearing(): number } } }).__howtogoMap.map.getBearing()))
+    .poll(async () => page.evaluate(() => (document.querySelector('.b-map [data-testid=map]') as unknown as { __howtogoMap: { map: { getBearing(): number } } }).__howtogoMap.map.getBearing()))
     .toBeLessThan(-80);
 });
 
 test('compass goes silent → compass cone dropped after 2 s (GPS course or plain dot, never a stale direction)', async ({ page }) => {
   await toGuide(page);
   const r = await page.evaluate(async () => {
-    const hook = (document.querySelector('.guide [data-testid=map]') as unknown as { __howtogoMap: MapHook }).__howtogoMap;
+    const hook = (document.querySelector('.b-map [data-testid=map]') as unknown as { __howtogoMap: MapHook }).__howtogoMap;
     const wait = (ms: number) => new Promise((res) => setTimeout(res, ms));
     for (let t = 0; t < 300; t += 16) {
       const e = new Event('deviceorientationabsolute');
@@ -125,4 +126,29 @@ test('compass goes silent → compass cone dropped after 2 s (GPS course or plai
   // silent compass: no compass direction any more — only the GPS course while moving (AC 14), else plain dot
   if (r.course === null) expect(r.after).toBeNull();
   else expect(diff(r.after!, r.course)).toBeLessThan(1);
+});
+
+test('2.0 heading arrow on the walk step: only while the compass is reliable (OQ4), hidden when it goes silent', async ({ page }) => {
+  await toGuide(page);
+  await page.getByTestId('map-close').click();
+  // motion on (reduce motion hides the arrow, §H5 heading row)
+  await page.evaluate(() => (window as unknown as { __howtogo: { store: { updateSettings(p: object): void } } }).__howtogo.store.updateSettings({ motion: 'off' }));
+  // walking (a still phone hides the arrow): a few demo fixes
+  await page.evaluate(() => {
+    const f = (window as unknown as { __howtogo: { platform: { fake: { step(): boolean } } } }).__howtogo.platform.fake;
+    for (let i = 0; i < 6; i++) f.step();
+  });
+  const fire = (alpha: number) =>
+    page.evaluate(async (a) => {
+      for (let t = 0; t < 300; t += 16) {
+        const e = new Event('deviceorientationabsolute');
+        Object.assign(e, { absolute: true, alpha: a, beta: 60, gamma: 0 });
+        window.dispatchEvent(e);
+        await new Promise((r) => setTimeout(r, 16));
+      }
+    }, alpha);
+  await fire(45);
+  await expect(page.getByTestId('stepcard').getByTestId('compass')).toBeVisible();
+  await page.waitForTimeout(2700);
+  await expect(page.getByTestId('compass')).toHaveCount(0);
 });

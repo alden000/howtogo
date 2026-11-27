@@ -3,6 +3,7 @@
  * T5 exit hint, T6 transfer + CCL lines, T8 fare, F lift facts, T9 recent trips. Logic is in
  * transit/m3.ts; data in transit/live.ts.
  */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import type { Itinerary, Lang, Step } from '@howtogo/shared';
@@ -66,7 +67,10 @@ export function ArrivalChip({ stop, svc, active, compact = false }: { stop: stri
     if (prev.current.state !== c.state) {
       prev.current.state = c.state;
       log(`bus:chip ${c.state}`);
-      if (!compact) announce(c.state === 'here' ? t('arr_here') : c.state === 'nodata' ? t('arr_nodata') : '');
+      // QA-85: only announce when there is something to say. An empty announce() cleared the shared polite region and
+      // wiped the step-change announcement (wait-bus step: the chip's first fetch lands ~120 ms after the step change).
+      const said = c.state === 'here' ? t('arr_here') : c.state === 'nodata' ? t('arr_nodata') : '';
+      if (!compact && said) announce(said);
       // 6d.1: "here" = attention + voice once, monitored data only (AC 9)
       if (!compact && c.state === 'here' && c.first?.monitored && !prev.current.spoke) {
         prev.current.spoke = true;
@@ -168,16 +172,16 @@ export function ArrivalChip({ stop, svc, active, compact = false }: { stop: stri
 }
 
 /** H3 card line for the first bus (live/estimated only; nothing otherwise). */
-export function ArrivalLine({ stop, svc }: { stop: string | undefined; svc: string }) {
+export function ArrivalLine({ stop, svc, render }: { stop: string | undefined; svc: string; render?: (state: 'live' | 'estimated', min: number) => ComponentChildren }) {
   const { api } = useServices();
   const t = useT();
   const data = useBusArrival(api, stop, true);
   const c = busChip(data === 'error' ? null : data, svc, Date.now());
   if (c.state !== 'live' && c.state !== 'estimated') return null;
   return (
-    <span data-testid="arr-h3">
+    <span data-testid="arr-h3" class="arr-h3">
       <Icon name="clock" />
-      {t(c.state === 'live' ? 'arr_h3' : 'arr_h3_est', { svc, n: c.min! })}
+      <span>{render ? render(c.state, c.min!) : t(c.state === 'live' ? 'arr_h3' : 'arr_h3_est', { svc, n: c.min! })}</span>
     </span>
   );
 }

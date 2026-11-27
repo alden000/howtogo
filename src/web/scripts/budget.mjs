@@ -15,6 +15,8 @@ const kb = (n) => (n / 1024).toFixed(1) + ' KB';
 const gz = (dist, f) => gzipSync(readFileSync(join(dist, f))).length;
 const isViewer = (f) => /(^|\/)viewer/i.test(f);
 const isMap = (f) => /maplibre/i.test(f);
+// 2.0 dev-only components gallery (gallery.html; left out of release builds): never counted.
+const isGallery = (f) => /(^|\/)gallery/i.test(f);
 
 /** JS files reachable from an HTML entry: its scripts/modulepreloads, plus static/dynamic imports (transitively). */
 export function reachable(dist, htmlFile, { dynamic = true } = {}) {
@@ -44,7 +46,7 @@ export function checkBudgets(dist) {
   const homeRows = rows(reachable(dist, 'index.html', { dynamic: false }));
   const home = sum(homeRows);
   // app: every non-MapLibre, non-viewer chunk
-  const appRows = rows(js.filter((f) => !isMap(f) && !isViewer(f)));
+  const appRows = rows(js.filter((f) => !isMap(f) && !isViewer(f) && !isGallery(f)));
   const app = sum(appRows);
   // viewer
   const viewerRows = existsSync(join(dist, 'viewer.html')) ? rows(reachable(dist, 'viewer.html')) : [];

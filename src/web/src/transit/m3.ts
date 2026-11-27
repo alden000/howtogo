@@ -30,7 +30,8 @@ export const STALE_S = 60;
 export const NODATA_S = 180;
 
 /** `prevMin` = the minutes shown last time on this wait step (missed-bus detection). */
-export function busChip(a: BusArrival | null, svc: string, now: number, prevMin: number | null = null): Chip {
+export function busChip(raw: BusArrival | null, svc: string, now: number, prevMin: number | null = null): Chip {
+  const a = raw && normalizeArrival(raw);
   const none: Chip = { state: 'nodata', svc, min: null, nextMin: null, missed: false, lessCrowded: false, ageS: null };
   if (!a) return none;
   const ageS = Math.max(0, Math.round((now - Date.parse(a.fetchedAt)) / 1000));
@@ -249,3 +250,18 @@ export const fareText = (fare: number) => `$${fare.toFixed(2)}`;
 // ------------------------------------------------------------------ T9 recents
 // 1.2.0: the date helpers live in ./dates (Home uses relDate; this module stays out of the Home entry).
 export { dataDate, relDate, relDay } from './dates';
+
+/**
+ * Tolerant read of `/api/bus-arrival`: the Worker sends `next: [{etaMin, monitored, …}]` + `fetchedAt`; a compact
+ * `next: {mins, live}` (older stubs) is read as one arrival, and a missing `fetchedAt` as "just now".
+ */
+export function normalizeArrival(a: BusArrival): BusArrival {
+  if (!a || !Array.isArray(a.services)) return a;
+  const services = a.services.map((s) => {
+    const n = (s as { next?: unknown }).next;
+    if (Array.isArray(n)) return s;
+    const c = n as { mins?: number; live?: boolean } | undefined;
+    return { ...s, next: c && typeof c.mins === 'number' ? [{ etaMin: c.mins, monitored: !!c.live } as BusArrival['services'][number]['next'][number]] : [] };
+  });
+  return { ...a, services, fetchedAt: a.fetchedAt ?? new Date().toISOString() };
+}

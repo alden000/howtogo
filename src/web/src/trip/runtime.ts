@@ -1024,16 +1024,18 @@ export function createTripRuntime(o: TripRuntimeOptions) {
         if (!dispatch({ type: 'tick', t: now() })) derive();
       }, TICK_MS);
     syncManual();
-    void platform.speech
-      .voices()
-      .then((v) => {
-        const has = trip()?.lang === 'en-SG' ? v.en : v.zh;
-        if (!has && !ui.peek().noVoice) {
-          log('state:no-voice');
-          patchUi({ noVoice: true });
-        }
-      })
-      .catch(() => {});
+    const voiceCheck = (v: { zh: boolean; en: boolean }) => {
+      const has = trip()?.lang === 'en-SG' ? v.en : v.zh;
+      if (!has && !ui.peek().noVoice) {
+        log('state:no-voice');
+        patchUi({ noVoice: true });
+      }
+    };
+    // Review M-1: the list resolved at app start is applied before the first paint of H5, so the no-voice note never
+    // arrives later and pushes the card down. Only a cold start straight into a trip still waits for it.
+    const knownVoices = platform.speech.known?.();
+    if (knownVoices) voiceCheck(knownVoices);
+    else void platform.speech.voices().then(voiceCheck).catch(() => {});
     derive();
   }
 

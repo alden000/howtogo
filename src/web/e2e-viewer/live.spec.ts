@@ -49,8 +49,8 @@ test('senior shares → family sees waiting, travelling, help, arrived, ended', 
   const eta = new Date(Date.now() + 16 * 60_000).toISOString();
   await put(senior.request, s, { status: 'travelling', lat: 1.3346, lng: 103.8491, acc: 12, etaISO: eta, stepText: '在 139 号巴士上，还有 3 站', step: { k: 'bus', svc: '139', stops: 3 } });
   await expect(viewer(page)).toHaveAttribute('data-state', 'bus', { timeout: 5000 });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('妈妈正在去 陈笃生医院');
-  await expect(page.getByTestId('viewer-pill')).toHaveText('在 139 号巴士上，还有 3 站');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('妈妈在 139 号巴士上，还有 3 站');
+  await expect(page.getByTestId('viewer-pill')).toHaveText('现在：在 139 号巴士上，还有 3 站');
   await expect(page.getByText(/还有 1[56] 分钟/)).toBeVisible();
   await expect(page.getByTestId('viewer-updated')).toHaveText('刚刚更新');
   await expect(page).toHaveTitle('妈妈正在去 陈笃生医院 · 怎么去?');

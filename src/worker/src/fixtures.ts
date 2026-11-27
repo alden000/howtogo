@@ -10,6 +10,7 @@ import type { Env } from "./env";
 import { HttpError, json, rawJson } from "./http";
 import { normaliseBusArrival, normaliseLifts, normaliseTrainAlerts, type Place } from "./normalise";
 import type { RouteParams } from "./api";
+import { withPlate } from "@howtogo/shared/plate";
 
 export function fixtureMode(env: Env): boolean {
   return env.FIXTURE_MODE === "1";
@@ -75,7 +76,7 @@ export function fixtureSearch(q: string): Response {
   const needle = q.toLowerCase();
   const results = FIXTURE_PLACES.filter((p) =>
     [p.name, p.address, p.postal, ...p.aliases].some((s) => s.toLowerCase().includes(needle)),
-  ).map(({ aliases: _a, ...p }) => p);
+  ).map(({ aliases: _a, ...p }) => withPlate(p));
   return json({ results }, 200, HEADERS);
 }
 

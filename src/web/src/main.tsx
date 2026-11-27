@@ -13,9 +13,13 @@ import './styles/guide.css';
 import './styles/m34.css';
 import './styles/m5ui1.css'; // M5 UI-1
 import './styles/m5.css'; // M5 UI-2
+import './styles/ui.css'; // 2.0 shared components (frozen; docs/process/2.0-ui-contract.md)
+import './styles/home-search.css'; // 2.0 round A
+import './styles/routes-guide.css'; // 2.0 round B
+import './styles/help-settings.css'; // 2.0 round C
 import { render } from 'preact';
 import { effect, untracked } from '@preact/signals';
-import { App, Search } from './app';
+import { App, preloadFirstView, Search } from './app';
 import { createHttpApi } from './api/client';
 import { offlineAware, watchOnline } from './api/offline';
 import type { Api } from './api/types';
@@ -61,6 +65,7 @@ function firstVisit(): boolean {
 
 async function boot() {
   const first = (location.pathname === '/' || location.pathname === '/welcome') && firstVisit();
+  preloadFirstView(location.pathname, first);
   const q = new URLSearchParams(location.search);
   // Caregiver setup: keep the fragment key in memory before the router rewrites the URL (never stored, never sent).
   if (/^\/s\//.test(location.pathname) && /#k=/.test(location.hash)) (globalThis as { __setupKey?: string }).__setupKey = /#k=([A-Za-z0-9_-]+)/.exec(location.hash)![1];
@@ -143,12 +148,22 @@ async function boot() {
   if (mig.ran.length) log(`storage:migrated ${mig.from}->${mig.to}`);
   else if (mig.newer) log('storage:newer');
   const store = createStore();
-  // M5 L3: What's new once after updating to 1.0.0 (a fresh 1.0 install never sees it). Mock/demo QA hooks:
-  // `?whatsnew=1` forces the sheet, `?upd=1` shows the update bar (no service worker in tests).
-  initWhatsNew({ version: APP_VERSION, onboarded: !!store.settings.peek().onboarded, force: mock && q.get('whatsnew') === '1' });
+  // 2.0 L3 (AC 64): What's new 2.0 once after updating (never on a fresh install, never during a trip). Mock/demo QA
+  // hooks: `?whatsnew=1` forces the sheet, `?upd=1` shows the update bar (no service worker in tests).
+  initWhatsNew({
+    seen: store.settings.peek().whatsNewSeen,
+    onboarded: !!store.settings.peek().onboarded,
+    tripActive: !!store.trip.peek() && store.trip.peek()?.phase !== 'arrived',
+    setSeen: (v) => store.updateSettings({ whatsNewSeen: v }),
+    force: mock && q.get('whatsnew') === '1',
+  });
   if (mock && q.get('upd') === '1') updateReady.value = true;
   // 1.2.2: size the stage to the really visible area (dvh can run under the nav bar in an installed PWA).
   installViewportHeight();
+  // 2.0 (Lexend): only 600 is preloaded (AC 2). Start the 400 face at boot too: Lexend is the first font of --font,
+  // so once any 400 face is loaded it sets the line box of CJK-only 400 text as well. Loading it at a fixed moment
+  // keeps those heights stable (no late shift, deterministic screenshots) instead of whenever Latin 400 text appears.
+  void document.fonts?.load('400 1em Lexend', 'a').catch(() => {});
   // M5 AC 18: a failed lazy chunk → one clean reload (trip flushed first), never a loop.
   installChunkReload({ beforeReload: () => store.flushTrip() });
   // M5 AC 8: low-battery mode (Settings row + H5 chip come in the UI round).
@@ -251,7 +266,8 @@ async function boot() {
   );
   // M5 integration: H2 is out of the Home entry (AC 3) but is the next screen almost every time: fetch it now.
   // QA-58: on the first run it is several screens away: the 3 s idle preloadViews() below fetches it instead.
-  if (!first) void Search.preload().catch(() => {});
+  // QA-90: only from Home, and after the first paint (it must not compete with the first screen's own chunks).
+  if (!first && router.route.value.name === 'home') requestAnimationFrame(() => setTimeout(() => void Search.preload().catch(() => {}), 0));
 
   // Resume an unfinished trip after a reload / relaunch (OQ5): straight into H5, or the G4 stale sheet on H1.
   void runtime.resume().then((resumed) => {

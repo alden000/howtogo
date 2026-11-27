@@ -1,0 +1,150 @@
+/*
+ * 2.0 screen round B (Routes + Guidance: H3/H3a/H3b, H4j, H5–H12, map view, pocket).
+ * Owned by that round only (docs/process/2.0-ui-contract.md §5). Tokens only; build on the shared classes in ui.css,
+ * never restyle them here. Imported eagerly by main.tsx (inlined into index.html: watch the 30 KB CSS budget).
+ */
+.b-scr{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.b-routes{display:flex;flex-direction:column;gap:var(--s-3)}
+.b-title{font-size:1.45rem;line-height:1.2;font-weight:600;margin:0}
+.b-sub{margin:calc(-1 * var(--s-3)) 0 0}
+.b-from{justify-content:flex-start;text-align:left;align-self:flex-start;padding-inline:0;color:var(--c-ink-2);font-weight:400}
+.b-from svg.i{color:var(--c-ink)}
+.b-lead{margin:0 0 var(--s-4)}
+.b-block{display:block}
+.b-stack{display:flex;flex-direction:column;gap:var(--s-3)}
+.b-loadline{display:flex;gap:var(--s-3);align-items:center}
+.b-loadline .seal{width:56px;height:56px;flex:none}
+.b-loadline p{margin:0;font-weight:600}
+.b-skel{height:260px;border-radius:var(--r-xl);margin-top:var(--s-4)}
+/* route card (.way, §3.6) */
+.way{background:var(--c-surface);color:var(--c-ink);border-radius:var(--r-xl);box-shadow:var(--e-1);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-2)}
+.way.b-compact{padding:var(--s-5)}
+.b-dur{font-size:2rem;line-height:1;font-weight:600;margin:0}
+.b-compact .b-dur{font-size:1.6rem}
+.b-why,.b-fare{margin:0}
+.b-label{font-size:.9rem;font-weight:600;margin:0;color:var(--c-ink-2)}
+.b-drop,.b-fact,.b-access{display:flex;gap:var(--s-2);align-items:flex-start;margin:0}
+.arr-h3{display:inline-flex;gap:var(--s-2);align-items:flex-start}
+.arr-h3 .busno{vertical-align:baseline}
+.b-drop svg.i,.b-fact svg.i,.b-access svg.i{width:24px;height:24px;flex:none;margin-top:2px}
+.b-drop{background:var(--c-saffron-soft);color:var(--c-on-saffron-soft);border-radius:var(--r-m);padding:var(--s-2) var(--s-3);font-size:.95rem}
+.b-facts{display:flex;flex-direction:column;gap:var(--s-3)}
+.b-quiet{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.b-quiet .bt{padding:0 var(--s-3);font-size:calc(18px * var(--tc))}
+/* H3a / H3b preference radios */
+.b-h2{font-size:1.15rem;font-weight:600;margin:var(--s-4) 0 var(--s-2)}
+.b-radios{display:flex;flex-direction:column;gap:var(--s-2)}
+.b-radio{min-height:var(--tap);display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-4);border-radius:var(--r-l);background:var(--c-surface);box-shadow:inset 0 0 0 2px var(--c-line);color:var(--c-ink);font-size:1.05rem;font-weight:600;text-align:left;width:100%}
+.b-radio.on{box-shadow:inset 0 0 0 3px var(--c-primary)}
+.b-rmark{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--c-ink-2)}
+.b-radio.on .b-rmark{background:var(--c-primary);color:var(--c-on-primary);box-shadow:none}
+.b-rmark svg.i{width:18px;height:18px}
+/* H5 guidance: band, full-height card, quiet map row */
+.b-band{flex:none}
+.b-band .topbar{padding-bottom:var(--s-2)}
+.b-rows{display:flex;flex-direction:column;gap:var(--s-2);padding:0 var(--s-4)}
+.b-rows:empty{display:none}
+.b-rows>*{margin-bottom:var(--s-2)}
+.b-gscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--s-2);padding:0 var(--s-4) max(var(--s-2),env(safe-area-inset-bottom))}
+.b-gscroll>.stepfull{flex:1 0 auto;min-height:calc(100% - var(--tap) - var(--s-2))}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull .tripnote .tx>span{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull .tripnote b{font-size:.75rem}
+.b-botrow{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.b-botrow .bt{color:var(--c-ink);padding:0 var(--s-2)}
+.stepfull .tripnote{margin-bottom:0}
+.b-notes{display:flex;flex-direction:column;gap:var(--s-2)}
+.b-notes:empty{display:none}
+/* big text: notes go under the buttons so the step and 再说一遍 stay above the fold (§1.3) */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-notes{order:99}
+.b-arrline{display:flex;flex-direction:column;gap:var(--s-1)}
+.b-arrline .arrchip{margin-top:0}
+.b-svc{font-weight:600}
+.b-next{font-size:1.15rem;font-weight:600;margin:0}
+.b-tell,.b-seg{margin:0}
+/* M-4 ride stop list (prototype .stops): done ink-2 · current 6 px primary-soft halo · her stop saffron dot */
+.b-sl{list-style:none;margin:0;padding:var(--s-3) var(--s-4);background:var(--c-surface);color:var(--c-ink);border-radius:var(--r-l)}
+.b-sl li{display:flex;align-items:center;gap:var(--s-3);min-height:44px;position:relative;font-size:1rem;line-height:1.25}
+.b-sl li::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:4px;background:var(--c-line)}
+.b-sl li:first-child::before{top:50%}
+.b-sl li:last-child::before{bottom:50%}
+.b-sl li:only-child::before{display:none}
+.b-sl .d{width:30px;height:30px;border-radius:50%;background:var(--c-surface);box-shadow:inset 0 0 0 4px var(--c-line);position:relative;flex:none}
+.b-sl .past{color:var(--c-ink-2)}
+.b-sl .past .d{background:var(--c-line)}
+.b-sl .now{font-weight:600}
+.b-sl .now .d{background:var(--c-primary);box-shadow:0 0 0 6px var(--c-primary-soft)}
+.b-sl.est .now .d{background:var(--c-surface);box-shadow:inset 0 0 0 4px var(--c-primary);outline:3px dashed var(--c-primary);outline-offset:3px}
+.b-sl .dest .d{background:var(--sg-sun);box-shadow:0 0 0 3px var(--c-ink)}
+.b-sl .now.dest .d{box-shadow:0 0 0 3px var(--c-ink),0 0 0 9px var(--c-primary-soft)}
+.b-sl .cap{font-size:.85rem}
+.b-sl .kp{min-width:0}
+.b-jade{background:var(--c-jade);color:var(--c-on-jade);box-shadow:none}
+/* H6 / H6b: the step card turns saffron / ink */
+.b-alertin{flex:1;display:flex;flex-direction:column;gap:var(--s-4)}
+.b-bell{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--sg-ink);color:var(--sg-sun);animation:b-swing 1.4s ease-in-out infinite}
+.b-bell svg.i{width:36px;height:36px}
+.b-atitle{font-size:1.9rem;line-height:1.15;font-weight:600;margin:0}
+.b-ahero{font-size:1.25rem;font-weight:600;margin:0}
+.b-adesc{display:flex;flex-direction:column;gap:var(--s-3)}
+.b-signtext{font-size:1.15rem;font-weight:600;margin:0}
+.k-sun .b-ack{background:var(--sg-ink);color:var(--sg-sun)}
+.k-now .b-ack{background:var(--sg-sun);color:var(--sg-ink)}
+.k-now .see{color:var(--sg-sun)}
+/* H-3b: on the ink takeover the stop's sign card is saffron (frame H6b), never ink on ink */
+.k-now .signcard .plate{background:var(--sg-sun);color:var(--sg-ink);box-shadow:none}
+.k-now .signcard .sc{color:var(--sg-ink)}
+.k-now .signcard .svc span{background:var(--sg-paper);color:var(--sg-ink)}
+.k-now .signcard .svc span.me{background:var(--sg-ink);color:var(--sg-sun);box-shadow:none}
+.b-alert .b-ack{flex:none}
+@keyframes b-swing{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(6deg)}}
+:root.rm .b-bell{animation:none}
+/* M map view (full screen, over the stage) */
+.b-map{position:absolute;inset:0;z-index:30;background:var(--c-canvas);overflow:hidden}
+.b-mapcanvas,.b-mapcanvas .mapcanvas{position:absolute;inset:0}
+.b-overview .mapbox{position:absolute;inset:0;height:auto;margin:0;border-radius:0}
+.b-mapband{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;gap:var(--s-3);align-items:center;padding:calc(env(safe-area-inset-top) + var(--s-3)) var(--s-4) var(--s-3);background:var(--c-canvas);box-shadow:var(--e-1)}
+.b-mapinstr{flex:1;min-width:0;margin:0;font-size:1.05rem;font-weight:600;line-height:1.25}
+.b-mapclose{flex:none}
+.b-mapfollow{position:absolute;right:var(--s-4);bottom:calc(env(safe-area-inset-bottom) + var(--s-4));z-index:3}
+.b-map .attribhost{top:auto;bottom:calc(env(safe-area-inset-bottom) + var(--s-4));left:var(--s-4);max-width:calc(100% - 12rem)}
+/* H12 arrival */
+.b-arr :where(main).arrive{gap:var(--s-3)}
+.b-arr .b-seal{width:min(40vw,28vh);height:min(40vw,28vh);margin:0}
+.b-arrtitle{font-size:2.2rem;line-height:1.1;font-weight:600;margin:0}
+.b-arrplate{max-width:100%}
+.b-took,.b-well{margin:0}
+/* H-1: 告诉{fam}我到了 is a 2.0 .bt sec; a long label wraps inside the pill (never over it) */
+.b-arr .b-arrtell{flex:none;height:auto;white-space:normal;padding:var(--s-2) var(--s-5)}
+.b-well{font-size:1.25rem;font-weight:600}
+.b-nextcard{background:var(--c-surface);border-radius:var(--r-l);padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-2);text-align:left}
+/* G-all */
+.b-all .b-done .t{color:var(--c-ink-2)}
+.b-all .b-cur .t{background:var(--c-primary-soft);color:var(--c-on-primary-soft);box-shadow:0 0 0 6px var(--c-primary-soft);border-radius:var(--r-s)}
+.b-nowtag{display:block;font-size:.8rem}
+/* big text (>= 150 %) */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-title{font-size:1.1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .way{padding:var(--s-4);gap:var(--s-2)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-dur{font-size:1.5rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-routes{gap:var(--s-3)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-atitle{font-size:min(1.75rem,14vw);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+/* H-2c / H-3c: at big text the get-off sign card is one line (the stop name only, no pole) */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-alert .signcard :is(.sc,.svc,.pole){display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-alert .signcard .plate{padding:var(--s-2) var(--s-3)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-alert .b-alertin{gap:var(--s-3)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-alert .b-adesc{gap:var(--s-2)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-bell{width:48px;height:48px}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-bell svg.i{width:28px;height:28px}
+/* H-2d / H-3a: 知道了 sticky at the bottom of the scrolling card at big text (a card-coloured ring masks what scrolls under it) */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .k-sun .b-ack{position:sticky;bottom:var(--s-2);z-index:1;box-shadow:0 0 0 var(--s-2) var(--sg-sun)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .k-now .b-ack{position:sticky;bottom:var(--s-4);z-index:1;box-shadow:0 0 0 var(--s-4) var(--sg-ink)}
+/* H-4: at big text the wait-bus pole card is the stop name + her chip (no stop code) */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull[data-kind=wait-bus] .signcard .sc{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-ahero,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-next{font-size:.95rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-arrtitle{font-size:1.6rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-arr .b-seal{width:16vh;height:16vh}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-well{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-arrline .arrchip b.big{font-size:1.1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-arrline .arrchip{padding:var(--s-2) var(--s-3)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-arrline :is(.fresh,.second,.loadtags){display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-mapinstr{font-size:.8rem}

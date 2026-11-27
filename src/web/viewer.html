@@ -13,8 +13,8 @@
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <meta name="theme-color" content="#FBF5EC" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#14110E" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F6F2EA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161412" media="(prefers-color-scheme: dark)" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -31,7 +31,7 @@
     </svg>
     <header class="hdr">
       <svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#9A3412"/><g fill="none" stroke="#FBF5EC" stroke-linecap="round" stroke-linejoin="round" stroke-width="64"><path d="M256 64V192M192 96H320M96 192H416M256 288L160 416H288"/></g><circle cx="384" cy="408" r="48" fill="#FFD23F"/></svg>
-      <span class="name">怎么去?</span><span class="grow"></span>
+      <span class="name">怎么去?</span><span class="grow"></span><span id="upd"></span>
       <button class="langbtn" id="lang" type="button" lang="en" aria-label="Switch to English" data-testid="viewer-lang">English</button>
     </header>
     <main class="layout nomap" id="app" data-testid="viewer" data-state="loading" aria-busy="true">
@@ -40,6 +40,8 @@
         <div class="card"><div class="skel" style="height:2.4rem"></div><div class="skel" style="height:3rem;margin-top:14px"></div></div>
         <div class="note" style="margin-top:12px" role="status"><b>正在打开… / Opening…</b></div>
       </div>
+      <div class="callarea" id="call"></div>
+      <button class="maptoggle" id="maptoggle" type="button" hidden aria-controls="maparea" aria-expanded="false" data-testid="viewer-maptoggle"></button>
       <div class="maparea" id="maparea" hidden>
         <div class="map">
           <div class="mapcanvas" id="mapimg" role="img" aria-label=""><div class="mapcanvas" id="mapcanvas" aria-hidden="true"></div></div>
@@ -47,7 +49,7 @@
           <div class="attrib" id="attrib"></div>
         </div>
       </div>
-      <div class="restarea rest" id="rest"><div id="upd"></div><div id="call"></div><div id="foot"></div></div>
+      <div class="restarea" id="foot"></div>
     </main>
     <div class="sr" aria-live="polite" id="live"></div>
     <div class="sr" aria-live="assertive" id="live2"></div>

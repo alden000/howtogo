@@ -14,7 +14,7 @@ import { readJSON, writeJSON, type KV } from './storage';
 
 export const SCHEMA_KEY = 'schema';
 /** Bump with a new step below; never edit a released step. */
-export const CURRENT_SCHEMA = 1;
+export const CURRENT_SCHEMA = 2;
 
 /** localStorage keys (all prefixed `howtogo.`). Values never leave the phone except the share/setup flows. */
 export const STORAGE_KEYS = {
@@ -78,6 +78,34 @@ export const MIGRATIONS: Migration[] = [
       // the active trip: keep it whole when it has the fields resume needs; a corrupt one cannot resume anyway.
       const trip = readJSON<unknown>(kv, 'trip.v1', null);
       if (kv.get('trip.v1') !== null && !(obj(trip) && obj(trip.guidance) && obj(trip.itinerary) && typeof trip.id === 'string')) kv.remove('trip.v1');
+    },
+  },
+  {
+    /**
+     * 2.0 (M7 AC 62): additive only. New optional fields `places.*.zh`, `recents.v2[].zh`, `trip.v1.signs`,
+     * `settings.searchMode`, `settings.whatsNewSeen`; nothing renamed, nothing removed, so a 1.3 build reading
+     * schema-2 data (`newer:true`) runs unchanged. Kept as they are: every 1.3 setting (incl. `small` 85 % text,
+     * `fewest_transfers`, lang), Home with or without postal, labels, recents.v2, family.v1, prefs.m34, the active
+     * trip.v1 with its share id/owner token, helpshare.v1, whatsnew.v1.
+     *  - fresh install (nothing stored yet: no settings, places, recents, trip or contacts): `whatsNewSeen = "2.0"` (AC 64: never on a fresh install);
+     *  - upgrade: `whatsNewSeen` left unset → What's new 2.0 once;
+     *  - a saved place without a usable label gets its name as the label (the 2.0 Home rows show the label).
+     */
+    to: 2,
+    name: 'v2-additive',
+    run(kv) {
+      const settings = readJSON<unknown>(kv, 'settings', null);
+      const fresh = ['settings', 'places', 'recents.v2', 'trip.v1', 'family.v1'].every((k) => kv.get(k) === null);
+      if (fresh) writeJSON(kv, 'settings', { whatsNewSeen: '2.0' });
+      else if (obj(settings) && settings.whatsNewSeen !== undefined && typeof settings.whatsNewSeen !== 'string') {
+        const { whatsNewSeen: _w, ...rest } = settings;
+        writeJSON(kv, 'settings', rest);
+      }
+      const places = readJSON<unknown>(kv, 'places', null);
+      if (obj(places) && Array.isArray(places.others)) {
+        const others = places.others.map((o) => (obj(o) && (typeof o.label !== 'string' || !o.label.trim()) && typeof o.name === 'string' ? { ...o, label: o.name.slice(0, 20) } : o));
+        if (others.some((o, i) => o !== (places.others as unknown[])[i])) writeJSON(kv, 'places', { ...places, others });
+      }
     },
   },
 ];

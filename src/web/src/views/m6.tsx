@@ -28,7 +28,13 @@ function useL(): L {
 
 // ------------------------------------------------------------------ pictures (6h shared rules, 6f.4)
 
-const PICS = import.meta.glob('../assets/m6/*.svg', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
+// 2.0 integration: the pictures are emitted as .svg files (precached by the SW like any shell file) and fetched as
+// text when shown, not compiled into ~40 KB gz of JS string modules (M7 AC 66 app-JS budget; vite.config.ts never
+// inlines them). Still injected inline so they follow the theme's CSS variables.
+const URLS = import.meta.glob('../assets/m6/*.svg', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
+const PICS: Record<string, () => Promise<string>> = Object.fromEntries(
+  Object.entries(URLS).map(([k, u]) => [k, () => fetch(u).then((r) => (r.ok ? r.text() : ''))]),
+);
 const picCache = new Map<string, string>();
 
 /** Drawn step picture, inline so it follows dark mode; `aria-hidden` (the text carries the meaning). */

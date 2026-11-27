@@ -106,35 +106,6 @@ test('QA-72: an estate added to My places asks Which block? first; the label sta
   expect((await stored(page)).others[0]).toMatchObject({ label: 'Admiralty Grove', postal: '731676', address: BLK_A.address });
 });
 
-test('QA-73: Home from "use where I am now" shows the full address + postal; "Not right? Pick another" lists blocks', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('howtogo.settings', JSON.stringify({ onboarded: false, lang: 'zh' })));
-  await boot(page);
-  await page.goto('/welcome?p=3');
-  await page.getByTestId('fr-home-here').click();
-  const card = page.getByTestId('home-confirm');
-  await expect(card).toContainText('Admiralty Grove');
-  await expect(page.getByTestId('home-confirm-addr')).toContainText('676A Woodlands Drive 71');
-  await expect(page.getByTestId('home-confirm-addr')).toContainText('Singapore 731676');
-  await expect(page.getByTestId('home-no')).toHaveText('不对？换一个');
-  await page.getByTestId('home-no').click();
-  await page.getByTestId('home-block-1').click();
-  await expect(page.getByTestId('home-confirm-addr')).toContainText('Singapore 732676');
-  await page.getByTestId('home-yes').click();
-  expect((await stored(page)).home).toMatchObject({ name: 'Admiralty Grove', postal: '732676', address: BLK_B.address });
-});
-
-test('QA-72: H10 back-fills a saved Home without a postal code and caches it', async ({ page }) => {
-  const calls = await boot(page, { places: { home: { ...ESTATE, address: undefined, postal: undefined }, others: [] } });
-  await page.getByTestId('nav-help').click();
-  await page.getByTestId('help-driver').click();
-  const card = page.getByTestId('driver-card');
-  await expect(card).toContainText('Admiralty Grove');
-  await expect(card).toContainText('676A Woodlands Drive 71');
-  await expect(card.locator('.postal')).toContainText('731676');
-  expect(calls.some((c) => c.startsWith('/api/revgeocode?') && !c.includes('blocks=1'))).toBe(true);
-  await expect.poll(async () => (await stored(page)).home.postal).toBe('731676');
-});
-
 test('QA-72: one-time Home nudge for a Home without a postal code', async ({ page }) => {
   await boot(page, { nudge: true, places: { home: { ...ESTATE, address: undefined, postal: undefined }, others: [] } });
   const nudge = page.getByTestId('home-nudge');
@@ -152,3 +123,5 @@ test('QA-72: one-time Home nudge for a Home without a postal code', async ({ pag
   await expect(page.getByTestId('home-nudge')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('howtogo.homeNudge.v1'))).toBe('1');
 });
+// 2.0 integration: QA-73 (1.x Settings Home sheet) and QA-72 H10 back-fill (1.x driver tabs) are retired with those
+// screens; c20-screens and the QA v20 suite cover the 2.0 S-me and H10.

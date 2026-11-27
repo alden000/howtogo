@@ -1,0 +1,226 @@
+/*
+ * 2.0 shared components (STYLE-GUIDE v2.0 §1.2–§3; values from creative/redesign/v2/prototype/index.html).
+ * Owned by the foundation round and FROZEN for the screen rounds (docs/process/2.0-ui-contract.md): screen CSS goes in
+ * each round's own file. Tokens only. Class roots are new names so the 1.x screens keep working until rebuilt:
+ *   .bt (buttons)  .topbar .helpbtn .endbtn .roundb  .dock (shared with 1.x)  .lrow .disc  .pl .codes .code .busno .lt
+ *   .signcard (.pole .plate .exitbox)  .stepfull (.k-*)  .tl/.tlwrap  .answer  .hb  .bnr  .compass
+ * Big-text layout (>= 150 %) is the block at the end. Utilities: .kp .nb .x-big .only-big .not-big .sr-big .spacer.
+ */
+
+/* ---------- utilities (§1.2 typesetting, §1.3 big-text) ---------- */
+.kp{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.nb{white-space:nowrap}
+.only-big{display:none}
+.spacer{flex:1}
+.cap{color:var(--c-ink-2);font-size:.9rem}
+.see{font-size:.9rem;font-weight:600;margin:0}
+
+/* ---------- buttons (§3.12) ---------- */
+.bt{min-height:var(--tap);min-width:var(--tap);display:flex;align-items:center;justify-content:center;gap:.45em;border-radius:var(--r-pill);padding:0 var(--s-5);font-weight:600;font-size:calc(20px * var(--tc));line-height:1.2;width:100%;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.bt svg.i{width:1.2em;height:1.2em}
+.bt:active{transform:scale(.98)}
+.bt.hero{min-height:var(--tap-hero);font-size:1.15rem;border-radius:var(--r-l)}
+.bt.primary{background:var(--c-primary);color:var(--c-on-primary)}
+.bt.jade{background:var(--c-jade);color:var(--c-on-jade)}
+.bt.ink{background:var(--c-ink);color:var(--c-ink-inv)}
+.bt.sec{background:var(--c-surface);color:var(--c-ink);box-shadow:inset 0 0 0 2px var(--c-line)}
+.bt.quiet{background:transparent;color:var(--c-ink)}
+.bt.again{background:var(--c-surface);color:var(--c-ink);box-shadow:var(--e-1)}
+.bt.danger{background:var(--c-danger);color:var(--c-on-danger)}
+.bt.inline{width:auto}
+.bt[aria-disabled=true]{cursor:default}
+.bt .btl{display:flex;flex-direction:column;align-items:center;min-width:0}
+.bt .why{font-size:.8em;font-weight:400}
+
+/* ---------- top bar (§3.12, frames §4.0) ---------- */
+.topbar{display:flex;align-items:center;gap:var(--s-2);justify-content:space-between;flex-wrap:wrap;flex:none;padding:calc(env(safe-area-inset-top) + var(--s-3)) var(--s-5) var(--s-2)}
+.topbar .r{display:flex;gap:var(--s-2);margin-left:auto;align-items:center}
+.backpill{padding:0 var(--s-4) 0 var(--s-3)}
+.helpbtn{background:var(--c-ink);color:var(--c-ink-inv);border-radius:var(--r-pill);min-height:var(--tap);min-width:var(--tap);padding:0 var(--s-5);font-weight:600;font-size:calc(21px * var(--tc));display:inline-flex;align-items:center;justify-content:center;gap:.35em}
+.helpbtn svg.i{width:1.2em;height:1.2em}
+.endbtn{min-height:var(--tap);min-width:var(--tap);padding:0 var(--s-3);font-weight:600;font-size:calc(19px * var(--tc));color:var(--c-ink-2)}
+.roundb{width:var(--tap);height:var(--tap);border-radius:50%;display:grid;place-items:center;background:var(--c-surface);color:var(--c-ink);box-shadow:inset 0 0 0 2px var(--c-line);flex:none}
+.roundb svg.i{width:26px;height:26px}
+
+/* ---------- dock (§3.11): flex child of .screen, inside --app-h (1.2.2) ---------- */
+.dock{border-top:1px solid var(--c-line)}
+.dock.stack{flex-direction:column}
+.dock.stack>*{flex:none}
+
+/* ---------- rows + discs (§3.12) ---------- */
+.disc{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--c-primary-soft);color:var(--c-on-primary-soft)}
+.disc svg.i{width:28px;height:28px}
+.disc.big{width:64px;height:64px}
+.disc.big svg.i{width:34px;height:34px}
+.disc.jade{background:var(--c-jade-soft);color:var(--c-on-jade-soft)}
+.disc.sun{background:var(--c-saffron-soft);color:var(--c-on-saffron-soft)}
+.disc.sky{background:var(--c-ride);color:var(--c-on-ride)}
+.disc.quiet{background:var(--c-surface-2);color:var(--c-ink)}
+.lrow{display:flex;align-items:center;gap:var(--s-4);width:100%;min-height:var(--tap-hero);background:var(--c-surface);color:var(--c-ink);border-radius:var(--r-l);box-shadow:var(--e-1);padding:var(--s-3) var(--s-5);text-align:left}
+.lrow .nm{flex:1;min-width:0}
+.lrow .n{display:block;font-size:1.15rem;line-height:1.25;font-weight:600}
+.lrow .sub{display:block;font-size:.9rem;color:var(--c-ink-2);text-wrap:balance}
+.lrow .chev{color:var(--c-ink-2)}
+
+/* ---------- place plate (§3.1) ---------- */
+.pl{display:flex;flex-direction:column;min-width:0;margin:0;font-weight:400}
+.pl .z{font-size:1.25rem;font-weight:600;line-height:1.15;color:inherit}
+.pl .e{font-size:.95rem;font-weight:600;line-height:1.2;color:var(--c-ink-2);margin-top:2px}
+.codes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.code{display:inline-flex;align-items:center;font-size:.8rem;font-weight:600;letter-spacing:.04em;line-height:1.3;border:2px solid var(--c-ink-2);border-radius:var(--r-xs);padding:0 .4em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pl.pl-answer .z{font-size:1.9rem}
+.pl.pl-answer .e{font-size:1.15rem;color:var(--c-ink)}
+.pl.pl-answer .code,.pl.pl-answer .lt{font-size:1rem}
+.pl.title .z{font-size:1.45rem;line-height:1.2}
+.pl.title .e{font-size:.9rem;font-weight:400}
+.pl.sun{background:var(--sg-sun);color:var(--sg-ink);border-radius:var(--r-sign);padding:var(--s-3) var(--s-4);box-shadow:inset 0 0 0 4px var(--sg-sun),inset 0 0 0 6px var(--sg-ink)}
+.pl.sun .e{color:var(--sg-ink)}
+.busno{display:inline-block;background:var(--c-ink);color:var(--c-ink-inv);border-radius:var(--r-s);padding:0 .35em;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lt{display:inline-flex;align-items:stretch;background:var(--c-surface);color:var(--c-ink);box-shadow:inset 0 0 0 2px var(--c-line);border-radius:var(--r-xs);overflow:hidden;font-weight:600;white-space:nowrap;vertical-align:baseline}
+.lt i{width:10px;flex:none}
+.lt span{padding:0 .35em}
+
+/* ---------- sign cards (§3.2): fixed colours ---------- */
+.signcard{display:flex;gap:var(--s-4);align-items:stretch}
+.signcard .pole{width:10px;border-radius:5px;background:currentColor;opacity:.55;flex:none}
+.signcard .plate{flex:1;min-width:0;background:var(--sg-ink);color:var(--sg-paper);border-radius:var(--r-sign);padding:var(--s-3) var(--s-4);display:flex;flex-direction:column;gap:6px}
+:root[data-theme="dark"] .signcard .plate{box-shadow:inset 0 0 0 3px var(--sg-rule)}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"] .signcard .plate{box-shadow:inset 0 0 0 3px var(--sg-rule)}}
+.signcard .sn{font-size:1.15rem;font-weight:600;line-height:1.2;display:flex;gap:.4em;align-items:center;overflow-wrap:anywhere}
+.signcard .sc{font-size:.9rem;color:var(--sg-sub);font-variant-numeric:tabular-nums}
+.signcard .svc{display:flex;gap:6px;flex-wrap:wrap}
+.signcard .svc span{background:var(--sg-paper);color:var(--sg-ink);border-radius:8px;padding:0 .4em;font-weight:600;font-size:1rem;font-variant-numeric:tabular-nums}
+.signcard .svc span.me{background:var(--sg-sun);box-shadow:0 0 0 3px var(--sg-sun)}
+.signcard .plate .lt{background:var(--sg-paper);color:var(--sg-ink);box-shadow:none}
+.signcard .plate .lt.lit{box-shadow:0 0 0 3px var(--sg-sun)}
+.signcard .tw{font-size:1.05rem;font-weight:600;line-height:1.3}
+.signcard .tw u{text-decoration:none;box-shadow:inset 0 -4px 0 var(--sg-sun)}
+.signcard .chg{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;font-size:1.05rem;font-weight:600}
+.signcard.exit{align-items:center}
+.signcard .exitbox{min-width:64px;min-height:64px;padding:0 .3em;border-radius:var(--r-xs);background:var(--sg-sun);color:var(--sg-ink);display:grid;place-items:center;font-size:2.3rem;font-weight:600;line-height:1;flex:none;box-shadow:inset 0 0 0 2px var(--sg-ink)}
+.signcard.exit .plate{background:var(--sg-paper);color:var(--sg-ink);box-shadow:inset 0 0 0 2px var(--sg-ink)}
+.signcard.dest{display:block}
+
+/* ---------- step card (§3.3) ---------- */
+.stepfull{flex:1;min-height:0;border-radius:var(--r-xl);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-4);transition:background-color var(--d-slow) var(--ease-out)}
+.k-walk{background:var(--c-walk);color:var(--c-on-walk)}
+.k-wait{background:var(--c-primary-soft);color:var(--c-on-primary-soft)}
+.k-ride{background:var(--c-ride);color:var(--c-on-ride)}
+.k-sun{background:var(--sg-sun);color:var(--sg-ink)}
+.k-now{background:var(--sg-ink);color:var(--sg-sun);box-shadow:inset 0 0 0 10px var(--sg-sun)}
+.stepfull .stepno{font-size:.9rem;font-weight:600;margin:0;text-align:left;align-self:flex-start;min-height:var(--tap);display:flex;align-items:center}
+.stepfull p.stepno{min-height:0}
+.stepfull .stepno{gap:.3em;padding:0;color:inherit}
+.stepfull .stepno svg.i{width:1em;height:1em}
+.signcard .sl{display:inline-flex}
+.stepfull .instrrow{display:flex;gap:var(--s-3);align-items:flex-start}
+.stepfull .instr{flex:1;min-width:0;font-size:1.6rem;line-height:1.2;font-weight:600;margin:0}
+.stepfull .far{font-size:1.15rem;font-weight:600;margin:0}
+.stepfull .bignum{font-size:2.3rem;line-height:1;font-weight:600;margin:0}
+.stepfull .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.stepfull .two.three{grid-template-columns:1fr 1fr}
+.stepfull .two.three>.quiet{grid-column:1/-1}
+.k-sun .bt.sec,.k-now .bt.sec{background:var(--sg-paper);color:var(--sg-ink);box-shadow:none}
+.k-sun .bt.again,.k-now .bt.again{background:var(--sg-paper);color:var(--sg-ink)}
+.k-sun .bt.quiet{color:var(--sg-ink)}
+.k-now .bt.quiet{color:var(--sg-sun)}
+
+/* ---------- route timeline (§3.6) ---------- */
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:flex;gap:var(--s-4);align-items:flex-start;position:relative;padding-bottom:var(--s-4)}
+.tl li:last-child{padding-bottom:0}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:4px;border-radius:2px;background:var(--c-line)}
+.tl .td{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center}
+.tl .td svg.i{width:26px;height:26px}
+.tl .w .td{background:var(--c-walk);color:var(--c-on-walk)}
+.tl .r .td{background:var(--c-ride);color:var(--c-on-ride)}
+.tl .t{font-size:1.1rem;line-height:1.35;padding-top:6px;min-width:0}
+
+/* ---------- answer card (§3.5) ---------- */
+.answer{flex:1;background:var(--c-surface);color:var(--c-ink);border-radius:var(--r-xl);box-shadow:var(--e-1);padding:var(--s-6);display:flex;flex-direction:column;justify-content:center;gap:var(--s-3)}
+.count{font-size:.9rem;color:var(--c-ink-2);text-align:center;margin:0}
+.bt.count{color:var(--c-ink);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- help buttons (§3.7) ---------- */
+.hblist{display:flex;flex-direction:column;gap:var(--s-3)}
+.hb{min-height:var(--tap-hero);border-radius:var(--r-l);display:flex;align-items:center;gap:var(--s-4);padding:var(--s-3) var(--s-5);font-size:1.15rem;font-weight:600;text-align:left;width:100%;color:var(--c-ink)}
+.hb .hbl{flex:1;min-width:0}
+.hb .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.16);color:inherit}
+.hb .ic svg.i{width:28px;height:28px}
+.hb.call{background:var(--c-jade);color:var(--c-on-jade);min-height:var(--tap-call)}
+.hb.plain{background:var(--c-surface);box-shadow:var(--e-1)}
+.hb.plain .ic{background:var(--c-primary-soft);color:var(--c-on-primary-soft)}
+.hb.more{min-height:var(--tap);background:transparent;font-size:calc(20px * var(--tc))}
+.hb.e995{min-height:var(--tap);color:var(--c-danger);box-shadow:inset 0 0 0 2px var(--c-danger);background:transparent;justify-content:center;text-align:center;font-size:calc(20px * var(--tc))}
+
+/* ---------- sheet (§3.11): restyles the shared .sheet shell ---------- */
+.sheet{padding:var(--s-5) var(--s-5) calc(env(safe-area-inset-bottom) + var(--s-6))}
+.sheethead h2{font-size:1.45rem;line-height:1.2;font-weight:600;text-wrap:balance}
+.sheetwrap.inline{position:relative;inset:auto;min-height:0}
+.sheetwrap.inline .scrim{position:absolute}
+
+/* ---------- banner (§3.9): one sentence ---------- */
+.bnr{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);background:var(--c-surface);color:var(--c-ink);border-left:8px solid var(--c-saffron);border-radius:var(--r-m);padding:var(--s-3) var(--s-4)}
+.bnr>svg.i{width:28px;height:28px;flex:none}
+.bnr .bx{flex:1 1 8rem;min-width:0;margin:0;font-size:1rem}
+.bnr .bx b{font-weight:600}
+.bnr .x{margin:-4px -8px -4px 0}
+.bnr .bact{flex-basis:100%;justify-content:flex-start;padding:0;color:var(--c-ink);text-decoration:underline;text-underline-offset:3px}
+.bnr.upd,.bnr.ok{border-left-color:var(--c-jade)}
+.bnr.sample{background:var(--c-saffron-soft);color:var(--c-on-saffron-soft);border-left-color:var(--c-saffron)}
+.bnr.sample .bact{color:var(--c-on-saffron-soft)}
+
+/* ---------- heading disc (G-walk) ---------- */
+.compass{width:var(--tap);height:var(--tap);border-radius:50%;flex:none;display:grid;place-items:center;background:var(--c-surface);color:var(--c-ink);box-shadow:inset 0 0 0 2px var(--c-line)}
+.compass svg{width:34px;height:34px;fill:var(--c-primary);transition:transform var(--d-base) var(--ease-out)}
+
+/* ---------- reduce motion (§2.1) ---------- */
+:root.rm .stepfull,:root.rm .compass svg{transition:none}
+
+/* ===================== Big-text layout (--ts >= 1.5, §1.3) ===================== */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .x-big{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .not-big{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .only-big{display:inline}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .sr-big{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .cap,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .count,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .see{font-size:.8rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .bt.hero{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .bt.hero svg.i{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .lrow{padding:var(--s-2) var(--s-4)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .lrow .n{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .lrow .disc,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .lrow .chev{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl .z{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl .e{font-size:.8rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .code{font-size:.7rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .code.area{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.pl-answer .z{font-size:1.2rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.pl-answer .e{font-size:.9rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.pl-answer .code{font-size:.75rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .pl.title .z{font-size:1.1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .signcard .sn{font-size:.8rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .signcard .sn svg.i{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .signcard .sc{font-size:.75rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .signcard .tw,
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .signcard .chg{font-size:.7rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .signcard .svc span{font-size:.75rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .signcard .exitbox{font-size:1.4rem;min-width:56px;min-height:56px}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull{gap:var(--s-2);padding:var(--s-4)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull .stepno{font-size:.75rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull .instr{font-size:1.2rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull .far{font-size:.95rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull .bignum{font-size:1.4rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .stepfull .two{grid-template-columns:1fr}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .tl .t{font-size:.9rem;padding-top:2px}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .tl .td{width:40px;height:40px}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .tl li{padding-bottom:var(--s-2)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .tl li:not(:last-child)::before{left:18px;top:40px}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .answer{padding:var(--s-4);gap:var(--s-2)}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .answer .disc{display:none}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .hb{font-size:1rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .hb .ic{display:none}
+/* 2.0 fix round QA-89: at big-text a sheet title is never smaller than the body (1rem = 22 px × --ts), and it stops
+   growing there (1.45rem at 100–125 %), so H9 still fits 360 × 740 at 200 %. Shared by every SheetFrame. */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .sheethead h2{font-size:1rem;line-height:1.2}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .bnr .bx{font-size:.9rem}

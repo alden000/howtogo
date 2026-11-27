@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 怎么去? release gate (M1–M4). One command, terse output, PASS/FAIL summary. Logs: qa/.out/logs/.
+# 怎么去? release gate (M1–M7). One command, terse output, PASS/FAIL summary. Logs: qa/.out/logs/.
 #   qa/gate.sh            full gate
-#   SKIP=lighthouse,qa-e2e qa/gate.sh   skip steps by name (reported as SKIP, gate cannot PASS)
+#   SKIP=lighthouse,regression qa/gate.sh   skip steps by name (reported as SKIP, gate cannot PASS)
 # Read-only for src/: builds go to qa/.out/dist (A) and qa/.out/dist-b (B, for the SW update test);
 # Playwright never updates snapshots (updateSnapshots: 'none').
 set -uo pipefail
@@ -10,8 +10,8 @@ wpwd() { pwd -W 2>/dev/null || pwd; }
 QA="$(cd "$(dirname "$0")" && wpwd)"; ROOT="$(cd "$QA/.." && wpwd)"; WEB="$ROOT/src/web"
 LOG="$QA/.out/logs"; mkdir -p "$LOG"
 # No orphans: after every step and on exit (incl. Ctrl-C), kill whatever still listens on the QA-owned
-# ports (4183 dev-e2e, 4184 qa-e2e, 4186 lighthouse, 18797 qa worker = wrangler/workerd).
-QA_PORTS="4183 4184 4186 18797"
+# ports (4183 dev-e2e, 4184 regression, 4186 lighthouse, 4187 v20-e2e, 18797 qa worker = wrangler/workerd).
+QA_PORTS="4183 4184 4186 4187 18797"
 freeports() { bash "$QA/scripts/free-ports.sh" $QA_PORTS; }
 trap 'freeports >/dev/null' EXIT
 VER=$(node -p "require('$WEB/package.json').version")
@@ -47,6 +47,10 @@ step static-pwa 'grep -E "static-pwa (ok|FAIL)" -A3 | head -4' node "$QA/scripts
 # M2 AC 37: device APIs only via the Platform adapter (D-4).
 step platform-api 'tail -3' node "$QA/scripts/platform-grep.mjs"
 step secrets 'tail -n +1 | head -3' node "$QA/scripts/secret-scan.mjs" "$QA/.out/dist"
+# M7 2.0: static source/build checks (AC 1 hex, AC 3 weights, AC 2 Lexend, AC 66 budgets + lazy chunks).
+step v20-static 'grep -E "^v20-static|^FAIL" | head -3' node "$QA/scripts/v20-static.mjs" "$QA/.out/dist"
+# M7 AC 63: the released 1.3.0 build for the two-build upgrade/downgrade test (cached in qa/.out/dist-13).
+step v13-build 'tail -1' bash "$QA/scripts/build-v13.sh"
 # Visual baselines are Linux-recorded (Director 2026-11-18): on Windows (Git Bash) with Docker running, the
 # dev suite runs inside the Playwright Linux image (qa/scripts/dev-e2e-docker.sh); otherwise on the host.
 deve2e() {
@@ -57,8 +61,14 @@ deve2e() {
   (cd "$WEB" && npx playwright test -c "$QA/playwright.dev.config.mjs")
 }
 step dev-e2e "grep -E '^(dev-e2e|dev-e2e-docker:| +[0-9]+ (passed|failed|flaky|skipped))' | sed 's/mcr.microsoft.com.playwright://'" deve2e
-step qa-e2e "grep -E '^ +[0-9]+ (passed|failed|flaky|skipped)'" bash -c "cd '$QA' && npx playwright test"
 # QA-20: Lighthouse judges the median of 3 runs per URL (LH_RUNS overrides).
+# M7 2.0 suite (qa/tests/v20): one test per browser-testable AC, parity table, Back, migration, big text, scans,
+# the Creative-review Highs (highs.spec.ts) and the ported 1.x regressions that need no Worker.
+step v20-e2e "grep -E '^ +[0-9]+ (passed|failed|flaky|skipped)'" bash -c "cd '$QA' && npx playwright test -c playwright.v20.config.ts"
+# QA-88: the 1.x qa-e2e suite is retired. The regression checks still relevant (M2 runtime timing, M3 data/alerts,
+# M4 share/viewer protocol, M5 SW/offline/privacy, PWA) were ported to qa/tests/v20/regression-*.spec.ts:
+# m2, m3 and pwa run inside v20-e2e; m4 and m5 need the real Worker (wrangler dev --local) and run here.
+step regression "grep -E '^ +[0-9]+ (passed|failed|flaky|skipped)'" bash -c "cd '$QA' && npx playwright test -c playwright.config.ts"
 step lighthouse 'grep -E "^lighthouse"' "$QA/scripts/lighthouse.sh"
 step artifact 'grep artifact' "$QA/scripts/artifact.sh" "$QA/.out/dist" "$VER"
 

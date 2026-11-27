@@ -7,7 +7,6 @@ import type { TextSize } from '../state/store';
 // M5 UI-1
 export const M5UI1_ZH = {
   // 6f.11 text size 较小 85%
-  size_85: '较小',
   sz_sr_85: '较小，85%',
   sz_sr_100: '标准，100%',
   sz_sr_125: '大，125%',
@@ -21,7 +20,6 @@ type Shape = Record<keyof typeof M5UI1_ZH, string>;
 
 // M5 UI-1
 export const M5UI1_EN: Shape = {
-  size_85: 'Smaller',
   sz_sr_85: 'Smaller, 85%',
   sz_sr_100: 'Standard, 100%',
   sz_sr_125: 'Large, 125%',

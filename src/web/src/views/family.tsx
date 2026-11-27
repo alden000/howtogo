@@ -5,7 +5,8 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Place } from '@howtogo/shared';
-import { Header } from '../app';
+import { TopBar } from '../ui/topbar';
+import { PhoneRows } from './Settings';
 import { useServices, useT } from '../context';
 import type { UiKey } from '../i18n/ui';
 import { log } from '../log';
@@ -21,13 +22,24 @@ import { announce, Icon, Sheet, showToast, Wordmark } from '../ui/kit';
 import { applySetup, openSetup, parseSetupLink, replaces, sealSetup, undoSetup, type SetupData, type Snapshot } from '../setup/setup';
 import { openExternal } from './shareUtil';
 
-// ---------------------------------------------------------------- P3
+/** 2.0 bar (‹ 返回 · 帮忙) + the screen title, for the in-app family / setup screens (P3, P4, P5a/b). */
+function Header({ title }: { title: string }) {
+  const { router, store } = useServices();
+  return (
+    <>
+      <TopBar lang={store.settings.value.lang} onBack={() => router.back()} onHelp={() => router.openSheet('help')} />
+      <h1 class="c-title c-ftitle">{title}</h1>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- P3 (= 2.0 S-family)
 export function FamilyList() {
   const { router } = useServices();
   const t = useT();
   const list = family.contacts.value;
   return (
-    <main class="scroll" data-testid="contacts">
+    <main class="scroll c-fam" data-testid="contacts" data-screen="S-family">
       <Header title={t('fam_title')} />
       <div class="pane">
         <p class="t-body">{t('fam_lead')}</p>
@@ -67,6 +79,7 @@ export function FamilyList() {
           <Icon name="lock" />
           {t('fam_lock')}
         </p>
+        <PhoneRows />
       </div>
     </main>
   );

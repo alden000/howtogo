@@ -1,4 +1,6 @@
-// QA suite (qa/tests) against the release build (qa/.out/dist) served by `vite preview`.
+// QA-88: the 1.x suite is retired. This config now runs only the ported regression checks that need the real
+// Worker (qa/tests/v20/regression-m4|m5.spec.ts) against the release build (qa/.out/dist) served by `vite preview`.
+// Everything else in qa/tests/v20 (incl. regression-m2|m3) runs under playwright.v20.config.ts.
 import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.QA_PORT ?? 4184);
 // M4 two-browser tests: the real Worker under `wrangler dev --local --env test` (local workerd + Durable
@@ -7,12 +9,13 @@ const PORT = Number(process.env.QA_PORT ?? 4184);
 export const QA_WORKER_PORT = Number(process.env.QA_WORKER_PORT ?? 18797);
 export const QA_SHARE_TTL_S = Number(process.env.QA_SHARE_TTL_S ?? 40);
 export default defineConfig({
-  testDir: 'tests',
-  outputDir: '.out/qa-results',
+  testDir: 'tests/v20',
+  testMatch: /regression-m[45]\.spec\.ts$/,
+  outputDir: '.out/reg-results',
   timeout: 45_000,
   fullyParallel: true,
   workers: 4,
-  reporter: [['line'], ['json', { outputFile: '.out/qa-results.json' }]],
+  reporter: [['line'], ['json', { outputFile: '.out/reg-results.json' }]],
   updateSnapshots: 'none',
   use: {
     baseURL: `http://localhost:${PORT}`,

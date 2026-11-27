@@ -6,6 +6,7 @@ import { ANDROID_PATH, handleAndroid } from "./android";
 import { HttpError, UpstreamError, errorResponse, finalize, json, originAllowed, preflight } from "./http";
 import { checkRateLimit } from "./ratelimit";
 import { ltaSource } from "./lta";
+import { handleStops, refreshStopIndex, stopsHealth } from "./stops";
 import { handleCreateSetup, handleSetupByCode } from "./setup";
 import { hasOneMapCredentials } from "./onemap";
 import { servePage } from "./pages";
@@ -40,6 +41,11 @@ export function health(env: Env) {
   };
 }
 
+async function fixtureStopsHealth() {
+  const { FIXTURE_STOP_INDEX } = await import("../fixtures/stops");
+  return { asOf: FIXTURE_STOP_INDEX.asOf, count: Object.keys(FIXTURE_STOP_INDEX.stops).length };
+}
+
 /** Which upstream an API path talks to (server-side stats only). */
 const upstreamOf = (path: string) => (/^\/api\/(bus-arrival|alerts|lifts)$/.test(path) ? "lta" : "onemap");
 
@@ -67,8 +73,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     "/api/bus-arrival": () => handleBusArrival(url, env, ctx),
     "/api/alerts": () => handleAlerts(url, env, ctx),
     "/api/lifts": () => handleLifts(url, env, ctx),
+    // 2.0 sign cards (M7 D1): the daily LTA stop index (KV), never an upstream call.
+    "/api/stops": () => handleStops(url, env, fixtureMode(env)),
     // D-10: the PWA shows the "Sample routes" banner when fixtureMode is true.
-    "/api/health": async () => json(health(env), 200, { "Cache-Control": "no-store" }),
+    // 2.0 (AC 80): `stops` = the stop index build date and count, or null.
+    "/api/health": async () => json({ ...health(env), stops: fixtureMode(env) ? await fixtureStopsHealth() : await stopsHealth(env) }, 200, { "Cache-Control": "no-store" }),
   };
   const h = getRoutes[path];
   if (h) {
@@ -133,6 +142,16 @@ export function createWorker(embedded: Embedded) {
     else if (/^\/api\/share\/[^/]+$/.test(path) && request.method === "DELETE" && res.ok) bump("share_end");
     flushStats(env, ctx, APP_VERSION);
     return finalize(res, request, env);
+  },
+  /** 2.0 Cron Trigger (wrangler.toml [triggers]): continue / finish today's LTA stop index build. */
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (fixtureMode(env)) return;
+    ctx.waitUntil(
+      refreshStopIndex(env).then(
+        (outcome) => console.log("stops_index_run", outcome),
+        (err) => console.error("stops_index_run", err instanceof Error ? err.name : "unknown"),
+      ),
+    );
   },
 } satisfies ExportedHandler<Env>;
 }
