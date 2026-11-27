@@ -379,3 +379,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-28 — 2.0 rounds A/B/C done → integration
 - A 982d7d4 (Home 99.5), B ff72750 (Home 99.6; local variants of frozen ui pieces), C 532ea66. Rulings: End-sheet copy = STYLE-GUIDE (继续行程 primary / 结束行程) — this supersedes my earlier "继续带路"; reload `/` with a live trip → guidance (keep); consolidate A's/B's shared-ui asks into ONE ui/ implementation; budgets not raised (Home ≤ 100 with ≥ 1.5 KB headroom). Integration dev/2.0-int ‖ QA test fixes qa/2.0-fixes (A's 6 test bugs, rulings, transfer fixture). Version 2.0.0-rc.1.
+
+## 2026-11-28 — 2.0 integration done (dev/2.0-int 276dec7, 2.0.0-rc.1)
+- v20 282/284 (2 test bugs); Home 95.5 KB, app 227.3, viewer 25.1; LCP / 2499 ms (re-measure in the gate), CLS 0. Ruling: battery/permission pictures as .svg assets fetched on demand (not JS) — accepted (images belong in files; lazy, cached by the SW). Open: B's walk light-100 baseline fails in Docker on a voice note → for the review/QA.
+- Next in parallel: Creative review of the 2.0 build ‖ QA full gate (qa/2.0-gate). Then one fix round → preview → owner check (+ senior test question).
