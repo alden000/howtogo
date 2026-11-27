@@ -225,7 +225,8 @@ export function App() {
       view = <SetupFamily />;
       break;
     case 'battery':
-      view = platform.capabilities.native ? <BatteryGuideScreen /> : null;
+      // Director ruling (2.0): the battery guide is native-only; the web deep link goes to Settings.
+      view = platform.capabilities.native ? <BatteryGuideScreen /> : <Redirect to="/settings" />;
       break;
     case 'places':
       view = <PlacesScreen />;
@@ -317,6 +318,13 @@ export function App() {
       <div class="ghosts over" />
     </div>
   );
+}
+
+/** Replaces the current entry with `to` (a deep link that has no screen on this platform). */
+function Redirect({ to }: { to: string }) {
+  const { router } = useServices();
+  useEffect(() => router.navigate(to, { replace: true }), []);
+  return null;
 }
 
 /** Shared header with the labelled Back button (in-app history). Title is the screen heading. */

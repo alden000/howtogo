@@ -2,7 +2,7 @@
    Existing tokens only (6f: no new colour, type, space, radius or motion tokens). */
 
 /* L3 update bar: the §5.7 info banner (c-surface, 8 px jade rule, r-m, e-2, refresh icon) */
-.banner.updbar{box-shadow:var(--e-2);min-height:var(--tap)}
+.banner.updbar{box-shadow:var(--e-1);min-height:var(--tap)}
 .updbar>button:first-child span,.updbar .updtx span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
 .updbar .updtx{flex:1;display:flex;gap:12px;align-items:center;margin:0;padding:8px 0;min-height:var(--tap);font-weight:600;font-size:1.05rem}
 .updbar .updtx .i,.updbar>button:first-child .i{flex:none}

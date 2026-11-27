@@ -157,7 +157,10 @@ export function DriverSheet() {
   }, [tab]);
   useEffect(() => {
     void platform.wakeLock.acquire();
+    // 2.0 integration: the full-bleed card hides the screen under it (no stray targets under the card, SR stays in it).
+    document.documentElement.classList.add('c-driver-open');
     return () => {
+      document.documentElement.classList.remove('c-driver-open');
       if (!store.trip.peek()) void platform.wakeLock.release();
     };
   }, []);
@@ -245,7 +248,7 @@ export function DriverSheet() {
         </div>
       ) : (
         <div class="driver" ref={card} data-testid="driver-card" lang="en">
-          <span class="sr">{sr}</span>
+          <h1 class="sr">{sr}</h1>
           <div aria-hidden="true">
             <p class="dlead">{lead}</p>
             {name && (

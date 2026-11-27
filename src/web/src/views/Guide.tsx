@@ -242,6 +242,8 @@ function Live({ trip }: { trip: ActiveTrip }) {
 }
 
 /** The step card for the current step (H5 step table). */
+let lastShown = '';
+
 function StepView(p: {
   trip: ActiveTrip;
   step: Step;
@@ -432,6 +434,14 @@ function StepView(p: {
       body = cm.destPlate ? <SignCard kind="dest" lang={lang} en={cm.destPlate.name} {...(cm.destPlate.zh ? { zh: cm.destPlate.zh } : {})} /> : null;
       break;
   }
+
+  // AC 72: a step change is announced once, politely, in the shared live region (not on the first paint).
+  // Keyed by trip + step at module level: the card may remount on a step change.
+  useEffect(() => {
+    const k = `${trip.id}:${g.stepIndex}`;
+    if (lastShown && lastShown !== k && lastShown.startsWith(`${trip.id}:`)) announce(sr);
+    lastShown = k;
+  }, [g.stepIndex]);
 
   const walking = cm.kind === 'walk' || cm.kind === 'transfer' || cm.kind === 'exit' || cm.kind === 'last-walk';
   const prefix = cm.kind === 'transfer' ? `${t('tr_meta')} · ` : undefined;

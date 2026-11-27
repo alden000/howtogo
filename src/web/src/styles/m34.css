@@ -38,7 +38,7 @@
 .sharepill.s-paused{background:var(--c-surface-2);color:var(--c-ink)}
 .sharepill.s-help{background:var(--c-saffron);color:var(--c-on-saffron)}
 .contact{display:flex;align-items:center;gap:12px;min-height:84px;padding:12px;border-radius:var(--r-m);background:var(--c-surface);box-shadow:var(--e-1);margin-bottom:10px;flex-wrap:wrap}
-.radio .av,.contact .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--tint-home);color:var(--ink-home);flex:none}
+.radio .av,.contact .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--c-primary-soft);color:var(--c-on-primary-soft);flex:none}
 .contact .tx{flex:1 1 10rem;min-width:0}
 .contact .tx b{display:block;font-size:1.15rem;overflow-wrap:anywhere}
 .contact .tx span{display:block;color:var(--c-ink-2);font-size:.9rem}
@@ -99,9 +99,9 @@
 /* M3/M4 fix B (QA-40): My places editor rows (G2 stop-list rows with the 5.1 tile tints) and plain tiles. */
 .tile[data-k=other] .ic{background:var(--c-surface-2);color:var(--c-ink)}
 .placelist .num svg.i{width:24px;height:24px}
-.placelist .num[data-k=home]{background:var(--tint-home);color:var(--ink-home)}
-.placelist .num[data-k=clinic]{background:var(--tint-clinic);color:var(--ink-clinic)}
-.placelist .num[data-k=market]{background:var(--tint-market);color:var(--ink-market)}
-.placelist .num[data-k=daughter]{background:var(--tint-family);color:var(--ink-family)}
+.placelist .num[data-k=home]{background:var(--c-primary-soft);color:var(--c-on-primary-soft)}
+.placelist .num[data-k=clinic]{background:var(--c-jade-soft);color:var(--c-on-jade-soft)}
+.placelist .num[data-k=market]{background:var(--c-saffron-soft);color:var(--c-on-saffron-soft)}
+.placelist .num[data-k=daughter]{background:var(--c-ride);color:var(--c-on-ride)}
 .placelist .num[data-k=other]{background:var(--c-surface-2);color:var(--c-ink)}
 .placelist .head .iconbtn{flex:none}

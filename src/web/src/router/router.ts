@@ -77,6 +77,12 @@ export function createRouter(win: Window = window): Router {
     }
   }
 
+  // 2.0 integration: a fresh load (reload, or a new visit to the same URL) shows the screen, not a sheet left open
+  // in this history entry; the entry itself is kept so Back still works.
+  if (isNav(h.state) && h.state.sheet) {
+    const { sheet: _s, sheetData: _d, ...rest } = h.state;
+    h.replaceState(rest satisfies NavState, '', href());
+  }
   const state = signal<NavState>(h.state as NavState);
   const route = signal<RouteMatch>(matchRoute(href()));
   const sheet = computed(() => state.value.sheet ?? null);

@@ -11,8 +11,8 @@
 .guide .attribhost{top:6px;left:6px}
 .bandrow{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .bandrow:empty{display:none}
-.helppill{min-height:var(--tap);padding:0 18px 0 12px;border-radius:var(--r-pill);background:var(--c-ink);color:var(--c-ink-inv);display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:1rem;box-shadow:var(--e-2)}
-.sharepill{align-self:center;display:flex;align-items:center;gap:8px;min-height:var(--tap);padding:6px 16px 6px 12px;border-radius:var(--r-pill);background:var(--c-jade);color:var(--c-on-jade);font-weight:600;font-size:.85rem;box-shadow:var(--e-2);max-width:100%}
+.helppill{min-height:var(--tap);padding:0 18px 0 12px;border-radius:var(--r-pill);background:var(--c-ink);color:var(--c-ink-inv);display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:1rem;box-shadow:var(--e-1)}
+.sharepill{align-self:center;display:flex;align-items:center;gap:8px;min-height:var(--tap);padding:6px 16px 6px 12px;border-radius:var(--r-pill);background:var(--c-jade);color:var(--c-on-jade);font-weight:600;font-size:.85rem;box-shadow:var(--e-1);max-width:100%}
 .sharepill .live{width:10px;height:10px;border-radius:50%;background:currentColor;animation:blink 1.6s ease-in-out infinite;flex:none}
 .voicebar{min-height:var(--tap-hero)}
 .mapctl{position:absolute;right:14px;z-index:3;display:flex;flex-direction:column;gap:10px;transition:bottom var(--d-base) var(--ease-out)}
@@ -76,7 +76,7 @@
 .alert.now .pad{height:calc(env(safe-area-inset-bottom) + 20px);flex:none}
 .edgeglow.now{z-index:7}
 /* off-route banner (H11), in the band */
-.banner.gbanner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 16px;margin:0;border-radius:var(--r-m);background:var(--c-surface);box-shadow:var(--e-3);border-left:8px solid var(--c-jade)}
+.banner.gbanner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 16px;margin:0;border-radius:var(--r-m);background:var(--c-surface);box-shadow:var(--e-1);border-left:8px solid var(--c-jade)}
 .banner.gbanner>svg.i{width:28px;height:28px;flex:none}
 .banner.gbanner b{display:block;font-size:1.05rem}
 .banner.gbanner span{font-size:.9rem;color:var(--c-ink-2)}
@@ -185,7 +185,7 @@
 .stoplist .ctl [aria-disabled=true]{opacity:.4}
 .stoplist .origin{background:var(--c-surface-2);box-shadow:none;font-weight:600}
 :root[data-text-size="xxlarge"] .stoplist .ctl .dwell{flex-basis:100%;white-space:normal}
-.addrow{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:var(--tap-hero);border:3px dashed var(--c-line);border-radius:var(--r-m);font-weight:600;font-size:1.1rem;margin-top:var(--s-3);color:var(--c-primary-text)}
+.addrow{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:var(--tap-hero);border:3px dashed var(--c-line);border-radius:var(--r-m);font-weight:600;font-size:1.1rem;margin-top:var(--s-3);color:var(--c-primary)}
 .seghead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin:var(--s-4) 0 var(--s-2)}
 .seghead b{font-size:1.2rem}
 .seghead span{font-size:.9rem;font-weight:600;color:var(--c-ink-2)}

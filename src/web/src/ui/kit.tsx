@@ -125,7 +125,9 @@ export function Sheet(props: { id: string; title: string; close?: boolean; top?:
     // M5 AC 12: focus moves into the sheet and back to its trigger when it closes (same screen only).
     const trigger = document.activeElement as HTMLElement | null;
     const path = router.route.value.path;
-    ref.current?.focus();
+    // 2.0 integration: a sheet always opens at its top (H9 opened scrolled: focus scrolled the sheet to the dialog box).
+    ref.current?.focus({ preventScroll: true });
+    if (ref.current) ref.current.scrollTop = 0;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && router.closeSheet();
     addEventListener('keydown', onKey);
     return () => {

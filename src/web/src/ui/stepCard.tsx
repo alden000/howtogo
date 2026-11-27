@@ -107,7 +107,7 @@ export function StepCard(p: StepCardProps) {
         </p>
       )}
       <div class="instrrow">
-        <h1 class="instr kp" data-testid="instr" tabIndex={-1} lang={p.instrLang} aria-live="polite">
+        <h1 class="instr kp" data-testid="instr" tabIndex={-1} lang={p.instrLang}>
           {p.instructionShort ? (
             <>
               <span class="not-big">{p.instruction}</span>

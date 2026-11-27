@@ -75,17 +75,6 @@
 :root[data-text-size="xxlarge"]{--ts:2}
 
 /*
- * 1.x aliases, kept ONLY so the 1.x screens keep rendering until the 2.0 screen rounds replace them.
- * New code must not use them (STYLE-GUIDE §1.1 "Removed"); the integration round deletes this block.
- */
-:root{
-  --c-primary-text:var(--c-primary);
-  --tint-home:var(--c-primary-soft); --tint-clinic:var(--c-jade-soft); --tint-market:var(--c-saffron-soft); --tint-family:var(--c-ride);
-  --ink-home:var(--c-on-primary-soft); --ink-clinic:var(--c-on-jade-soft); --ink-market:var(--c-on-saffron-soft); --ink-family:var(--c-on-ride);
-  --e-2:var(--e-1); --e-3:var(--e-1);
-}
-
-/*
  * Map tokens read by src/map/map.ts (names from the web-shell TODO-creative list).
  * All are aliases of the tokens above, mirroring the prototype's map marks:
  * .m-route-walk = ink-2, .m-route-bus = primary, .m-route-case = surface, .m-stop = surface/primary,

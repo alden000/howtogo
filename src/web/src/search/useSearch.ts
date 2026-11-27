@@ -7,7 +7,7 @@
  *  - Back (Director ruling 2026-11-27): Back on any voice confirm, the list or listening leaves Search for where
  *    it was opened (H1 from the voice hero); "不是" is the only way to the next candidate, so it pushes no
  *    history entry (Search is one entry);
- *  - choosing: applies the mode (`applySearchChoice`), then leaves Search (H3 replaces it for a destination).
+ *  - choosing: applies the mode (`applySearchChoice`), then leaves Search (H3 is pushed for a destination: Back → Search).
  */
 import { useEffect, useMemo } from 'preact/hooks';
 import type { Place } from '@howtogo/shared';
@@ -70,7 +70,16 @@ export function useSearch(): UseSearch {
   const leave = (then?: () => void) => router.backBy(1, then);
   const finish = (p: Place): ChoiceOutcome => {
     const out = applySearchChoice(store, mode, p, replace !== null ? { replace: Number(replace) } : {});
-    if (out.next === 'routes') router.navigate(paths.routes(), { replace: true });
+    if (out.next === 'routes') {
+      // AC 59 (2.0 integration): Route options is pushed, so Back returns to Search ("one screen back in what she
+      // saw"). Drop `voice=1` from this entry first so coming back does not start listening again.
+      if (voice && typeof history !== 'undefined') {
+        const u = new URL(location.href);
+        u.searchParams.delete('voice');
+        history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      }
+      router.navigate(paths.routes());
+    }
     else leave();
     return out;
   };
