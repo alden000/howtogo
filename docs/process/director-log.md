@@ -352,3 +352,4 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-27 — v1.3.0 LIVE (web only)
 - QA (qa/reports/1.3.0.md): PASS with notes. Fuzzy: 95.8% shipped; strict (no test-derived pairs) 79.2% (look-alike 10/34 weak), new held-out 20/20. QA-80 (S3, zh did-you-mean shows English names only — redesign bilingual plate), QA-81 (secret-scan allow-list), QA-82 (eval wording). Worker 437 KiB gz.
 - Preview 39/39; production smoke:deploy 40/40, smoke:live 11/11. Next search work: grow the look-alike table from real typos (owner/field-test observations), zh names in results (redesign).
+- Live check: 宏茂乔 → Ang Mo Kio MRT, 大八窑 → Toa Payoh MRT, 陈笃生医园 and "tan tok seng" → Tan Tock Seng (did-you-mean), 牛车水 alias, Plaza Singapura direct. New QA-83 (S3): OneMap "H.S. of … (Historic Site)" heritage markers rank above the real place (e.g. TTSH) → demote "H.S. of"/"(Historic Site)" entries in ranking; next round.
