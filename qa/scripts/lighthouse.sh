@@ -2,7 +2,7 @@
 # Lighthouse (mobile preset: simulated slow 4G, 4× CPU) on the release build: median of 3 runs per URL (QA-20).
 # M5 AC 1 thresholds (medians): performance ≥ 90, accessibility ≥ 95, best practices ≥ 90, SEO ≥ 90.
 # AC 2 metrics are printed per URL (median LCP, TBT, CLS) and judged: LCP ≤ 2500 ms and TBT ≤ 200 ms on `/`,
-# CLS ≤ 0.05 everywhere.
+# CLS < 0.05 everywhere (M7 AC 67).
 # URLs: LH_PATHS (space-separated) overrides the default list. Family page `/t/...` is judged without SEO: it is
 # noindex by design (M4 AC 17), which Lighthouse's SEO category always marks down (Director ruling pending).
 # /privacy and /route (fixture route list) join the default list in the M5 UI round (they need the new page /
@@ -41,7 +41,7 @@ for path in $PATHS; do
     const family=/^\/t\//.test(path), home=/^\/(\?|$)/.test(path);
     const fails=[];
     if(p<90)fails.push('perf');if(a<95)fails.push('a11y');if(b<90)fails.push('bp');if(!family&&s<90)fails.push('seo');
-    if(cls>0.05)fails.push('cls');if(home&&lcp>2500)fails.push('lcp');if(home&&tbt>200)fails.push('tbt');
+    if(cls>=0.05)fails.push('cls');if(home&&lcp>2500)fails.push('lcp');if(home&&tbt>200)fails.push('tbt');
     if(rs.length!==runs)fails.push('runs');
     console.log(path+' perf='+p+' a11y='+a+' bp='+b+' seo='+s+(family?' (seo not judged)':'')+' lcp='+lcp+'ms tbt='+tbt+'ms cls='+cls+
       ' (median of '+rs.length+': perf '+pv.join('/')+', a11y '+av.join('/')+', bp '+bv.join('/')+', seo '+sv.join('/')+')'+(fails.length?' FAIL '+fails.join(','):''));
