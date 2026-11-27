@@ -19,7 +19,7 @@ import './styles/routes-guide.css'; // 2.0 round B
 import './styles/help-settings.css'; // 2.0 round C
 import { render } from 'preact';
 import { effect, untracked } from '@preact/signals';
-import { App, Search } from './app';
+import { App, preloadFirstView, Search } from './app';
 import { createHttpApi } from './api/client';
 import { offlineAware, watchOnline } from './api/offline';
 import type { Api } from './api/types';
@@ -65,6 +65,7 @@ function firstVisit(): boolean {
 
 async function boot() {
   const first = (location.pathname === '/' || location.pathname === '/welcome') && firstVisit();
+  preloadFirstView(location.pathname, first);
   const q = new URLSearchParams(location.search);
   // Caregiver setup: keep the fragment key in memory before the router rewrites the URL (never stored, never sent).
   if (/^\/s\//.test(location.pathname) && /#k=/.test(location.hash)) (globalThis as { __setupKey?: string }).__setupKey = /#k=([A-Za-z0-9_-]+)/.exec(location.hash)![1];
@@ -265,7 +266,8 @@ async function boot() {
   );
   // M5 integration: H2 is out of the Home entry (AC 3) but is the next screen almost every time: fetch it now.
   // QA-58: on the first run it is several screens away: the 3 s idle preloadViews() below fetches it instead.
-  if (!first) void Search.preload().catch(() => {});
+  // QA-90: only from Home, and after the first paint (it must not compete with the first screen's own chunks).
+  if (!first && router.route.value.name === 'home') requestAnimationFrame(() => setTimeout(() => void Search.preload().catch(() => {}), 0));
 
   // Resume an unfinished trip after a reload / relaunch (OQ5): straight into H5, or the G4 stale sheet on H1.
   void runtime.resume().then((resumed) => {

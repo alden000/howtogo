@@ -60,9 +60,9 @@ describe('viewer state mapping (STYLE-GUIDE §6e.2, M4 AC 21)', () => {
     expect(p.status).toContain('data-testid="viewer-stops"');
     const v2 = deriveView(fold({ stepText: '在 139 号巴士上', step: { k: 'bus', svc: '139', stops: 2 } }), T0 + 1000);
     const en = renderParts(v2, 'en', null).status;
-    expect(en).toContain('is on bus <span class="busno">139</span>, 2 stops to go');
+    expect(en).toContain('is on <span class="nb">bus <span class="busno">139</span></span>, 2 stops to go');
     expect(en).toContain('Now: On bus 139, 2 stops to go');
-    expect(renderParts(v2, 'zh', null).status).toContain('在 <span class="busno">139</span> 号巴士上，还有 2 站');
+    expect(renderParts(v2, 'zh', null).status).toContain('在 <span class="nb"><span class="busno">139</span> 号巴士</span>上，还有 2 站');
     const ended = deriveView({ ...fold({}), terminal: 'expired' }, T0);
     const pe = renderParts(ended, 'zh', null);
     expect(pe.foot).not.toContain('30 分钟');
@@ -168,7 +168,7 @@ describe('viewer copy and markup', () => {
     expect(zh.onWay).toBe('妈妈正在去 陈笃生医院');
     expect(zh.helpTitle).toBe('妈妈按了“帮忙”');
     expect(zh.helpLine).toBe('妈妈可能需要你。请打电话给妈妈。');
-    expect(zh.etaAbout(Date.parse('2026-11-17T02:39:00Z'))).toMatch(/^约 (上午|下午) \d{1,2}:39 到达$/);
+    expect(zh.etaAbout(Date.parse('2026-11-17T02:39:00Z'))).toMatch(/^约 \d{1,2}:39 到达$/);
     const en = copy({ lang: 'en', me: 'Mum', dest: 'Tan Tock Seng Hospital' });
     expect(en.helpLine).toBe('They may need you. Please give them a call.');
     expect(en.notYetLine).toBe('Once they set off, you’ll see where they are here.');
@@ -178,11 +178,12 @@ describe('viewer copy and markup', () => {
     expect(zh.helpCleared).toBe('妈妈说自己没事了。');
   });
 
-  it('formats times as 上午/下午 and am/pm', () => {
+  it('formats times 24-hour, no 上午/下午 or am/pm (M-12, §1.2 rule 5)', () => {
     const t = new Date(2026, 10, 17, 10, 39).getTime();
-    expect(timeText('zh', t)).toBe('上午 10:39');
-    expect(timeText('en', t)).toBe('10:39 am');
-    expect(timeText('en', new Date(2026, 10, 17, 12, 5).getTime())).toBe('12:05 pm');
+    expect(timeText('zh', t)).toBe('10:39');
+    expect(timeText('en', t)).toBe('10:39');
+    expect(timeText('en', new Date(2026, 10, 17, 14, 5).getTime())).toBe('14:05');
+    expect(copy({ lang: 'zh', me: '妈妈', dest: '陈笃生医院' }).etaTo(t)).toBe('大约 10:39 到 陈笃生医院');
   });
 
   it('call button only with a phone; help moves it into the saffron panel and is assertive', () => {

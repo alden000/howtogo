@@ -4,6 +4,7 @@
  * from STYLE-GUIDE §6f (L2, L5, L7).
  */
 import { useServices } from '../context';
+import { fillText } from '../ui/text';
 
 export const L5_ZH = {
   // L7 Settings
@@ -57,7 +58,7 @@ export const L5_EN: Record<M5Key, string> = {
   set_delete_all_busy: 'Deleting…',
 };
 
-const fill = (s: string, p: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in p ? String(p[k]) : m));
+const fill = (s: string, p: Record<string, string | number>) => fillText(s, p);
 
 /** `t()` for the M5 UI-1 lazy copy, in the current UI language. */
 export function useT5(): (k: M5Key, p?: Record<string, string | number>) => string {

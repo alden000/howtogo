@@ -71,7 +71,13 @@ export function renderParts(v: View, lang: Lang, near: string | null): Parts {
     // V item 2: "妈妈在 [139] 号巴士上，还有 3 站" — the plain sentence from the structured step.
     const sentence = fromStep ? c.doing(fromStep) : c.onWay;
     const svc = fromStep && s?.step?.svc ? esc(s.step.svc) : '';
-    const html = svc ? esc(sentence).replace(svc, `<span class="busno">${svc}</span>`) : undefined;
+    // M-12: the badge and its words never split ("[139] 号巴士" / "bus [139]" in one .nb).
+    const badge = `<span class="busno">${svc}</span>`;
+    const html = svc
+      ? esc(sentence)
+          .replace(`${svc} 号巴士`, `<span class="nb">${badge} 号巴士</span>`)
+          .replace(`bus ${svc}`, `<span class="nb">bus ${badge}</span>`)
+      : undefined;
     P.status = `<section class="card" aria-labelledby="st">${head(sentence, undefined, '', html)}${eta(v.minutesLeft !== null ? c.minLeft(v.minutesLeft) : null)}${stops(fromStep ? null : (raw ?? null), fromStep ? undefined : rawLang)}</section>`;
     if (fromStep) P.status = P.status.replace('<li class="dest">', `<li class="now" data-testid="viewer-pill"><i aria-hidden="true"></i><span>${esc(c.nowIs(fromStep))}</span></li><li class="dest">`);
     P.upd = updated(false);

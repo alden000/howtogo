@@ -13,6 +13,10 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta name="theme-color" content="#F6F2EA" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#161412" media="(prefers-color-scheme: dark)" />
+    <!-- M6 6h.6 C2: Android app only; shows "update WebView" on a WebView older than Chrome 100 (ES5, before the app).
+         QA-90: `defer` in <head>, before the app module, so it never blocks the parser and still runs first (deferred
+         scripts and module scripts run in document order). -->
+    <script defer src="/wvcheck.js"></script>
     <!-- Fonts (STYLE-GUIDE v2.0 §1.2, M7 AC 2): self-hosted Lexend (src/styles/fonts.css), no third-party font host.
          Only the 600 face is preloaded (titles, buttons, plates, numerals); 400 loads on first use (font-display swap). -->
     <link rel="preload" href="/src/fonts/lexend-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -20,8 +24,6 @@
   <body>
     <div id="app"></div>
     <noscript>怎么去? needs JavaScript.</noscript>
-    <!-- M6 6h.6 C2: Android app only; shows "update WebView" on a WebView older than Chrome 100 (ES5, before the app). -->
-    <script src="/wvcheck.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -114,6 +114,12 @@ describe("two Workers: preview (top level) and production (M5 AC 30–32, 34)", 
     expect(assignments(embedToml).find(([t, k]) => t === "" && k === "main")?.[2]).toBe('"src/index.embed.ts"');
   });
 
+  it("cron triggers: none on the preview, ONE combined expression on production (Workers Free: 5 per account)", () => {
+    expect(get("triggers", "crons")).toBe("[]");
+    expect(get("env.production.triggers", "crons")).toBe('["17,47 19-20 * * *"]');
+    expect(all.filter(([t, k]) => k === "crons" && t !== "triggers" && t !== "env.production.triggers")).toEqual([]);
+  });
+
   it("the owner's account is pinned (two accounts are visible to wrangler there)", () => {
     expect(get("", "account_id")).toBe('"bda70e28e71059956f5f02287522bb66"');
   });

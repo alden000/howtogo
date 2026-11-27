@@ -9,7 +9,7 @@
  */
 :root{
   --ts:1; --tc:min(var(--ts),1.4);
-  --font:"Lexend","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --font:"Lexend","Lexend Fallback","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;
   /* colour — light (§1.1; every text pair AAA) */
   --c-canvas:#F6F2EA; --c-surface:#FFFFFF; --c-surface-2:#EDE6DA; --c-line:#D8CFC2;
   --c-ink:#23201B; --c-ink-2:#4D463E; --c-ink-inv:#F6F2EA;

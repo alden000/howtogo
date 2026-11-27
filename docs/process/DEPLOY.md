@@ -82,7 +82,8 @@ npm run smoke:deploy -- https://howtogo-preview.genixm.workers.dev
   - a missing chunk: 404;
   - `sw.js` and the manifest: no-cache;
   - manifest fields and icons;
-  - `/api/health` shape;
+  - `/api/health` shape, including the 2.0 `stops` key (`{asOf, count}` or `null`);
+  - `/api/stops`: bad codes → 400 `invalid_codes`; on a live Worker also the shape for two fixed public stops (52009, 01012). In fixture mode (the preview) that shape check prints `SKIP`, which is not a FAIL;
   - `/t/<random>`: the family page, noindex, no-referrer; `/api/share/<random>` → 404;
   - `/setup`: no-referrer;
   - `/android`: the page; `latest.json` → the APK it names: headers, size and SHA-256 (SKIP when none is staged).
@@ -160,6 +161,11 @@ curl -s -H "Authorization: Bearer <STATS_TOKEN>" "https://howtogo.wwweeeiii.com/
 - No IP, no location, no text.
 
 ## Notes
+- **Cron triggers (2.0 stop index, `src/stops.ts`).** Workers Free allows **5 cron triggers per account**, not per Worker.
+  - The preview has **none** (`[triggers] crons = []`): it runs in fixture mode with no LTA key, so a run would do nothing. The empty list also removes the schedules an earlier preview deploy tried to add ("partially updated").
+  - Production has **one** trigger with a combined expression, `"17,47 19-20 * * *"`: 03:17, 03:47, 04:17 and 04:47 SGT. The first run normally finishes the build; the later runs continue a partial build (`stops:v1:partial`) or do nothing when today's index exists.
+  - Check after `deploy:prod`: the deploy output lists `schedule: 17,47 19-20 * * *` and no "partially updated" warning. The next morning, `/api/health` shows `stops.asOf` with today's date (needs `LTA_ACCOUNT_KEY`).
+  - Do not add more cron expressions to either Worker without counting the account's other Workers first.
 - **Cloudflare Web Analytics** on the `wwweeeiii.com` zone auto-injects `static.cloudflareinsights.com/beacon.min.js` into HTML.
   - Our CSP blocks it on purpose: no third-party scripts (M5 non-goals, AC 25). The only effect is a console error.
   - To silence it, the owner can turn off automatic injection for `howtogo.wwweeeiii.com` in the dashboard: Analytics & Logs → Web Analytics → the site → Manage → disable "Automatic setup" for this hostname, or exclude the hostname.

@@ -68,7 +68,7 @@ describe('BTimeline', () => {
     expect(el.querySelectorAll('.busno').length).toBe(1);
     expect(el.querySelector('.tl')!.textContent).toContain('号巴士');
     expect(el.querySelector('.x-big')!.textContent).toContain('号巴士');
-    expect(el.querySelector('.sr')!.textContent).toMatch(/走 4 分钟.*坐 139 号巴士，4 站.*走 1 分钟到陈笃生医院/);
+    expect(el.querySelector('.sr')!.textContent!.replace(/ /g, ' ')).toMatch(/走 4 分钟.*坐 139 号巴士，4 站.*走 1 分钟到陈笃生医院/);
   });
 });
 

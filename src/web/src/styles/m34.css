@@ -101,3 +101,9 @@
 .placelist .num[data-k=daughter]{background:var(--c-ride);color:var(--c-on-ride)}
 .placelist .num[data-k=other]{background:var(--c-surface-2);color:var(--c-ink)}
 .placelist .head .iconbtn{flex:none}
+/* 2.0 fix round M-10: S-places labelled buttons (wrap, never icon-only); disabled = aria-disabled at full ink. */
+.placelist .pl-ctl{gap:var(--s-2)}
+.placelist .pl-ctl .dwell{flex:1 1 auto;justify-content:center}
+.placelist .ctl.pl-ctl [aria-disabled=true]{opacity:1;cursor:default}
+.placelist .nm .pl{margin-top:var(--s-1)}
+.pl-tip{color:var(--c-ink-2);margin:var(--s-4) 0 0}

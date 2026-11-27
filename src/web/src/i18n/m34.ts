@@ -229,6 +229,11 @@ export const M34_ZH = {
   pl_name_ph: '比如：诊所',
   pl_change_home_sr: '换一个家',
   pl_remove_sr: '删掉：{p}',
+  // 2.0 fix round M-10 (S-places): labelled buttons + the tip line.
+  pl_up: '↑ 往前',
+  pl_down: '↓ 往后',
+  pl_remove: '删掉',
+  pl_tip: '在首页按住一个地方，也可以改名字或删掉。',
 };
 
 type Shape = { [K in keyof typeof M34_ZH]: string };
@@ -446,4 +451,8 @@ export const M34_EN: Shape = {
   pl_name_ph: 'e.g. Clinic',
   pl_change_home_sr: 'Change Home',
   pl_remove_sr: 'Remove: {p}',
+  pl_up: '↑ Up',
+  pl_down: '↓ Down',
+  pl_remove: 'Remove',
+  pl_tip: 'On Home, press and hold a place to rename or remove it.',
 };

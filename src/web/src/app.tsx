@@ -97,6 +97,17 @@ const BrandSheet = m6('BrandSheet');
 const BatteryGuideSheet = m6('BatteryGuideSheet');
 const BatteryGuideScreen = m6('BatteryGuideScreen');
 
+/**
+ * QA-90 (LCP): request the first screen's lazy chunk at the very start of boot, in parallel with the API / platform
+ * chunks, instead of after the first render (one network round trip less before the first-run title or the
+ * Settings heading paints). Best effort; a failure is retried by the lazy view itself.
+ */
+export function preloadFirstView(path: string, firstRun: boolean): void {
+  const p = path.replace(/\/+$/, '') || '/';
+  const view = firstRun || p === '/welcome' || p.startsWith('/welcome/') ? Welcome : p === '/settings' ? SettingsScreen : p.startsWith('/settings/') ? SettingsSub : p === '/about' ? About : p === '/privacy' ? Privacy : null;
+  view?.preload().catch(() => {});
+}
+
 /** D-10: screens that show route data get the sample-routes banner while the Worker is in fixture mode. */
 const SAMPLE_SCREENS = new Set(['home', 'search', 'routes']);
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';

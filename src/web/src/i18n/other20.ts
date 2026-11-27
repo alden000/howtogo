@@ -5,6 +5,7 @@
  */
 import { useServices } from '../context';
 import type { UiLang } from '../state/store';
+import { fillText } from '../ui/text';
 
 const zh = {
   // H9m More help
@@ -243,7 +244,7 @@ const en: typeof zh = {
 };
 
 export type C20Key = keyof typeof zh;
-const fill = (s: string, p: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in p ? String(p[k]) : m));
+const fill = (s: string, p: Record<string, string | number>) => fillText(s, p);
 export const c20 = (lang: UiLang, k: C20Key, p: Record<string, string | number> = {}) => fill((lang === 'en' ? en : zh)[k], p);
 
 /** `t()` for round C copy in the current UI language. */

@@ -220,6 +220,7 @@
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .answer .disc{display:none}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .hb{font-size:1rem}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .hb .ic{display:none}
-/* 2.0 integration: sheet titles are chrome-sized (--tc) at big-text, so H9 fits 360 × 740 at 200 % now that sheets open at their top. */
-:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .sheethead h2{font-size:calc(1.1 * 22px * var(--tc))}
+/* 2.0 fix round QA-89: at big-text a sheet title is never smaller than the body (1rem = 22 px × --ts), and it stops
+   growing there (1.45rem at 100–125 %), so H9 still fits 360 × 740 at 200 %. Shared by every SheetFrame. */
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .sheethead h2{font-size:1rem;line-height:1.2}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .bnr .bx{font-size:.9rem}

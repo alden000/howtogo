@@ -5,6 +5,7 @@
  * "不对？换一个 / Not right? Pick another" (home_pick_other) is on the eager Home confirm card, in ui.ts.
  */
 import { useServices } from '../context';
+import { fillText } from '../ui/text';
 
 export const V12_ZH = {
   blk_title: '哪一座？',
@@ -40,5 +41,5 @@ export type V12Key = keyof typeof V12_ZH;
 export function useT12(): (k: V12Key, p?: Record<string, string | number>) => string {
   const lang = useServices().store.settings.value.lang;
   const table = lang === 'en' ? V12_EN : V12_ZH;
-  return (k, p = {}) => table[k].replace(/\{(\w+)\}/g, (m, x: string) => (x in p ? String(p[x]) : m));
+  return (k, p = {}) => fillText(table[k], p);
 }

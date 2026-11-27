@@ -25,6 +25,8 @@ const fontBytes = (name: string): number => (readFileSync as (f: string) => { le
 const cssFiles = () => [...(readdirSync as (d: string) => string[])('src/styles').filter((f) => f.endsWith('.css')).map((f) => 'styles/' + f), 'viewer/viewer.css'];
 let host: HTMLElement;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+/** Typesetting (ui/text.ts) puts U+00A0 between a number and its unit; compare with plain spaces. */
+const plain = (s: string) => s.replace(/ /g, ' ');
 function mount(v: VNode<any>): HTMLElement {
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -175,10 +177,10 @@ describe('SignCard (§3.2, AC 36–38)', () => {
     mount(h(SignCard, { kind: 'pole', lang: 'zh', sign: poleOwn }));
     expect($$('.svc span').map((c) => c.textContent)).toEqual(['139']);
     expect($('.sc')).toBeNull();
-    expect($('[data-testid=signcard]')!.getAttribute('aria-label')).toBe('牌子上写着：Blk 79，你坐 139 号');
+    expect(plain($('[data-testid=signcard]')!.getAttribute('aria-label')!)).toBe('牌子上写着：Blk 79，你坐 139 号');
   });
   it('SR sentence for the full pole', () => {
-    expect(signCardSr({ kind: 'pole', lang: 'zh', sign: poleFull })).toBe('牌子上写着：Toa Payoh Int，车站编号 5 2 0 0 9，你坐 139 号');
+    expect(plain(signCardSr({ kind: 'pole', lang: 'zh', sign: poleFull }))).toBe('牌子上写着：Toa Payoh Int，车站编号 5 2 0 0 9，你坐 139 号');
     expect(signCardSr({ kind: 'pole', lang: 'en', sign: poleFull })).toBe('The sign says: Toa Payoh Int, stop 5 2 0 0 9, your bus is 139');
   });
   it('missing key data → no card at all (exit without exit, platform without ride line, empty pole)', () => {
@@ -228,7 +230,7 @@ describe('StepCard (§3.3)', () => {
     expect(card.getAttribute('aria-label')).toBe('走到这个巴士站');
     const order = [...card.children].map((c) => c.className || c.tagName);
     expect(order).toEqual(['stepno', 'instrrow', 'far', 'body', 'spacer', 'bt again hero', 'two three']);
-    expect($('.stepno')!.textContent).toBe('第 1 步，共 4 步 · 11:56 到');
+    expect(plain($('.stepno')!.textContent!)).toBe('第 1 步，共 4 步 · 11:56 到');
     expect($('.stepno')!.tagName).toBe('P');
     expect($('.stepno .x-big')!.textContent).toBe(' · 11:56 到');
     expect($('.instr .only-big')!.textContent).toBe('走到巴士站');
@@ -254,14 +256,16 @@ describe('RouteTimeline (§3.6)', () => {
     { kind: 'walk', minutes: 1, to: '医院' },
   ];
   it('words, never bare numbers; one SR sentence', () => {
-    expect(timelineSentence('zh', legs)).toBe('走 4 分钟，然后坐 139 号巴士，6 站，然后坐 NS 南北线，往 Marina South Pier 方向，3 站，然后在 Newton 换 DT 滨海市区线，然后走 1 分钟到医院');
+    expect(plain(timelineSentence('zh', legs))).toBe('走 4 分钟，然后坐 139 号巴士，6 站，然后坐 NS 南北线，往 Marina South Pier 方向，3 站，然后在 Newton 换 DT 滨海市区线，然后走 1 分钟到医院');
     mount(h(RouteTimeline, { lang: 'zh', legs }));
     expect($('.tl')!.getAttribute('aria-hidden')).toBe('true');
     expect($$('.tl li').map((l) => l.className)).toEqual(['w', 'r', 'r', 'w', 'w']);
     const bus = $$('.tl li')[1]!;
     expect(bus.querySelector('.busno')!.textContent).toBe('139');
     expect(bus.querySelectorAll('.busno')).toHaveLength(1);
-    expect(bus.querySelector('.t')!.textContent).toBe('坐 139 号巴士，6 站');
+    expect(plain(bus.querySelector('.t')!.textContent!)).toBe('坐 139 号巴士，6 站');
+    // M-9: the number and its unit sit in one .nb (never "6 / 站").
+    expect([...bus.querySelectorAll('.t > .nb')].map((n) => n.textContent)).toEqual(['6 站']);
     expect(bus.querySelector('.x-big')!.textContent).toBe(' 号巴士');
     expect($$('.tl li')[2]!.querySelector('.lt')!.textContent).toBe('NS');
   });
@@ -284,7 +288,7 @@ describe('AnswerCard (§3.5)', () => {
     expect($('.answer')!.getAttribute('role')).toBe('group');
     expect($('.answer .pl.pl-answer')).not.toBeNull();
     expect($('[data-testid=answer-yes]')!.className).toBe('bt primary hero');
-    expect($('[data-testid=answer-more]')!.textContent).toBe('还有 2 个差不多的地方');
+    expect(plain($('[data-testid=answer-more]')!.textContent!)).toBe('还有 2 个差不多的地方');
     $('[data-testid=answer-yes]')!.click();
     expect(yes).toHaveBeenCalled();
   });
