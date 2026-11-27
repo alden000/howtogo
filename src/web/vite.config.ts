@@ -209,6 +209,31 @@ export default defineConfig({
         entryFileNames: (c) => (c.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
         // M5 note: manual chunk groups (rolldown `codeSplitting.groups`) were measured and made the eager set
         // larger (lazy-only modules and the mock got pulled in); the default split is smaller.
+        // 2.0 perf (docs/process/2.0-perf.md): two NARROW groups, no dependency pull-in. Lighthouse's simulated slow
+        // 4G charges every first-paint request a share of 6 HTTP/1.1 connections at 150 ms RTT, and the default
+        // split gave the entry 18 static chunks (9 of them < 1.5 KB gz). `core` merges modules that are already
+        // eager (same bytes, 10 requests fewer): all of src/shared except the station data, log.ts and the tiny
+        // state/api/follow modules. It must stay closed under its own imports apart from preact/signals and
+        // shared/data (which never import back): a narrower `core` (state + trip/geo/simulate only) made a
+        // core ↔ log chunk cycle that broke Home in the gallery build (preact `options` undefined).
+        // `ui20` merges the small 2.0 UI pieces + i18n tables the lazy screens share (Settings' first screen:
+        // 12 → 5 chunks); they import only eager modules, so no cycle. Neither group adds a module to the Home
+        // entry graph (v20-static AC 66) and the viewer entry is unchanged. Check: no static import cycle between
+        // emitted chunks, release and gallery builds alike.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'core',
+              includeDependenciesRecursively: false,
+              test: /src[\\/](web[\\/]src[\\/](log|state[\\/](store|storage|family|location)|api[\\/](errors|offline)|map[\\/]follow)|shared[\\/]src[\\/](index|types|geo|lines|names|onemap|rank|placeRank|steps|journey|guidance|speech|share|trip|simulate|battery|i18n[\\/]steps))\.ts$/,
+            },
+            {
+              name: 'ui20',
+              includeDependenciesRecursively: false,
+              test: /src[\\/]web[\\/]src[\\/](ui[\\/](button|row|topbar|plate)\.tsx|i18n[\\/](v20ui|m5lazy|other20)\.ts|m6[\\/]core\.ts)$/,
+            },
+          ],
+        },
       },
     },
   },
