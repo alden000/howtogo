@@ -6,7 +6,8 @@
  * Owns the I/O and timers the engine leaves to the UI:
  *  - typed: 300 ms debounce per keystroke (as 1.x), empty field → the "最近去过" section;
  *  - voice: `listenAll` with partial transcript, 8 s silence → voice_error no_speech, permission denied /
- *    no engine → typing with the mic hidden (AC 8), network → offline;
+ *    no engine → typing with the mic hidden (AC 8), network → offline; 2.0.2: `start()` runs synchronously in
+ *    the tap (or Home's tap session is adopted), and an already-refused mic is not asked again;
  *  - the 1.1 two-step search: layer 1 (`step: 1`), and when it says `assist` the full request; the
  *    "换个说法再找找…" line only after 400 ms; the client stops waiting after 10 s (1.2.1) and keeps layer 1;
  *  - offline: saved places + recents first (AC 23), back online → the last query again.
@@ -27,6 +28,7 @@ import {
 } from '@howtogo/shared/search-flow';
 import type { Api, SearchResult, SearchResults } from '../api/types';
 import type { RecognitionApi } from '../platform/types';
+import type { VoiceSession } from './voiceStart';
 import type { RecentTrip, SavedPlaces } from '../state/store';
 import type { SearchMode } from '../router/flow';
 import { isApiError } from '../api/errors';
@@ -85,6 +87,10 @@ export interface SearchControllerDeps {
   /** Start in this input mode (voice hero → 'voice'; 打字 / remembered typing → 'typed'). */
   input?: InputMode;
   timers?: { set: (fn: () => void, ms: number) => unknown; clear: (h: unknown) => void };
+  /** 2.0.2: a listening session already started inside the Home tap (voiceStart.takeVoice), adopted once. */
+  adopt?: () => VoiceSession | null;
+  /** 2.0.2: the browser already refused the mic (Permissions API): don't ask again, show the denied state. */
+  micDenied?: () => boolean;
 }
 
 export interface SearchController {
@@ -308,6 +314,9 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
       partial.value = '';
       dispatch({ type: 'listen' });
       if (state.peek().phase !== 'listening' || !mic) return;
+      const pre = d.adopt?.() ?? null;
+      // Never loop permission requests: a refused mic goes straight to the "how to allow" state.
+      if (!pre && d.micDenied?.()) return dispatch({ type: 'voice_error', kind: 'denied' });
       userStopped = false;
       armSilence();
       try {
@@ -316,7 +325,13 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
           partial.value = t;
           armSilence();
         };
-        const got = mic.listenAll ? await mic.listenAll(speechLang, { onPartial }) : { text: await mic.listen(speechLang), alternatives: [] };
+        // 2.0.2: start() must run inside the tap (Chrome's mic prompt needs it): no `await` before this call.
+        if (pre) pre.onPartial(onPartial);
+        const got = pre
+          ? await pre.heard
+          : mic.listenAll
+            ? await mic.listenAll(speechLang, { onPartial })
+            : { text: await mic.listen(speechLang), alternatives: [] };
         clearSilence();
         if (disposed || state.peek().phase !== 'listening') return;
         const text = got.text.trim();

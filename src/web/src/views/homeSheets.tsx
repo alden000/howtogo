@@ -86,6 +86,8 @@ export function PlaceMenuSheet() {
 }
 
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+/** 2.0.2: opened from the home-screen icon (no address bar to tap). */
+const installedApp = () => !!window.matchMedia?.('(display-mode: standalone)').matches;
 
 /** The mic was refused: how to allow it (Android / iPhone), or type instead. */
 export function MicHowSheet() {
@@ -104,6 +106,11 @@ export function MicHowSheet() {
         </button>
       </div>
       <NumSteps items={tab === 'android' ? [a('mic_and1'), a('mic_and2'), a('mic_and3')] : [a('mic_ios1'), a('mic_ios2'), a('mic_ios3')]} />
+      {tab === 'android' && installedApp() && (
+        <p class="a-sub" data-testid="mic-how-app">
+          {a('mic_app')}
+        </p>
+      )}
       <button type="button" class="bt primary hero" data-testid="mic-how-type" onClick={() => (router.route.value.name === 'search' ? router.closeSheet() : router.navigate('/search'))}>
         <Icon name="search" />
         {a('type_instead')}

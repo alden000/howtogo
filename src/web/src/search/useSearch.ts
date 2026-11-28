@@ -3,7 +3,7 @@
  *
  * Wraps `createSearchController` with the app services and the router:
  *  - reads the H2 mode from the route (`mode=home|add|place`, `field=from`, `replace=i`) and `voice=1`
- *    (Home voice hero: starts listening on mount); otherwise opens in the remembered input mode (AC 26);
+ *    (Home voice hero: adopts the listening session Home started inside the tap, 2.0.2); otherwise opens in the remembered input mode (AC 26);
  *  - Back (Director ruling 2026-11-27): Back on any voice confirm, the list or listening leaves Search for where
  *    it was opened (H1 from the voice hero); "不是" is the only way to the next candidate, so it pushes no
  *    history entry (Search is one entry);
@@ -16,6 +16,7 @@ import { online } from '../api/offline';
 import { createSearchController, type PlaceRow, type SearchController, type SearchScreenView } from './controller';
 import { applySearchChoice, searchModeOf, type ChoiceOutcome } from './choose';
 import { paths } from '../router/flow';
+import { micPermission, takeVoice, watchMicPermission, type VoiceSession } from './voiceStart';
 
 export interface UseSearch {
   view: SearchScreenView;
@@ -44,6 +45,8 @@ export function useSearch(): UseSearch {
   const mode = searchModeOf(route.query);
   const replace = route.query.get('replace');
   const voice = route.query.get('voice') === '1';
+  // 2.0.2: the session Home started inside the tap, handed to the controller's first listen().
+  const held = useMemo(() => ({ s: null as VoiceSession | null }), []);
   const ctl = useMemo(
     () =>
       createSearchController({
@@ -57,13 +60,27 @@ export function useSearch(): UseSearch {
           if (store.settings.peek().searchMode !== m) store.updateSettings({ searchMode: m });
         },
         mode,
+        adopt: () => {
+          const p = held.s;
+          held.s = null;
+          return p;
+        },
+        micDenied: () => micPermission.peek() === 'denied',
         input: voice ? 'voice' : store.settings.peek().searchMode === 'typed' ? 'typed' : mode === 'to' ? 'voice' : 'typed',
       }),
     [],
   );
   useEffect(() => {
     platform.recognition?.prepare?.();
-    if (voice) void ctl.listen();
+    watchMicPermission();
+    // 2.0.2: listening normally started in the Home tap (adopted here). Without that session (reload, a deep link)
+    // start here only when no prompt is needed (mic already allowed); otherwise open typing with the mic button,
+    // so the next start() is inside a tap and Chrome can ask.
+    if (voice) {
+      held.s = takeVoice();
+      if (held.s || micPermission.peek() === 'granted') void ctl.listen();
+      else ctl.type();
+    }
     return () => ctl.dispose();
   }, []);
 

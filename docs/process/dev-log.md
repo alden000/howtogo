@@ -2253,3 +2253,45 @@ Version 2.0.2-rc.1.
 - Dev-e2e `e2e/mapzoom-202.spec.ts`: walk follow-me 看地图 (zoom 17 ≤ cap 17.64, maxZoom ≤ cap, a jump to 22 stops at the cap) and the H3 overview (fitted zoom ≤ cap, pinch ≤ cap).
 - Docker: mapzoom-202, mapview-201, b20-guide, c20-screens, m6, m6-wa all pass, 110 tests. One b20 F1 M-1 layout-shift timing flake (2.0016 vs < 2) passed 3/3 on rerun. No baseline changed (tiles are stubbed in e2e and no app zoom moved), so nothing was re-recorded.
 - Version untouched: package.json / version.ts still read 2.0.2-rc.1.
+## 2026-11-28 — Developer: 2.0.2-rc.2 voice search microphone permission, web only
+Branch `dev/2.0.2-mic` from `dev/2.0.2` 4e75db0. Nothing deployed, no outside calls. Map files untouched (zoom work is on `dev/2.0.2`'s other worktree).
+
+**Owner report** (Samsung, Chrome / installed PWA, 2.0 live): tapping the big voice button never showed Chrome's microphone permission prompt.
+
+**Root cause (confirmed in code).** Home's voice hero only navigated to `/search?voice=1`. The Search screen (lazy chunk) started listening in its mount effect (`useSearch` `if (voice) void ctl.listen()`), and the speech wrapper itself was a second lazy chunk (QA-63) loaded before `start()`. So `SpeechRecognition.start()` ran after two chunk loads and a navigation, outside the tap. Chrome then shows no prompt and answers `not-allowed`; the app showed the "how to allow" sheet for a permission the user was never asked for.
+
+### Visible changes
+- Tapping the voice hero (and the Search mic button) now starts listening inside the tap, so Chrome can show its "Allow microphone?" prompt the first time.
+- If the browser has already blocked the mic, the tap opens the "怎么允许用麦克风" sheet straight away (no new request, no loop). Its 打字找地方 button goes to typing.
+- On the Android tab of that sheet, when the app was opened from the home-screen icon, one extra line explains the phone-settings path (no address bar there).
+- Opening `/search?voice=1` without a tap (reload, deep link) no longer starts the mic by itself unless the mic is already allowed; it opens typing with the mic button.
+- No other screen changed (no baseline re-recorded).
+
+### What changed
+- `search/voiceStart.ts` (new, in the Home entry): `startVoice()` calls the recognition synchronously from the click handler and parks the session; `takeVoice()` hands it to Search once (partial words heard in between are replayed). `micPermission` follows `navigator.permissions.query({name:'microphone'})` where it exists (`unknown` in Firefox / old Safari); `denied` → no `start()`.
+- `views/Home.tsx` `voice()`: `startVoice` before `navigate`; refused → `openSheet('mic-how')`. Watches the permission on mount.
+- `search/controller.ts`: new deps `adopt` (use Home's running session) and `micDenied` (straight to `voice_error denied`, no `start()`). The `listenAll` call stays before the first `await`.
+- `search/useSearch.ts`: adopts Home's session; without one, listens on mount only when the permission is `granted`, else typing.
+- `platform/web.ts`: the speech wrapper (`speechRec.ts`) is static again; the QA-63 lazy load is gone (it put a chunk load before `start()`). Home budget 95.2 → 95.9 / 100 KB.
+- `views/homeSheets.tsx` + `i18n/a20.ts`: `mic_app` line (standalone + Android tab).
+- Existing states unchanged: `no-speech` / `aborted` → 没听到声音 / back to the prompt; `not-allowed` → the denied sheet once, mic hidden on that screen; no SpeechRecognition → voice hero hidden (typing hero), as before. Help / 我在哪 have no voice start (checked).
+- Test configs (`src/web/playwright.config.ts`, `qa/playwright.dev.config.mjs`, `qa/playwright.config.ts`, `qa/playwright.v20.config.ts`): `permissions` adds `'microphone'`. Headless Chromium reports the mic as `denied`, which now (correctly) opens the sheet instead of listening; the suites model a phone that already allowed it. **QA:** this touches your configs only by that one entry.
+
+### Copy for Creative (proposed, used now)
+The denied sheet reuses the v2.0 mic-how copy (`mic_t`, `mic_b`, `mic_and1–3`, `mic_ios1–3`, `type_instead`). New line `mic_app`, please confirm or replace:
+- zh: 从桌面图标打开的：手机“设置” → “应用” → “Chrome” → “权限” → “麦克风” → “允许”
+- en: Opened from the home-screen icon: phone Settings → Apps → Chrome → Permissions → Microphone → Allow
+
+### Tests
+- Unit `test/mic-202.test.ts` (8): web recognition starts synchronously; Home rendered in jsdom — `start()` has happened by the end of the voice button's click dispatch, then the controller adopts that session (no second `start()`) and gets the words; Search mic `listen()` starts before any await; adopted session refused `not-allowed` → denied; permission follow / Firefox unknown; already denied → no `start()`, denied state; partials replayed. `smart-search-ui` QA-63 test now expects the synchronous start. `fixa` version.
+- Dev-e2e (Docker) `e2e/mic-202.spec.ts` (3): `navigator.userActivation.isActive` is true inside the fake `start()` after a real tap, one start only; fake recognition errors `not-allowed` → `sheet-mic-how` + 打字找地方 → typing with the mic hidden, no second start; Permissions API `denied` → the sheet, `start()` never called.
+
+Version 2.0.2-rc.2.
+
+**Results.** Typecheck 0 (app + SW). Web unit 455/455 (a first full run had 4 timeouts in one unrelated itinerary file under host load; the rerun was clean twice). Build size budgets OK (home 95.9/100, app 228.4/250, viewer 57.2/60). Docker dev-e2e: mic-202 + a20-screens + flow-20 55/55, viewport-122 + gallery-20 39/39, no baseline changed. Full dev-e2e suite and QA v20 not run this round. Lock taken and released; no servers left.
+
+### Owner check on the real phone (needed: headless browsers can't show the real prompt)
+1. Samsung, Chrome tab: site settings → Microphone back to "Ask" (or clear site data). Tap the big voice button → Chrome asks "Allow microphone?" → Allow → the listening screen hears you.
+2. Same in the installed app (home-screen icon).
+3. Block the mic (site settings → Block), tap the voice button → the "怎么允许用麦克风" sheet at once, no browser prompt; 打字找地方 opens typing.
+4. If Chrome itself has no phone permission for the mic: tap → Android's own prompt for Chrome should appear.
