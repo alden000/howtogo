@@ -10,7 +10,7 @@ import { log } from '../log';
 import { BEARING_MIN_GAP_MS, BEARING_TURN_MS, bearingGate, followCamera, followReducer, type FollowEvent, type FollowMode } from './follow';
 import { createOneMapCredit, ONEMAP_BOUNDS, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, SG_CENTER, styleForTheme } from './onemap';
 import { MAP_MIN_ZOOM, mapMaxZoom, OVERVIEW_MAX_ZOOM, overlayInsets, overviewFit, overviewPoints } from './overview';
-import { tileSize } from './tiles';
+import { tileSize, tileSizeSettled } from './tiles';
 
 type MapLibre = typeof import('maplibre-gl');
 let loading: Promise<MapLibre> | null = null;
@@ -119,7 +119,8 @@ export function routeSummary(lines: GeoJSON.FeatureCollection, marks: GeoJSON.Fe
 const ROUTE_W = 6;
 const CASE_EXTRA = 4;
 
-function baseStyle(dark: boolean): StyleSpecification {
+/** The basemap style; reads tileSize() / styleForTheme() at call time (exported for tests). */
+export function baseStyle(dark: boolean): StyleSpecification {
   return {
     version: 8,
     sources: {
@@ -138,6 +139,7 @@ function baseStyle(dark: boolean): StyleSpecification {
 
 export async function createMapController(container: HTMLElement, opts: MapOptions) {
   const ml = await loadMapLibre();
+  await tileSizeSettled(); // 2.0.2: a pending `?tiles=` answer (tiles.ts) decides the source before the map exists
   const map: MlMap = new ml.Map({
     container,
     style: baseStyle(opts.dark),

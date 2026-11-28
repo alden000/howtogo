@@ -49,6 +49,40 @@ export function tileOverrideAllowed(dev: boolean, workerFixtureMode: boolean): b
   return dev || workerFixtureMode;
 }
 
+let pending: Promise<void> | null = null;
+let frozen = false;
+
+/**
+ * Resolves the `?tiles=` override for this page load. Without a valid value, or in a dev server, it is settled at
+ * once. Otherwise it asks `fixtureMode()` (the Worker's /api/health, in live AND demo/mock mode) and applies the
+ * override when the answer is true; maps wait for that answer through tileSizeSettled(). An answer arriving after
+ * a map was created (settle timed out) is ignored, so a map never changes tile size under its own zoom limits.
+ */
+export function resolveTileSizeOverride(v: string | null | undefined, dev: boolean, fixtureMode: () => Promise<boolean>): Promise<void> {
+  frozen = false;
+  pending = null;
+  setTileSizeOverride(v, tileOverrideAllowed(dev, false));
+  if (dev || !parseTileSize(v)) return Promise.resolve();
+  const p = fixtureMode()
+    .catch(() => false)
+    .then((fixture) => {
+      if (!frozen) setTileSizeOverride(v, tileOverrideAllowed(dev, fixture));
+    });
+  pending = p;
+  return p;
+}
+
+/** Map creation awaits this before reading tileSize(): the pending override answer, at most `timeoutMs`. */
+export async function tileSizeSettled(timeoutMs = 2500): Promise<number> {
+  if (pending) {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([pending, new Promise<void>((r) => (t = setTimeout(r, timeoutMs)))]);
+    clearTimeout(t);
+    frozen = true;
+  }
+  return current;
+}
+
 /** log2(512 / tileSize): how many levels deeper than the camera zoom tiles are fetched (256 → 1, 160 → 1.68). */
 export const zoomOffset = (ts: number = current): number => Math.log2(WORLD_TILE / ts);
 

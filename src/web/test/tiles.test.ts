@@ -7,16 +7,20 @@ import {
   maxCameraZoomFor,
   minCameraZoomFor,
   parseTileSize,
+  resolveTileSizeOverride,
   setTileSizeOverride,
   TILE_SIZE_CHOICES,
   TILE_SIZE_DEFAULT,
   tileOverrideAllowed,
   tileScreenSize,
   tileSize,
+  tileSizeSettled,
   tileZoomFor,
   viewportTileCount,
   zoomOffset,
 } from '../src/map/tiles';
+import { baseStyle } from '../src/map/map';
+import { fetchFixtureMode } from '../src/state/sample';
 
 const P = (lat: number, lng: number): LatLng => ({ lat, lng });
 /** Seletar -> Novena (hotfix-101's long N-S trip). */
@@ -27,7 +31,7 @@ const SELETAR_NOVENA = [
 /** Toa Payoh -> Bishan bus ride (~3 km), a "typical" short trip. */
 const TOA_PAYOH_BISHAN = [P(1.3326, 103.8474), P(1.3365, 103.8490), P(1.3420, 103.8483), P(1.3470, 103.8475), P(1.3509, 103.8483)];
 
-afterEach(() => setTileSizeOverride(null, false));
+afterEach(() => void resolveTileSizeOverride(null, false, async () => false));
 
 describe('tile maths (MapLibre picks raster level round(zoom + log2(512 / tileSize)))', () => {
   it('default is 160; 2.0.1 equivalence at 256', () => {
@@ -157,3 +161,55 @@ function densify(pts: LatLng[], per: number): LatLng[] {
 function report(label: string, v: unknown) {
   if ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.HTG_REPORT) console.log(label, JSON.stringify(v));
 }
+
+describe('?tiles= override resolved from /api/health (live and demo/mock mode)', () => {
+  // Fake the Worker answer the boot code passes in (fetchFixtureMode against a fake fetch).
+  const health = (fixtureMode: boolean) => () =>
+    fetchFixtureMode('', async () => new Response(JSON.stringify({ ok: true, fixtureMode }), { status: 200 }));
+  const src = () => baseStyle(false).sources.onemap as { tileSize: number; tiles: string[] };
+
+  it('fixtureMode:true + tiles=144 → source tileSize 144 with the Default_HD style', async () => {
+    await resolveTileSizeOverride('144', false, health(true));
+    expect(await tileSizeSettled()).toBe(144);
+    expect(src().tileSize).toBe(144);
+    expect(src().tiles[0]).toBe(ONEMAP_TILE_URL('Default_HD'));
+  });
+
+  it('fixtureMode:true + tiles=256 → the plain Default style at 256', async () => {
+    await resolveTileSizeOverride('256', false, health(true));
+    expect(await tileSizeSettled()).toBe(256);
+    expect(src().tileSize).toBe(256);
+    expect(src().tiles[0]).toBe(ONEMAP_TILE_URL('Default'));
+    expect(baseStyle(true).sources.onemap).toMatchObject({ tiles: [ONEMAP_TILE_URL('Night')] });
+  });
+
+  it('fixtureMode:false (production) → the default whatever ?tiles= says', async () => {
+    for (const v of ['144', '256']) {
+      await resolveTileSizeOverride(v, false, health(false));
+      expect(await tileSizeSettled()).toBe(TILE_SIZE_DEFAULT);
+      expect(src().tileSize).toBe(TILE_SIZE_DEFAULT);
+      expect(src().tiles[0]).toBe(ONEMAP_TILE_URL('Default_HD'));
+    }
+  });
+
+  it('maps created before a late answer wait for it; after the settle timeout the answer is ignored', async () => {
+    let answer!: (v: boolean) => void;
+    void resolveTileSizeOverride('176', false, () => new Promise<boolean>((r) => (answer = r)));
+    const settled = tileSizeSettled(50);
+    expect(tileSize()).toBe(TILE_SIZE_DEFAULT);
+    expect(await settled).toBe(TILE_SIZE_DEFAULT); // timed out
+    answer(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(tileSize()).toBe(TILE_SIZE_DEFAULT);
+  });
+
+  it('does not ask /api/health without a valid ?tiles= value or in a dev server', async () => {
+    let asked = 0;
+    const f = () => (asked++, Promise.resolve(true));
+    await resolveTileSizeOverride(null, false, f);
+    await resolveTileSizeOverride('999', false, f);
+    await resolveTileSizeOverride('144', true, f);
+    expect(asked).toBe(0);
+    expect(tileSize()).toBe(144);
+  });
+});

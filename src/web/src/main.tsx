@@ -31,9 +31,9 @@ import { cacheTripTiles, clearTripTiles, registerServiceWorker } from './pwa/reg
 import { isDark } from './map/MapPanel';
 import { createRouter } from './router/router';
 import { parseRouteLink } from './router/deeplink';
-import { checkSampleMode, sampleMode } from './state/sample';
+import { checkSampleMode, fetchFixtureMode, sampleMode } from './state/sample';
 import { local, session } from './state/storage';
-import { parseTileSize, setTileSizeOverride, tileOverrideAllowed } from './map/tiles';
+import { parseTileSize, resolveTileSizeOverride, tileSizeSettled } from './map/tiles';
 import { runMigrations } from './state/migrations';
 import { createSaverState, watchBattery } from './state/battery';
 import { helpShare } from './state/helpShare';
@@ -88,7 +88,6 @@ async function boot() {
     if (parseTileSize(q.get('tiles'))) session.set('mode.tiles', q.get('tiles')!);
     else session.remove('mode.tiles');
   }
-  setTileSizeOverride(session.get('mode.tiles'), tileOverrideAllowed(import.meta.env.DEV, false));
   const flags = new Set(DEFAULT_FLAGS);
   for (const f of [...String(import.meta.env.VITE_FLAGS ?? '').split(','), ...(session.get('mode.ff') ?? '').split(',')].map((x) => x.trim()).filter(Boolean)) {
     if (f.startsWith('-')) flags.delete(f.slice(1));
@@ -110,6 +109,9 @@ async function boot() {
     const m = await import('./api/mock');
     api = m.createMockApi();
     start = m.DEMO_START;
+    // 2.0.2 `?tiles=` in demo/mock mode: still ask the (same-origin) Worker's /api/health for fixtureMode; maps
+    // wait for the answer (tileSizeSettled). Only fetched when a valid `?tiles=` is set and not in a dev server.
+    void resolveTileSizeOverride(session.get('mode.tiles'), import.meta.env.DEV, () => fetchFixtureMode(apiBase));
     // Dev/e2e: `&realshare=1` keeps fixture routes but sends shares + setup to the real Worker
     // (two-browser share test against `wrangler dev`, M4 testability table).
     if (q.get('realshare') === '1') session.set('mode.realshare', '1');
@@ -121,9 +123,9 @@ async function boot() {
     api = createHttpApi({ base: apiBase });
     // D-10: the preview Worker answers from fixtures → show the sample-routes banner. QA-58: the first run shows no
     // banner, so there the check waits for idle instead of joining the requests before the first paint.
-    const tilesOverride = (fixture: boolean) => fixture && setTileSizeOverride(session.get('mode.tiles'), tileOverrideAllowed(import.meta.env.DEV, true));
-    if (first) whenIdle(() => void checkSampleMode(apiBase).then(tilesOverride));
-    else void checkSampleMode(apiBase).then(tilesOverride);
+    // The same answer decides the `?tiles=` override (maps wait for it, tiles.ts).
+    const health = first ? new Promise<boolean>((r) => whenIdle(() => r(checkSampleMode(apiBase)))) : checkSampleMode(apiBase);
+    void resolveTileSizeOverride(session.get('mode.tiles'), import.meta.env.DEV, () => health);
   }
   if (q.get('sample') === '1') session.set('mode.sample', '1');
   if (q.get('sample') === '0') session.remove('mode.sample');
@@ -244,7 +246,7 @@ async function boot() {
     const pts = tr.guidance.steps.flatMap((st) => st.geometry).filter((_, i) => i % 3 === 0);
     // QA-58: the tile helpers are a lazy chunk (only needed once a trip exists), keeping Home JS under budget.
     // 2.0.2: the tile levels follow the basemap tileSize (z15–17 at 256 px, z16–18 at 160 px).
-    void import('./map/onemap').then(({ corridorTiles, corridorTileZooms, styleForTheme }) => {
+    void Promise.all([import('./map/onemap'), tileSizeSettled()]).then(([{ corridorTiles, corridorTileZooms, styleForTheme }]) => {
       if (tilesFor === key) cacheTripTiles(corridorTiles(pts, corridorTileZooms(), styleForTheme(isDark(store.settings.peek().theme))));
     });
   });
