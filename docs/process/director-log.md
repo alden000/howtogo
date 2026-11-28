@@ -427,3 +427,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-28 — Owner bug (2.0 live): no microphone permission prompt for voice search (S2)
 - Diagnosis: Home's voice button navigates to /search?voice=1 and the lazily loaded Search screen starts SpeechRecognition in a mount effect, outside the tap's user activation → Chrome suppresses the prompt / not-allowed; no explainer is shown. Fix round dev/2.0.2-mic (parallel to the map-zoom round): start recognition synchronously in the tap handler; a permission-denied explainer with steps + 打字 fallback. Ships in 2.0.2; owner device check needed.
+
+## 2026-11-28 — 2.0.2 decisions (owner OK)
+- Map: HD style gives a marginal gain for 3× tile downloads → keep the plain style at 256 (default; remove the ?tiles A/B); the owner's blur = the coarse placeholder phase (the map starts at zoom 12) → create the map directly at the target camera; heading-up rotation turns raster labels upside down → on-demand map views north-up (heading cone shows direction); the zoom cap stays. Mic fix merged (13dc06a). Then QA → preview → owner check → production.
