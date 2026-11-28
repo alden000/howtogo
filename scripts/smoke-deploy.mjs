@@ -20,6 +20,7 @@
 // Never prints response bodies; sends only `User-Agent: howtogo-smoke/<version>`. On FAIL after a deploy:
 // `npx wrangler rollback [--env production]` (docs/process/DEPLOY.md).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { stopsInfo, stopsOk } from "./smoke-stops.mjs";
 import { fileURLToPath } from "node:url";
 import { checkAndroid } from "./smoke-android.mjs";
 
@@ -132,15 +133,13 @@ try {
 } catch {}
 const keys = Object.keys(health).sort().join(",");
 // 1.1: + ai on|off. 2.0 (AC 80) / 2.0.1: + stops = {source: proxy|fixture|none, age (s)|null, asOf, sourceLastUpdated, count, building}.
-const stopsOk = (s) =>
-  !!s && typeof s === "object" && ["proxy", "fixture", "none"].includes(s.source) &&
-  (s.age === null ? s.asOf === null : Number.isInteger(s.age) && s.age >= 0 && typeof s.asOf === "string") &&
-  Number.isInteger(s.count) && s.count >= 0 && typeof s.building === "boolean";
-check("/api/health shape {ai, fixtureMode, lta, ok, onemap, stops, version}", hr.status === 200 && keys === "ai,fixtureMode,lta,ok,onemap,stops,version" && (health.ai === "on" || health.ai === "off") && stopsOk(health.stops), `status ${hr.status}, keys ${keys || "-"}`);
+// QA-95: the fixture index is accepted only in fixture mode (preview), never with --expect-live (scripts/smoke-stops.mjs).
+const stopsShapeOk = stopsOk(health.stops, { fixtureMode: health.fixtureMode === true, expectLive: flag("--expect-live") });
+check("/api/health shape {ai, fixtureMode, lta, ok, onemap, stops, version}", hr.status === 200 && keys === "ai,fixtureMode,lta,ok,onemap,stops,version" && (health.ai === "on" || health.ai === "off") && stopsShapeOk, `status ${hr.status}, keys ${keys || "-"}, stops ${stopsInfo(health.stops)}`);
 check(`/api/health version = ${expected}`, health.version === expected, `got ${health.version ?? "-"}`);
 check("/api/health no-store", /no-store/.test(cc(hr)), cc(hr));
 check("/api/health exposes no token expiry", !/expir|token/i.test(JSON.stringify(health)));
-console.log(`info  fixtureMode=${health.fixtureMode} onemap=${health.onemap} lta=${health.lta} stops=${health.stops?.asOf ? `${health.stops.source} ${health.stops.count}@${health.stops.asOf.slice(0, 10)} age ${Math.round(health.stops.age / 3600)} h${health.stops.building ? " (building)" : ""}` : `${health.stops?.source ?? "?"} none${health.stops?.building ? " (building)" : ""}`}`);
+console.log(`info  fixtureMode=${health.fixtureMode} onemap=${health.onemap} lta=${health.lta} stops=${stopsInfo(health.stops)}`);
 if (flag("--expect-live")) check("live mode (production): fixtureMode false, onemap ok", health.fixtureMode === false && health.onemap === "ok");
 
 // 6a. stop index (2.0, AC 80): bad codes → 400 always; the shape of two fixed public stops on a live Worker.
