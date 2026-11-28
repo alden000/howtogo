@@ -115,7 +115,7 @@ for (const width of [390, 412])
     });
 
 /**
- * 2.0.2 basemap (owner decision): plain OneMap Night / Default at tileSize 256 (the 2.0.1 look, levels round(zoom + 1));
+ * 2.0.2-rc.4 basemap (owner decision): OneMap Night_HD / Default_HD at tileSize 128 (levels round(zoom + 2));
  * the temporary `?tiles=` comparison is gone, even on the preview Worker (fixtureMode true).
  * Tiles are answered with 204 (hermetic): this counts the unique tile URLs MapLibre asks for to open the overview.
  */
@@ -139,7 +139,7 @@ async function settledTiles(page: Page, urls: Set<string>) {
 }
 
 for (const fixtureMode of [false, true])
-  test(`2.0.2: the overview draws plain Night tiles at 256 px levels, none coarser than the fit; ?tiles=144 ignored (fixtureMode ${fixtureMode})`, async ({ page }, info) => {
+  test(`2.0.2: the overview draws Night_HD tiles at 128 px levels, none coarser than the fit; ?tiles=144 ignored (fixtureMode ${fixtureMode})`, async ({ page }, info) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const urls = tileRequests(page);
     await toTrip(page, 'standard', 'dark', { fixtureMode, query: '?tiles=144' });
@@ -149,12 +149,12 @@ for (const fixtureMode of [false, true])
       const h = (document.querySelector('[data-testid=map]') as unknown as { __howtogoMap: { map: { getZoom(): number; getBearing(): number; getSource(id: string): { tileSize: number } } } }).__howtogoMap.map;
       return { zoom: h.getZoom(), bearing: h.getBearing(), ts: h.getSource('onemap').tileSize };
     });
-    expect(map.ts).toBe(256);
+    expect(map.ts).toBe(128);
     expect(map.bearing).toBe(0);
-    expect(new Set(tiles.map((t) => t.style))).toEqual(new Set(['Night']));
-    const fitLevel = Math.round(map.zoom + 1);
+    expect(new Set(tiles.map((t) => t.style))).toEqual(new Set(['Night_HD']));
+    const fitLevel = Math.round(map.zoom + 2);
     const atFit = tiles.filter((t) => t.z === fitLevel).length;
-    expect(atFit, `a tile at level round(${map.zoom.toFixed(2)} + 1)`).toBeGreaterThan(0);
+    expect(atFit, `a tile at level round(${map.zoom.toFixed(2)} + 2)`).toBeGreaterThan(0);
     // created at the fitted camera: no coarse placeholder level from a zoom-12 start
     expect(tiles.filter((t) => t.z < fitLevel)).toEqual([]);
     for (const t of tiles) expect(t.z).toBeGreaterThanOrEqual(11), expect(t.z).toBeLessThanOrEqual(19);
@@ -162,5 +162,5 @@ for (const fixtureMode of [false, true])
     expect(off).toEqual([]);
     await expect(page.locator('.mapbox .attribhost .credit')).toContainText('Singapore Land Authority');
     info.annotations.push({ type: 'tiles', description: `zoom ${map.zoom.toFixed(2)}, ${tiles.length} tile requests (${atFit} at z${fitLevel})` });
-    console.log(`[tiles] overview 256: zoom ${map.zoom.toFixed(2)}, ${tiles.length} requests total, ${atFit} at overview level z${fitLevel}`);
+    console.log(`[tiles] overview 128: zoom ${map.zoom.toFixed(2)}, ${tiles.length} requests total, ${atFit} at overview level z${fitLevel}`);
   });

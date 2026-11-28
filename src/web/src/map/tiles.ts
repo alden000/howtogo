@@ -1,20 +1,22 @@
 /**
- * Basemap tile maths. OneMap serves 256 px raster tiles; 2.0.2 (owner decision) keeps the plain Default / Night styles
- * drawn 1:1 at tileSize 256, the 2.0.1 look (the HD-style experiment of 2.0.2-rc.1 gave a marginal gain for ~3x tiles).
+ * Basemap tile maths. OneMap serves 256 px raster tiles only. 2.0.2-rc.4 (owner decision, "smaller OneMap pictures"):
+ * every 256 px tile image is drawn at tileSize 128 CSS px, so one image pixel is ~0.5 CSS px (sharp on ~2.6x phones),
+ * and the *_HD styles (labels drawn ~1.65x larger, docs/research/basemap-hidpi.md) win back most of the label size.
  *
  * Camera zoom is in MapLibre's 512 px world units; MapLibre picks raster tiles at round(zoom + log2(512 / tileSize))
- * (`coveringZoomLevel`, raster sources round the zoom), i.e. round(zoom + 1) at 256 px.
+ * (`coveringZoomLevel`, raster sources round the zoom), i.e. round(zoom + 2) at 128 px (round(zoom + 1) at 256 px).
+ * The same camera shows the same area at any tileSize; only the tile level fetched for it moves.
  */
 
 /** The raster tileSize every map uses (CSS px per 256 px OneMap tile). */
-export const TILE_SIZE = 256;
+export const TILE_SIZE = 128;
 /** MapLibre's world tile size: camera zoom units. */
 export const WORLD_TILE = 512;
 
 /** The raster tileSize maps are created with. */
 export const tileSize = (): number => TILE_SIZE;
 
-/** log2(512 / tileSize): how many levels deeper than the camera zoom tiles are fetched (256 → 1). */
+/** log2(512 / tileSize): how many levels deeper than the camera zoom tiles are fetched (256 → 1, 128 → 2). */
 export const zoomOffset = (ts: number = TILE_SIZE): number => Math.log2(WORLD_TILE / ts);
 
 /** The OneMap tile level MapLibre requests at camera zoom `z` (before clamping to the source's min/max zoom). */
@@ -32,8 +34,8 @@ export const MAX_TILE_MAGNIFICATION = 1.25;
 
 /**
  * Highest camera zoom the maps allow: the deepest tile level (`maxTileZoom`) shown at up to MAX_TILE_MAGNIFICATION
- * of its nominal tileSize: maxTileZoom - log2(512 / tileSize) + log2(1.25). OneMap z19 at 256 px: 18.32
- * (docs/research/basemap-hidpi.md §5).
+ * of its nominal tileSize: maxTileZoom - log2(512 / tileSize) + log2(1.25). OneMap z19 at 128 px: 17.32
+ * (18.32 at 256 px; docs/research/basemap-hidpi.md §5).
  */
 export const maxCameraZoomFor = (maxTileZoom: number, ts: number = TILE_SIZE, maxMag: number = MAX_TILE_MAGNIFICATION): number =>
   maxTileZoom - zoomOffset(ts) + Math.log2(maxMag);

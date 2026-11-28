@@ -1,5 +1,6 @@
 /**
- * 2.0.2 basemap: plain OneMap Default / Night at tileSize 256 (the 2.0.1 look, owner decision), the 1.25x zoom cap,
+ * 2.0.2-rc.4 basemap: OneMap Default_HD / Night_HD drawn at tileSize 128 (owner: "smaller OneMap pictures"; one tile
+ * image px = 0.5 CSS px), the 1.25x zoom cap (17.32), tile requests never past z19,
  * the removed `?tiles=` comparison, and the initial camera every map is created at (no zoom-12 start).
  */
 import bootSrc from '../src/main.tsx?raw';
@@ -10,7 +11,7 @@ import mapSrc from '../src/map/map.ts?raw';
 import viewerMapSrc from '../src/viewer/viewerMap.ts?raw';
 import { describe, expect, it } from 'vitest';
 import type { LatLng, Step } from '@howtogo/shared';
-import { corridorTiles, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, SG_CENTER, styleForTheme } from '../src/map/onemap';
+import { CORRIDOR_MAX_TILES, corridorTileZooms, corridorTiles, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, SG_CENTER, styleForTheme } from '../src/map/onemap';
 import { capZoom, MAP_MIN_ZOOM, mapMaxZoom, OVERVIEW_MAX_ZOOM, overviewFit } from '../src/map/overview';
 import * as tiles from '../src/map/tiles';
 import { MAX_TILE_MAGNIFICATION, maxCameraZoomFor, minCameraZoomFor, TILE_SIZE, tileMagnification, tileScreenSize, tileSize, tileZoomFor, zoomOffset } from '../src/map/tiles';
@@ -25,34 +26,38 @@ const SELETAR_NOVENA = [
 ];
 const src = (dark = false) => baseStyle(dark).sources.onemap as { tileSize: number; tiles: string[]; minzoom: number; maxzoom: number };
 
-describe('tile maths at 256 (MapLibre picks raster level round(zoom + 1))', () => {
-  it('tileSize is 256, one level deeper than the camera zoom', () => {
-    expect(TILE_SIZE).toBe(256);
-    expect(tileSize()).toBe(256);
-    expect(zoomOffset()).toBe(1);
-    expect(tileZoomFor(15)).toBe(16);
-    expect(tileZoomFor(17)).toBe(18); // the walk follow camera draws z18
-    expect(tileZoomFor(16.4)).toBe(17);
+describe('tile maths at 128 (MapLibre picks raster level round(zoom + 2))', () => {
+  it('tileSize is 128, two levels deeper than the camera zoom (one deeper than 2.0.1)', () => {
+    expect(TILE_SIZE).toBe(128);
+    expect(tileSize()).toBe(128);
+    expect(zoomOffset()).toBe(2);
+    expect(tileZoomFor(15)).toBe(17);
+    expect(tileZoomFor(17)).toBe(19); // the walk follow camera draws z19, OneMap's deepest real level
+    expect(tileZoomFor(16.4)).toBe(18);
+    for (const z of [12, 15, 16.5, 17]) expect(tileZoomFor(z, 128)).toBe(tileZoomFor(z, 256) + 1);
   });
 
-  it('a tile is drawn between ~0.71x and ~1.41x of 256 px', () => {
-    for (let z = 9.5; z <= 18; z += 0.05) {
+  it('a 256 px tile image is drawn between ~0.71x and ~1.41x of 128 CSS px (~0.5 CSS px per image px at integer zoom)', () => {
+    for (let z = 9.5; z <= 17; z += 0.05) {
       const px = tileScreenSize(z);
-      expect(px).toBeGreaterThanOrEqual(256 * Math.SQRT1_2 - 1e-6);
-      expect(px).toBeLessThanOrEqual(256 * Math.SQRT2 + 1e-6);
+      expect(px).toBeGreaterThanOrEqual(128 * Math.SQRT1_2 - 1e-6);
+      expect(px).toBeLessThanOrEqual(128 * Math.SQRT2 + 1e-6);
     }
+    expect(tileScreenSize(17) / 256).toBe(0.5);
   });
 
-  it('min zoom: the 1.0.1 floor 9.5 draws OneMap z11', () => {
+  it('min zoom: the 1.0.1 floor 9.5 still draws OneMap z11 or finer', () => {
     expect(MAP_MIN_ZOOM).toBe(9.5);
-    expect(minCameraZoomFor(ONEMAP_MINZOOM)).toBe(9.5);
+    expect(minCameraZoomFor(ONEMAP_MINZOOM, 256)).toBe(9.5);
+    expect(minCameraZoomFor(ONEMAP_MINZOOM)).toBe(8.5);
     expect(tileZoomFor(MAP_MIN_ZOOM)).toBeGreaterThanOrEqual(ONEMAP_MINZOOM);
   });
 
-  it('zoom cap: z19 (the deepest real OneMap level) is never drawn past 1.25x — 18.32', () => {
+  it('zoom cap: z19 (the deepest real OneMap level) is never drawn past 1.25x — 17.32', () => {
     const cap = mapMaxZoom();
-    expect(cap).toBeCloseTo(18.32, 2);
-    expect(cap).toBeCloseTo(ONEMAP_MAXZOOM - 1 + Math.log2(1.25), 9);
+    expect(cap).toBeCloseTo(17.32, 2);
+    expect(cap).toBeCloseTo(ONEMAP_MAXZOOM - 2 + Math.log2(1.25), 9);
+    expect(mapMaxZoom(256)).toBeCloseTo(18.32, 2); // rc.3, for reference
     expect(tileMagnification(cap, ONEMAP_MAXZOOM)).toBeCloseTo(MAX_TILE_MAGNIFICATION, 9);
     expect(tileMagnification(cap + 0.1, ONEMAP_MAXZOOM)).toBeGreaterThan(MAX_TILE_MAGNIFICATION);
     expect(Math.min(ONEMAP_MAXZOOM, tileZoomFor(cap))).toBe(ONEMAP_MAXZOOM);
@@ -64,22 +69,36 @@ describe('tile maths at 256 (MapLibre picks raster level round(zoom + 1))', () =
     expect(capZoom(20)).toBe(cap);
     expect(maxCameraZoomFor(ONEMAP_MAXZOOM, 256, 2)).toBe(19); // the old 2x budget, for reference
   });
+
+  it('never requests z20 (OneMap answers it with 0 bytes): the source stops at z19 and the camera overzooms that', () => {
+    expect(src(false).maxzoom).toBe(19);
+    expect(src(true).maxzoom).toBe(19);
+    expect(viewerMapSrc).toMatch(/maxzoom: ONEMAP_MAXZOOM/);
+    // at the cap MapLibre would pick round(17.32 + 2) = 19; even a pinch past it is clamped by the source maxzoom
+    expect(Math.min(ONEMAP_MAXZOOM, tileZoomFor(mapMaxZoom() + 1))).toBe(19);
+  });
 });
 
-describe('basemap style: plain Default / Night at 256 (2.0.1 look)', () => {
-  it('light Default, dark Night, 1:1 tiles, z11–19', () => {
-    expect(styleForTheme(false)).toBe('Default');
-    expect(styleForTheme(true)).toBe('Night');
-    expect(src(false)).toMatchObject({ tileSize: 256, tiles: [ONEMAP_TILE_URL('Default')], minzoom: 11, maxzoom: 19 });
-    expect(src(true)).toMatchObject({ tileSize: 256, tiles: [ONEMAP_TILE_URL('Night')] });
+describe('basemap style: Default_HD / Night_HD at 128', () => {
+  it('light Default_HD, dark Night_HD, half-size tiles, z11–19', () => {
+    expect(styleForTheme(false)).toBe('Default_HD');
+    expect(styleForTheme(true)).toBe('Night_HD');
+    expect(src(false)).toMatchObject({ tileSize: 128, tiles: [ONEMAP_TILE_URL('Default_HD')], minzoom: 11, maxzoom: 19 });
+    expect(src(true)).toMatchObject({ tileSize: 128, tiles: [ONEMAP_TILE_URL('Night_HD')] });
   });
 
-  it('offline corridor pre-cache back at the 2.0.1 levels and cap (z15–17, 600)', () => {
-    expect(bootSrc).toContain('corridorTiles(pts, [15, 16, 17],');
-    expect(swSrc).toMatch(/MAX_TILES = 800;/);
-    expect(swSrc).toMatch(/MAX_TRIP_TILES = 600;/);
-    expect(corridorTiles(SELETAR_NOVENA, [15, 16, 17], 'Default', 100_000).length).toBeGreaterThan(0);
-    expect(corridorTiles(SELETAR_NOVENA, [15, 16, 17], 'Default').length).toBeLessThanOrEqual(600);
+  it('offline corridor pre-cache: camera z14–16 → HD tiles z16–18 (2.0.1: z15–17), cap 1200, SW LRU 2400', () => {
+    expect(corridorTileZooms()).toEqual([16, 17, 18]);
+    expect(bootSrc).toContain('corridorTiles(pts, corridorTileZooms(),');
+    expect(swSrc).toMatch(/MAX_TILES = 2400;/);
+    expect(swSrc).toMatch(/MAX_TRIP_TILES = 1200;/);
+    expect(CORRIDOR_MAX_TILES).toBe(1200);
+    const all = corridorTiles(SELETAR_NOVENA, corridorTileZooms(), 'Default_HD', 100_000);
+    const was = corridorTiles(SELETAR_NOVENA, [15, 16, 17], 'Default', 100_000);
+    if ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.HTG_REPORT) console.log(`[corridor] Seletar→Novena: 2.0.1 ${was.length} tiles (z15–17), rc.4 ${all.length} tiles (z16–18)`);
+    expect(all.length).toBeGreaterThan(was.length);
+    expect(all.length).toBeLessThanOrEqual(CORRIDOR_MAX_TILES);
+    expect(all.every((u) => u.includes('/Default_HD/'))).toBe(true);
   });
 });
 
@@ -95,10 +114,10 @@ describe('the temporary ?tiles= comparison is gone', () => {
     }
   });
 
-  it('a ?tiles= in the address changes nothing: the source stays 256 / Default', () => {
+  it('a ?tiles= in the address changes nothing: the source stays 128 / Default_HD', () => {
     const was = globalThis.location?.href;
-    history.replaceState(null, '', '/?tiles=144');
-    expect(src(false)).toMatchObject({ tileSize: 256, tiles: [ONEMAP_TILE_URL('Default')] });
+    history.replaceState(null, '', '/?tiles=256');
+    expect(src(false)).toMatchObject({ tileSize: 128, tiles: [ONEMAP_TILE_URL('Default_HD')] });
     if (was) history.replaceState(null, '', was);
   });
 });

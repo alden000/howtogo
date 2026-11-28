@@ -1,7 +1,7 @@
 /**
  * 怎么去? service worker (hand-written, classic script, no imports).
  *  - precaches the app shell (list injected at build time into PRECACHE);
- *  - OneMap tiles: cache-first, bounded LRU (800 tiles); trip corridor tiles in their own cache;
+ *  - OneMap tiles: cache-first, bounded LRU (2400 tiles; 2.0.2-rc.4 draws them at 128 px, ~4x per view); trip corridor tiles in their own cache (1200);
  *  - /api GETs (except share): network-first, short-TTL cached fallback; expired entries are deleted on read,
  *    on activate, at most every 10 min after a write, and on `API_PRUNE` (L1 fact 2: "recent" results only);
  *  - navigations: network-first (3 s) → cached shell, so a cold offline start shows Home;
@@ -19,8 +19,8 @@ const RUNTIME = 'runtime-v1';
 const TILES = 'tiles-v1';
 const TRIP_TILES = 'trip-tiles-v1';
 const API = 'api-v1';
-const MAX_TILES = 800;
-const MAX_TRIP_TILES = 600;
+const MAX_TILES = 2400;
+const MAX_TRIP_TILES = 1200;
 const KEEP = new Set([SHELL, RUNTIME, TILES, TRIP_TILES, API]);
 const API_TTL_MS: Record<string, number> = {
   search: 24 * 3600_000,

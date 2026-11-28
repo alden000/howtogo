@@ -153,7 +153,7 @@ export function baseStyle(dark: boolean): StyleSpecification {
       onemap: {
         type: 'raster',
         tiles: [ONEMAP_TILE_URL(styleForTheme(dark))],
-        tileSize: tileSize(), // 256: OneMap tiles 1:1 (tiles.ts)
+        tileSize: tileSize(), // 128: OneMap's 256 px HD tiles at half size (tiles.ts)
         minzoom: ONEMAP_MINZOOM,
         maxzoom: ONEMAP_MAXZOOM,
         bounds: ONEMAP_BOUNDS,

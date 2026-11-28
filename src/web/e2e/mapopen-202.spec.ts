@@ -3,7 +3,7 @@
  * zoom 12 and eases in (the coarse z13/z14 placeholder tiles the owner saw as blur), and it stays north-up (bearing 0,
  * flat) so OneMap's raster labels are never upside down; her heading is only the cone on the dot.
  * Request logs: every OneMap tile URL the page asks for from the moment 看地图 is tapped (tiles answered 204, hermetic).
- * Plain Default style at tileSize 256: camera zoom Z draws level round(Z + 1).
+ * 2.0.2-rc.4: Default_HD at tileSize 128: camera zoom Z draws level round(Z + 2), never past OneMap's z19.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { hermetic, onboarded } from './util';
@@ -71,7 +71,8 @@ async function settle(page: Page, log: ReturnType<typeof tileLog>) {
   return { cam, levels, hist };
 }
 
-test('walk step → 看地图: opens at zoom 17 (z18 tiles) — no z12–z14 placeholder requests; north-up while the heading turns', async ({ page }, info) => {
+test('walk step → 看地图: opens at zoom 17 (z19 tiles) — no z12–z14 placeholder requests; north-up while the heading turns', async ({ page }, info) => {
+  test.setTimeout(90_000); // rc.4: ~32 z19 tiles redrawn per compass frame on SwiftShader; a loaded host hit 60 s once
   await toRoutes(page, 'on');
   await page.getByTestId('go-this-way').click();
   await expect(page.getByTestId('stepcard')).toBeVisible();
@@ -83,11 +84,11 @@ test('walk step → 看地图: opens at zoom 17 (z18 tiles) — no z12–z14 pla
   const note = `walk 看地图: zoom ${r.cam.zoom.toFixed(2)}, ${r.levels.length} tile requests by level ${JSON.stringify(r.hist)}`;
   info.annotations.push({ type: 'tiles', description: note });
   console.log(`[tiles] ${note}`);
-  expect(r.cam.ts).toBe(256);
+  expect(r.cam.ts).toBe(128);
   expect(r.cam.zoom).toBeCloseTo(17, 5);
-  expect(new Set(r.levels.map((l) => l.style))).toEqual(new Set(['Default']));
-  expect(r.levels.filter((l) => l.z <= 14), note).toEqual([]);
-  expect(r.levels.every((l) => l.z === 18), note).toBe(true);
+  expect(new Set(r.levels.map((l) => l.style))).toEqual(new Set(['Default_HD']));
+  expect(r.levels.filter((l) => l.z <= 15), note).toEqual([]);
+  expect(r.levels.every((l) => l.z === 19), note).toBe(true); // OneMap's deepest real level; z20 is 0 bytes
   // route, her dot and the destination are still drawn
   expect(r.cam.route).toBeGreaterThan(0);
   expect(r.cam.puck).toBe(1);
@@ -124,18 +125,19 @@ test('route overview (H3 → 看地图): opens fitted — every tile request at 
   await page.getByTestId('routes-map').click();
   await expect(page.getByTestId('map-view')).toBeVisible();
   const r = await settle(page, log);
-  const fitLevel = Math.round(r.cam.zoom + 1);
+  const fitLevel = Math.round(r.cam.zoom + 2);
   const note = `H3 overview: zoom ${r.cam.zoom.toFixed(2)} (level ${fitLevel}), ${r.levels.length} tile requests by level ${JSON.stringify(r.hist)}`;
   info.annotations.push({ type: 'tiles', description: note });
   console.log(`[tiles] ${note}`);
   expect(r.levels.filter((l) => l.z < fitLevel), note).toEqual([]);
-  expect(r.levels.filter((l) => l.z <= 12), note).toEqual([]);
+  expect(r.levels.filter((l) => l.z <= 13), note).toEqual([]);
+  expect(r.levels.filter((l) => l.z > 19), note).toEqual([]);
   expect(r.cam.bearing).toBe(0);
   expect(r.cam.route).toBeGreaterThan(0);
   expect(r.cam.dest).toBe(1);
 });
 
-test('我在哪 → 看地图 (no trip): opens on her dot at zoom 16 (z17 tiles), no zoom-12 start', async ({ page }, info) => {
+test('我在哪 → 看地图 (no trip): opens on her dot at zoom 16 (z18 tiles), no zoom-12 start', async ({ page }, info) => {
   await hermetic(page);
   await onboarded(page, { lang: 'zh', textSize: 'standard', motion: 'off', theme: 'light' });
   await page.goto('/where?demo=1');
@@ -149,7 +151,8 @@ test('我在哪 → 看地图 (no trip): opens on her dot at zoom 16 (z17 tiles)
   info.annotations.push({ type: 'tiles', description: note });
   console.log(`[tiles] ${note}`);
   expect(r.cam.zoom).toBeCloseTo(16, 5);
-  expect(r.levels.filter((l) => l.z <= 14), note).toEqual([]);
+  expect(r.levels.filter((l) => l.z <= 15), note).toEqual([]);
+  expect(r.levels.every((l) => l.z === 18), note).toBe(true);
   expect(r.cam.puck).toBe(1);
   expect(r.cam.bearing).toBe(0);
 });

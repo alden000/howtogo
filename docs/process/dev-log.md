@@ -2337,3 +2337,63 @@ Before (rc.2 finding above): the walk map first fetched z13/z14 from the zoom-12
 - QA v20 (includes highs.spec), run once: 317 passed, 5 skipped (the two-build migration test needs `qa/.out/dist-13`, not built in this worktree).
 - `e2e-viewer/map`: 2/2 on the vite preview.
 - No servers left; lock released.
+
+## 2026-11-29 — Developer: 2.0.2-rc.4 sharper map ("smaller OneMap pictures": HD tiles at 128 px), web only
+Branch `dev/2.0.2` (worktree howtogo-202), from fb5b294. Nothing deployed. Outside calls: OneMap tiles only, with a generic `HowToGo/2.0` UA (the evidence screenshots, 2 style probes, 30 sample tiles for the cache size). No owner domain or address was sent anywhere.
+
+### Visible changes
+- Every map (guidance 看地图, route overview, 我在哪, trip card, family viewer) is sharper on high-density phones: each 256 px OneMap image is drawn at 128 CSS px, so one image pixel is ~0.5 CSS px (~1.3 device px at DPR 2.625, was ~2.6).
+- Light map `Default_HD`, dark map `Night_HD`. Their labels are drawn ~1.65× larger, so street names stay close to the rc.3 size (~0.84×) instead of halving. The map shows a bit more street names (one tile level deeper); HD drops building footprints at z17.
+- Same framing as rc.3: the walk map still opens at zoom 17 (~233 m across), the overview fit is unchanged. Opening straight at the target view, north-up and the cone are unchanged.
+- Pinch-zoom stops at 17.32 (was 18.32): past that, OneMap's deepest level z19 would be stretched beyond 1.25×.
+
+### Evidence (before any commit), `qa/.out/sharp-202/`
+Playwright (Windows host Chromium, vite preview, REAL OneMap tiles), 390×844, deviceScaleFactor 2.625, walk-step 看地图 (zoom 17) and H3 route overview (zoom 15.05), light and night:
+- (a) rc.3 plain Default/Night @256, (b) rc.4 Default_HD/Night_HD @128, and (c) plain Default/Night @128 (the Director's alternative, as gowalkwalk does).
+- Side-by-side (a | b | c): `side-walk-light.png`, `side-walk-dark.png`, `side-overview-light.png`, `side-overview-dark.png`; label close-up `zoom-walk-light-label.png`.
+- Cap height of the street label "Toa Payoh Central" (the 'T', ink rows at two thresholds): (a) 16–18 device px = **~6.5 CSS px**; (b) 13–15 = **~5.4 CSS px (0.84× of a)**; (c) 10–11 = **~4.0 CSS px (0.6×)**. House numbers ("178") agree: a 14–18, b 13–14 device px.
+- Looked at: (b) and (c) are equally crisp and clearly sharper than (a) (a's glyph edges are 2–3 device px of blur); (b) labels are clearly bigger than (c). So **HD at 128** (Director note: HD only if clearly bigger labels at equal sharpness — it is).
+- Style probe: `Default_HD` and `Night_HD` z19 over Toa Payoh answer 200 with 256×256 PNGs.
+
+### z20 trap (gowalkwalk)
+OneMap answers z20 with 0 bytes. The raster source keeps `maxzoom: 19`, so MapLibre never requests z20 and overzooms z19 instead; at the walk zoom 17 the level is exactly 19 (1.0×), and the camera cap 17.32 keeps the overzoom ≤ 1.25×. New checks: unit (`source maxzoom 19`, level at cap+1 clamps to 19) and dev-e2e `mapzoom-202` (after a pinch to 22, the deepest tile requested is z19).
+
+### What changed
+- `map/tiles.ts`: `TILE_SIZE = 128` (level round(zoom + 2)); cap `maxCameraZoomFor` = 19 − 2 + log2 1.25 = **17.32**. `MAP_MIN_ZOOM` stays 9.5 (z11 now draws down to 8.5).
+- `map/onemap.ts`: `styleForTheme` → `Default_HD` / `Night_HD`; `CORRIDOR_CAMERA_ZOOMS` [14,15,16] → `corridorTileZooms()` = **z16–18** (2.0.1: z15–17); `CORRIDOR_MAX_TILES` 1200.
+- `main.tsx`: offline corridor uses `corridorTileZooms()`. `sw/sw.ts`: tile LRU 800 → 2400 (~4× tiles per view), `MAX_TRIP_TILES` 600 → 1200.
+- Comments in `overview.ts`, `map.ts`, `viewerMap.ts`.
+
+### Offline pre-cache size (Seletar → Novena, geometry densified like a real trip, every 3rd point)
+| | levels | tiles | avg tile | approx. |
+|---|---|---|---|---|
+| 2.0.1 / rc.3 | Default z15–17 | 248 | 12.3 KB | ~3.0 MB |
+| rc.4 | Default_HD z16–18 | 477 | 8.4 KB | ~3.9 MB |
+(15 random tiles of each set fetched for the average.) The general tile LRU can now hold 2400 tiles (~20 MB at 8.4 KB).
+
+### Folded in
+- QA-97: `flow-20` "/routes/other" seeds a plan (mock mode fills the options) before the deep link, QA's body from `qa/reports/2.0.2.md` §1; plus the control "no plan → Home".
+- QA-100: `e2e/util.ts` `hermetic()` stubs fonts and OneMap with `page.context().route`, so service-worker fetches are stubbed too.
+
+### Tests
+- Unit `tiles.test.ts`: 128 maths (level +2, 0.5 CSS px per image px at integer zoom), cap 17.32 (18.32 at 256 for reference), no z20, HD styles at 128, corridor z16–18 / 1200 / SW 2400, `?tiles=256` changes nothing. `fixa` version.
+- Dev-e2e: `mapopen-202` (walk: only z19 Default_HD, ts 128; overview: nothing coarser than round(zoom + 2), nothing past 19; 我在哪: only z18), `mapzoom-202` (ts 128, cap 17.32, no z20), `hotfix-101` (Night_HD at 128 levels), `e2e-viewer/map` (only z18).
+- `mapopen-202` walk test: timeout 60 → 90 s. Once in 4 targeted runs the 120-frame compass loop ran past 60 s on a loaded host (SwiftShader redraws ~32 z19 tiles per frame, was 12); its tile assertions had passed.
+- Baselines: tiles are stubbed (204) in every dev-e2e baseline, so **no map baseline changed**. One non-map baseline was re-recorded in Docker: `v2-L2-live-light-100-zh.png` (L2 About shows the version; "2.0.2-rc.4" wraps the build date onto a second line).
+
+### Tile requests on open (Docker, tiles answered 204)
+| Map | Camera | rc.3 (256 plain) | rc.4 (128 HD) |
+|---|---|---|---|
+| Walk step → 看地图 | 17.00 | 12 × z18 | 32 × z19 |
+| H3 → 看地图 overview (TTSH) | 15.05 | 12 × z16 | 28 × z17 |
+| 我在哪 → 看地图 | 16.00 | 12 × z17 | 32 × z18 |
+HD tiles average ~8.4 KB vs ~12.3 KB plain, so bytes per view grow ~1.6–1.8×, not 2.7×.
+
+Version 2.0.2-rc.4.
+
+**Results.**
+- Typecheck 0 (app + SW). Web unit 452/452.
+- Build budgets OK: home 95.4/100, app 228.1/250, viewer 56.8/60, css 17.6/30 KB.
+- Docker dev-e2e full suite (under the lock, 01:06–01:16 SGT): 224/225; the one failure was the L2 About baseline above (re-recorded, then c20-screens + flow-20 + mapzoom-202 + mapopen-202 55/55, and mapopen + compass 12/12 with `--repeat-each=2`). flow-20 /routes/other (QA-97) passes, plus the new control test.
+- `e2e-viewer/map`: 2/2 (vite preview).
+- No servers or containers left; lock released.

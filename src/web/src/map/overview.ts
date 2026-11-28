@@ -7,7 +7,8 @@
  * tile level round(Z + 1): OneMap's minzoom 11 was reached already at map zoom 9.5. 1.0.0 set the map's
  * minZoom to 11, a whole level too deep, so a long N-S trip (Seletar -> Novena, ~10 km) could not be fitted
  * in a ~290 px card: fitBounds clamped at zoom 11, centred mid-route, and the line ran off both ends.
- * 2.0.2 keeps those 256 px tiles (tiles.ts) and caps every camera zoom at 18.32 (OneMap z19 at <= 1.25x).
+ * 2.0.2-rc.4 draws the tiles at 128 px (tiles.ts: level round(Z + 2)) and caps every camera zoom at 17.32
+ * (OneMap z19 at <= 1.25x); the same camera still frames the same area.
  */
 import type { LatLng } from '@howtogo/shared';
 import { boundsOf } from './follow';
@@ -19,7 +20,7 @@ import { maxCameraZoomFor, minCameraZoomFor, tileSize } from './tiles';
  * route overview frames the same area as 2.0.1 (tiles.test.ts checks z11 still draws there).
  */
 export const MAP_MIN_ZOOM = minCameraZoomFor(ONEMAP_MINZOOM, 256);
-/** Highest map zoom: OneMap z19 at up to 1.25x (18.32 at 256 px). */
+/** Highest map zoom: OneMap z19 at up to 1.25x (17.32 at 128 px; 18.32 at 256 px). */
 export const mapMaxZoom = (ts: number = tileSize()): number => maxCameraZoomFor(ONEMAP_MAXZOOM, ts);
 /** 2.0.2-rc.2: any camera zoom the app asks for (follow-me, overview fit, centre-on-me) never passes mapMaxZoom(). */
 export const capZoom = (z: number, ts: number = tileSize()): number => Math.min(z, mapMaxZoom(ts));

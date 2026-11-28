@@ -1,6 +1,7 @@
 /**
  * 2.0.2-rc.2 sharper map: the camera never zooms past OneMap's deepest real tile level (z19) by more than 1.25x
- * (docs/research/basemap-hidpi.md §5). cap = 19 - log2(512 / tileSize) + log2(1.25) (18.32 at the 256 px tiles).
+ * (docs/research/basemap-hidpi.md §5). cap = 19 - log2(512 / tileSize) + log2(1.25) (rc.4: 17.32 at the 128 px tiles; 18.32 at 256).
+ * Tile requests never go past z19 (OneMap answers z20 with 0 bytes): the source maxzoom 19 makes MapLibre overzoom it.
  * Checked on the walk follow-me map (guidance → 看地图), the route overview (H3 → 看地图) and pinch-zoom (map maxZoom).
  * Demo platform + mock API; OneMap tiles stubbed (hermetic).
  */
@@ -37,11 +38,17 @@ async function camera(page: Page) {
     const zoom: number = map.getZoom();
     const maxZoom: number = map.getMaxZoom();
     map.jumpTo({ zoom: 22 }); // what a long pinch-out would ask for
-    return { ts, cap, zoom, maxZoom, pinched: map.getZoom() as number };
+    await new Promise((r) => setTimeout(r, 800));
+    return { ts, cap, zoom, maxZoom, pinched: map.getZoom() as number, srcMax: map.getSource('onemap').maxzoom as number };
   });
 }
 
-test('walk follow-me map (guidance → 看地图): camera zoom 17, within the cap; pinch stops at the cap', async ({ page }) => {
+test('walk follow-me map (guidance → 看地图): camera zoom 17, within the cap; pinch stops at the cap; no z20 request', async ({ page }) => {
+  const levels = new Set<number>();
+  page.on('request', (r) => {
+    const m = /^https:\/\/www\.onemap\.gov\.sg\/maps\/tiles\/\w+\/(\d+)\//.exec(r.url());
+    if (m) levels.add(Number(m[1]));
+  });
   await toRoutes(page);
   await page.getByTestId('go-this-way').click();
   await expect(page.getByTestId('stepcard')).toBeVisible();
@@ -49,12 +56,15 @@ test('walk follow-me map (guidance → 看地图): camera zoom 17, within the ca
   await page.getByTestId('show-map').click();
   await expect(page.getByTestId('map-view')).toBeVisible();
   const c = await camera(page);
-  expect(c.ts, JSON.stringify(c)).toBe(256);
-  expect(c.cap).toBeCloseTo(18.32, 2);
-  expect(c.zoom, JSON.stringify(c)).toBeCloseTo(17, 5); // as close as the cap allows: ~233 m across 390 px
+  expect(c.ts, JSON.stringify(c)).toBe(128);
+  expect(c.cap).toBeCloseTo(17.32, 2);
+  expect(c.zoom, JSON.stringify(c)).toBeCloseTo(17, 5); // under the 17.32 cap: ~233 m across 390 px, z19 tiles at 1.0x
   expect(c.zoom).toBeLessThanOrEqual(c.cap + 1e-9);
   expect(c.maxZoom).toBeLessThanOrEqual(c.cap + 1e-9);
   expect(c.pinched).toBeLessThanOrEqual(c.cap + 1e-9);
+  // never a z20 request (0-byte tiles would blank the deepest zoom): the source stops at 19, the camera overzooms it
+  expect(c.srcMax).toBe(19);
+  expect(Math.max(...levels), JSON.stringify([...levels])).toBe(19);
 });
 
 test('route overview (H3 → 看地图): fitted zoom within the cap; pinch stops at the cap', async ({ page }) => {

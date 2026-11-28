@@ -27,8 +27,11 @@ export async function onboarded(page: Page, extra: Record<string, unknown> = {})
 /** Lines from the app's change-only test log (window.__howtogoLog). */
 export const logOf = (page: Page) => page.evaluate(() => [...(window.__howtogoLog ?? [])]);
 
-/** Tests stay hermetic: no third-party requests (fonts are self-hosted since QA-48; OneMap is stubbed). */
+/**
+ * Tests stay hermetic: no third-party requests (fonts are self-hosted since QA-48; OneMap is stubbed).
+ * QA-100: routes go on the browser context, not the page, so the service worker's own fetches (tiles) are stubbed too.
+ */
 export async function hermetic(page: Page) {
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-  await page.route('https://www.onemap.gov.sg/**', (r) => r.fulfill({ status: 204 }));
+  await page.context().route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.context().route('https://www.onemap.gov.sg/**', (r) => r.fulfill({ status: 204 }));
 }

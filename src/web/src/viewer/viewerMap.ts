@@ -83,7 +83,7 @@ export async function createViewerMap(container: HTMLElement, attributionHost: H
     zoom: opts.at ? capZoom(VIEWER_ZOOM) : 15,
     bearing: 0,
     pitch: 0,
-    minZoom: MAP_MIN_ZOOM, // as the app (1.0.1): map zoom is in 512 px units; OneMap tiles 1:1 at tileSize() (tiles.ts)
+    minZoom: MAP_MIN_ZOOM, // as the app (1.0.1): map zoom is in 512 px units; OneMap tiles at tileSize() (128 px, tiles.ts)
     maxZoom: mapMaxZoom(),
     maxBounds: [[ONEMAP_BOUNDS[0], ONEMAP_BOUNDS[1]], [ONEMAP_BOUNDS[2], ONEMAP_BOUNDS[3]]],
     attributionControl: false,
