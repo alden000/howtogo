@@ -438,3 +438,9 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-29 — 2.0.2 owner phone check
 - Mic: no prompt. Cause: Permissions-Policy microphone=() blocked the mic for every origin, so Chrome never asked (the gesture fix was needed but not enough). Fixed: microphone=(self) + smoke check (fb5b294); preview b845b07b.
 - Map still blurry: 256 px raster on a ~2.6 DPR phone = 2.6x stretch. Owner chose "smaller OneMap pictures" (over a vector basemap). Ruling: tileSize 128 (one zoom deeper) with the *_HD styles to win back label size (~0.8x of today), zoom cap re-derived for z19; side-by-side check before the owner sees it. Also folding QA-97 (flow-20 test) and dev-e2e hermetic() context.route.
+
+## 2026-11-29 — 2.0.2 released
+- Owner checked the preview (sharp map, mic) and said deploy. Production version 190cb0f8; smoke:deploy 35/35. smoke:live 10/11: the RAIL route fails only because it ran at 02:30 (trains closed); the same route at 10:00 gives 200. Follow-up: at night the app shows "service not responding" instead of "no trains now"; fix in the next round.
+- Shipped: maps open at their target view, north-up, OneMap *_HD at tileSize 128 (sharp; labels about 0.84x), Permissions-Policy microphone=(self) plus the gesture fix, QA-97/99/100.
+- Follow-up: re-record the dev-e2e L2 About baseline for the version text "2.0.2".
+- GitHub token on nnie is invalid: commits and tag v2.0.2 are local only until the owner runs gh auth login.
