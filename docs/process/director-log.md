@@ -430,3 +430,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-28 — 2.0.2 decisions (owner OK)
 - Map: HD style gives a marginal gain for 3× tile downloads → keep the plain style at 256 (default; remove the ?tiles A/B); the owner's blur = the coarse placeholder phase (the map starts at zoom 12) → create the map directly at the target camera; heading-up rotation turns raster labels upside down → on-demand map views north-up (heading cone shows direction); the zoom cap stays. Mic fix merged (13dc06a). Then QA → preview → owner check → production.
+
+## 2026-11-28 — 2.0.2-rc.3 on preview
+- QA SHIP-TO-PREVIEW (qa/reports/2.0.2.md). QA-99 fixed: merged v2.0.1 into dev/2.0.2 (c9414ff). QA-97 (flow-20 stale test, S4) and the dev-e2e hermetic() context-route change go to the next dev round; neither blocks.
+- Preview deployed (version 5ee656c3); smoke:deploy 32/32. Waiting on the owner phone check (mic prompt, map sharp/north-up) before production.
