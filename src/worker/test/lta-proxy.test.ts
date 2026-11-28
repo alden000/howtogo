@@ -35,6 +35,9 @@ function fakeProxy(handler: (url: URL) => Response | Promise<Response>) {
   const fetcher = {
     fetch: async (input: RequestInfo | URL) => {
       const url = new URL(input instanceof Request ? input.url : String(input));
+      // 2.0.1: bus-arrival requests may also start an on-demand stop-index step (src/stops.ts), which asks
+      // /cache/status first; that has its own tests (test/stops.test.ts) — answer "unavailable", unrecorded.
+      if (url.pathname === "/cache/status") return new Response("not in this test", { status: 503 });
       urls.push(url);
       return handler(url);
     },

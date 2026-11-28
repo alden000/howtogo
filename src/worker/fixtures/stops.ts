@@ -1,7 +1,7 @@
 /**
  * Fixture mode (AC 21) stop index for the bus stops of the SYNTHETIC fixture trips (52009 → 50111 on 139,
  * 54261 → 54009 on 73). Pole names follow LTA's style; the service lists are SYNTHETIC samples, not LTA
- * data. Same shape as the KV blob `stops:v1` (src/stops.ts).
+ * data. Rows have the same [name, road, services] shape as the KV index `stops:v2` (src/stops.ts).
  */
 import type { StopIndex } from "../src/stops";
 

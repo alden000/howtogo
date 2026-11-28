@@ -95,7 +95,7 @@ describe("two Workers: preview (top level) and production (M5 AC 30–32, 34)", 
   });
 
   it("the LTA_PROXY service binding note and binding stay on both Workers", () => {
-    expect(toml).toContain("Optional: reuse the LTA key of the owner's existing Worker via a service binding");
+    expect(toml).toContain("The owner's existing Worker via a service binding");
     expect(get("services", "service")).toBe('"whereisthebus-lta-proxy"');
     expect(get("env.production.services", "service")).toBe('"whereisthebus-lta-proxy"');
   });
@@ -114,9 +114,9 @@ describe("two Workers: preview (top level) and production (M5 AC 30–32, 34)", 
     expect(assignments(embedToml).find(([t, k]) => t === "" && k === "main")?.[2]).toBe('"src/index.embed.ts"');
   });
 
-  it("cron triggers: none on the preview, ONE combined expression on production (Workers Free: 5 per account)", () => {
+  it("2.0.1: no cron triggers on the preview or production (on-demand stop index); `crons = []` removes old schedules", () => {
     expect(get("triggers", "crons")).toBe("[]");
-    expect(get("env.production.triggers", "crons")).toBe('["17,47 19-20 * * *"]');
+    expect(get("env.production.triggers", "crons")).toBe("[]");
     expect(all.filter(([t, k]) => k === "crons" && t !== "triggers" && t !== "env.production.triggers")).toEqual([]);
   });
 

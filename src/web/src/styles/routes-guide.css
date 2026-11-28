@@ -105,6 +105,8 @@
 .b-mapband{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;gap:var(--s-3);align-items:center;padding:calc(env(safe-area-inset-top) + var(--s-3)) var(--s-4) var(--s-3);background:var(--c-canvas);box-shadow:var(--e-1)}
 .b-mapinstr{flex:1;min-width:0;margin:0;font-size:1.05rem;font-weight:600;line-height:1.25}
 .b-mapclose{flex:none}
+.b-mapwhat{flex:1;min-width:0}
+.b-mapdest{margin:0 0 2px;font-size:.85rem;font-weight:600;line-height:1.25;color:var(--c-ink-2)}
 .b-mapfollow{position:absolute;right:var(--s-4);bottom:calc(env(safe-area-inset-bottom) + var(--s-4));z-index:3}
 .b-map .attribhost{top:auto;bottom:calc(env(safe-area-inset-bottom) + var(--s-4));left:var(--s-4);max-width:calc(100% - 12rem)}
 /* H12 arrival */
@@ -148,3 +150,4 @@
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-arrline .arrchip{padding:var(--s-2) var(--s-3)}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-arrline :is(.fresh,.second,.loadtags){display:none}
 :root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-mapinstr{font-size:.8rem}
+:root:is([data-text-size="xlarge"],[data-text-size="xxlarge"]) .b-mapdest{font-size:.7rem}

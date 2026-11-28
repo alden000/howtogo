@@ -24,6 +24,9 @@ async function toGuide(page: Page) {
   await page.evaluate(() => (window as unknown as { __howtogo: { platform: { fake: { step(): boolean } } } }).__howtogo.platform.fake.step());
   await page.getByTestId('show-map').click();
   await page.waitForFunction(() => !!(document.querySelector('.b-map [data-testid=map]') as unknown as { __howtogoMap?: unknown })?.__howtogoMap);
+  // QA-94: the compass listener is attached lazily (its maths is a lazy chunk); under load, events fired before it
+  // are lost. Wait for the runtime's 'heading:watch' line — readiness only, every assertion below is unchanged.
+  await page.waitForFunction(() => (window as unknown as { __howtogoLog: string[] }).__howtogoLog.includes('heading:watch'), undefined, { timeout: 20_000 });
 }
 
 /** GPS course the map may show without a compass (AC 14: moving > 1 m/s), else null. */
@@ -43,7 +46,7 @@ test('cone follows a slow 90° phone turn within 300 ms; the camera turns in a f
     .poll(async () => {
       const [course, cone] = [await courseOf(page), await coneNow()];
       return course === null ? cone === null : cone !== null && diff(cone, course) < 1;
-    })
+    }, { timeout: 15_000 }) // QA-94: the silent-compass watchdog (2 s + 500 ms tick) runs late on a loaded host
     .toBe(true);
   const cone0 = await coneNow();
 

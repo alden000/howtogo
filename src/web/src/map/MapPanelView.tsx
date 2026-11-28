@@ -19,10 +19,12 @@ export interface MapPanelProps {
   me?: { pos: LatLng; acc?: number } | null;
   /** Route overview: 56 px "Bigger map" toggle (AC 41). */
   toggle?: boolean;
+  /** 2.0.1: more elements over the map (the M view's top band) that the overview fit keeps the route clear of. */
+  overlays?: () => (Element | null)[];
 }
 
 
-export function MapPanel({ steps, puck, stepIndex, me, toggle }: MapPanelProps) {
+export function MapPanel({ steps, puck, stepIndex, me, toggle, overlays }: MapPanelProps) {
   const { store } = useServices();
   const t = useT();
   const el = useRef<HTMLDivElement>(null);
@@ -43,7 +45,7 @@ export function MapPanel({ steps, puck, stepIndex, me, toggle }: MapPanelProps) 
           reducedMotion: reduced,
           attributionHost: attrib.current!,
           // Hotfix 1.0.1: the overview keeps the route clear of the attribution and the locate button.
-          overlays: () => [attrib.current, ...(box.current ? [...box.current.querySelectorAll('.mapbtn')] : [])],
+          overlays: () => [attrib.current, ...(box.current ? [...box.current.querySelectorAll('.mapbtn')] : []), ...(overlays?.() ?? [])],
         }),)
       .then((m) => {
         if (dead) return m.destroy();
@@ -70,7 +72,10 @@ export function MapPanel({ steps, puck, stepIndex, me, toggle }: MapPanelProps) 
     if (ctl && stepIndex !== undefined) ctl.stepChanged();
   }, [ctl, stepIndex]);
   useEffect(() => {
-    if (ctl && me && !puck) ctl.showMe(me);
+    if (!ctl || !me || puck) return;
+    ctl.showMe(me);
+    // 2.0.1: no route to fit (我在哪 without a trip) → the camera goes to her dot instead of staying on all of Singapore.
+    if (steps.length === 0) ctl.centerOnMe();
   }, [ctl, me?.pos.lat, me?.pos.lng, me?.acc]);
   useEffect(() => ctl?.overlaysChanged(), [ctl, !!me]);
   useEffect(() => {

@@ -66,6 +66,25 @@ async function fullyVisible(page: Page, sel: string) {
   expect(r.clipped, `${sel} not clipped by an ancestor`).toBe(false);
 }
 
+/**
+ * QA-94: scroll the element into view and wait until its position is stable over two frames (late layout —
+ * arrival chips, sign cards, fonts — or a smooth scroll can still move it). Readiness only: fullyVisible then
+ * makes the same assertions as before.
+ */
+async function settleIntoView(page: Page, sel: string) {
+  await page.locator(sel).first().evaluate(async (el) => {
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    let last = NaN;
+    for (let i = 0; i < 40; i++) {
+      el.scrollIntoView({ block: 'nearest', behavior: 'instant' as ScrollBehavior });
+      await frame();
+      const top = el.getBoundingClientRect().top;
+      if (top === last) return;
+      last = top;
+    }
+  });
+}
+
 /** main.scroll scrolls far enough to show its last child completely. */
 async function scrollsToEnd(page: Page) {
   const r = await page.locator('main.scroll').last().evaluate((el) => {
@@ -106,7 +125,7 @@ for (const textSize of ['standard', 'xxlarge'] as const) {
       await page.getByTestId('search-result-0').click();
       await expect(page.getByTestId('route-card')).toBeVisible();
       // H3 has no dock in 2.0: 就走这条 sits in the scroll; it scrolls fully into the visible area.
-      await page.getByTestId('go-this-way').evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+      await settleIntoView(page, '[data-testid=go-this-way]');
       await fullyVisible(page, '[data-testid=go-this-way]');
       await scrollsToEnd(page);
       await page.getByTestId('go-this-way').click();
@@ -117,7 +136,7 @@ for (const textSize of ['standard', 'xxlarge'] as const) {
       const c = await page.locator('.b-gscroll').evaluate((el) => el.getBoundingClientRect().bottom);
       expect(c, 'step column bottom ≤ visible height').toBeLessThanOrEqual(VISIBLE + 0.5);
       for (const id of ['again', 'next']) {
-        await page.getByTestId(id).evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+        await settleIntoView(page, `[data-testid=${id}]`);
         await fullyVisible(page, `[data-testid=${id}]`);
       }
     });
