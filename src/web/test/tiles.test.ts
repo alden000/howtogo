@@ -2,9 +2,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { LatLng } from '@howtogo/shared';
 import { corridorTiles, corridorTileZooms, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, styleForTheme } from '../src/map/onemap';
-import { MAP_MIN_ZOOM, mapMaxZoom, OVERVIEW_MAX_ZOOM, overviewFit } from '../src/map/overview';
+import { capZoom, MAP_MIN_ZOOM, mapMaxZoom, OVERVIEW_MAX_ZOOM, overviewFit } from '../src/map/overview';
 import {
+  MAX_TILE_MAGNIFICATION,
   maxCameraZoomFor,
+  tileMagnification,
   minCameraZoomFor,
   parseTileSize,
   resolveTileSizeOverride,
@@ -63,15 +65,26 @@ describe('tile maths (MapLibre picks raster level round(zoom + log2(512 / tileSi
     }
   });
 
-  it('max zoom keeps the 2.0.1 overscale budget (z19 at up to 2x); app zooms stay within native tiles', () => {
-    expect(maxCameraZoomFor(ONEMAP_MAXZOOM, 256)).toBe(19);
-    expect(mapMaxZoom(160)).toBeCloseTo(18.32, 2);
+  it('2.0.2-rc.2 cap: z19 (the deepest real OneMap level) is never drawn past 1.25x of its tileSize', () => {
+    const caps: Record<number, number> = { 256: 18.32, 176: 17.78, 160: 17.64, 144: 17.49 };
     for (const ts of TILE_SIZE_CHOICES) {
-      expect(tileScreenSize(mapMaxZoom(ts), ts) * 2 ** (tileZoomFor(mapMaxZoom(ts), ts) - ONEMAP_MAXZOOM)).toBeCloseTo(512 * 2 ** (mapMaxZoom(ts) - ONEMAP_MAXZOOM), 6);
-      // overview max 16.5 and walk follow 17 never ask beyond z19
-      expect(tileZoomFor(OVERVIEW_MAX_ZOOM, ts)).toBeLessThanOrEqual(ONEMAP_MAXZOOM);
-      expect(tileZoomFor(17, ts)).toBeLessThanOrEqual(ONEMAP_MAXZOOM);
+      const cap = mapMaxZoom(ts);
+      expect(cap, `ts ${ts}`).toBeCloseTo(caps[ts]!, 2);
+      expect(cap).toBeCloseTo(ONEMAP_MAXZOOM - Math.log2(512 / ts) + Math.log2(1.25), 9);
+      expect(tileMagnification(cap, ONEMAP_MAXZOOM, ts)).toBeCloseTo(MAX_TILE_MAGNIFICATION, 9);
+      expect(tileMagnification(cap + 0.1, ONEMAP_MAXZOOM, ts)).toBeGreaterThan(MAX_TILE_MAGNIFICATION);
+      // MapLibre's level at the cap is z19 (no deeper level exists to switch to)
+      expect(Math.min(ONEMAP_MAXZOOM, tileZoomFor(cap, ts))).toBe(ONEMAP_MAXZOOM);
+      // every zoom the app asks for stays within the cap: overview max 16.5, walk follow 17, ride 15, centre-on-me 16
+      for (const z of [OVERVIEW_MAX_ZOOM, 17, 15, 16]) {
+        expect(capZoom(z, ts)).toBe(z);
+        expect(tileMagnification(z, ONEMAP_MAXZOOM, ts)).toBeLessThanOrEqual(MAX_TILE_MAGNIFICATION);
+      }
+      expect(capZoom(20, ts)).toBe(cap);
+      // below the deepest level nothing is stretched past it
+      expect(tileMagnification(14, ONEMAP_MAXZOOM, ts)).toBe(1);
     }
+    expect(maxCameraZoomFor(ONEMAP_MAXZOOM, 256, 2)).toBe(19); // the old 2x budget, for reference
   });
 
   it('the overview frames the same camera (same area) whatever the tileSize', () => {

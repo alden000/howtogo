@@ -21,8 +21,10 @@ import { maxCameraZoomFor, minCameraZoomFor, tileSize } from './tiles';
  * (at 160 px they would show down to 8.82; tiles.test.ts checks this).
  */
 export const MAP_MIN_ZOOM = minCameraZoomFor(ONEMAP_MINZOOM, 256);
-/** Highest map zoom for the current tileSize: OneMap z19 at up to 2x (19 at 256 px as in 2.0.1; 18.32 at 160 px). */
+/** Highest map zoom for the current tileSize: OneMap z19 at up to 1.25x (18.32 at 256 px; 17.64 at 160 px). */
 export const mapMaxZoom = (ts: number = tileSize()): number => maxCameraZoomFor(ONEMAP_MAXZOOM, ts);
+/** 2.0.2-rc.2: any camera zoom the app asks for (follow-me, overview fit, centre-on-me) never passes mapMaxZoom(). */
+export const capZoom = (z: number, ts: number = tileSize()): number => Math.min(z, mapMaxZoom(ts));
 /** A short walk is shown at street level, never zoomed in absurdly. */
 export const OVERVIEW_MAX_ZOOM = 16.5;
 /** Clear space around the route: half the cased line plus the 13 px destination dot, with air. */
@@ -113,7 +115,7 @@ export function overviewFit(input: OverviewInput): OverviewFit | null {
   const m = input.margin ?? OVERVIEW_MARGIN;
   const o = input.overlays ?? {};
   const minZoom = input.minZoom ?? MAP_MIN_ZOOM;
-  const maxZoom = input.maxZoom ?? OVERVIEW_MAX_ZOOM;
+  const maxZoom = input.maxZoom ?? capZoom(OVERVIEW_MAX_ZOOM);
   const [top, bottom] = squeeze(m + (o.top ?? 0), m + (o.bottom ?? 0), height);
   const [left, right] = squeeze(m + (o.left ?? 0), m + (o.right ?? 0), width);
   const padding = { top, right, bottom, left };

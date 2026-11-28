@@ -7,9 +7,9 @@ import { signal } from '@preact/signals';
 import { destination, type LatLng, type Step } from '@howtogo/shared';
 import type { Map as MlMap, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import { log } from '../log';
-import { BEARING_MIN_GAP_MS, BEARING_TURN_MS, bearingGate, followCamera, followReducer, type FollowEvent, type FollowMode } from './follow';
+import { BEARING_MIN_GAP_MS, BEARING_TURN_MS, bearingGate, FOLLOW_ZOOM, followCamera, followReducer, type FollowEvent, type FollowMode } from './follow';
 import { createOneMapCredit, ONEMAP_BOUNDS, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, SG_CENTER, styleForTheme } from './onemap';
-import { MAP_MIN_ZOOM, mapMaxZoom, OVERVIEW_MAX_ZOOM, overlayInsets, overviewFit, overviewPoints } from './overview';
+import { capZoom, MAP_MIN_ZOOM, mapMaxZoom, OVERVIEW_MAX_ZOOM, overlayInsets, overviewFit, overviewPoints } from './overview';
 import { tileSize, tileSizeSettled } from './tiles';
 
 type MapLibre = typeof import('maplibre-gl');
@@ -146,7 +146,7 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
     center: SG_CENTER,
     zoom: 12,
     minZoom: MAP_MIN_ZOOM, // hotfix 1.0.1: OneMap z11 tiles already show at map zoom 9.5 (overview.ts)
-    maxZoom: mapMaxZoom(), // 2.0.2: OneMap z19 at up to 2x for the tileSize (18.32 at 160 px)
+    maxZoom: mapMaxZoom(), // 2.0.2-rc.2: OneMap z19 at up to 1.25x for the tileSize (17.64 at 160 px)
     maxBounds: [
       [ONEMAP_BOUNDS[0], ONEMAP_BOUNDS[1]],
       [ONEMAP_BOUNDS[2], ONEMAP_BOUNDS[3]],
@@ -252,7 +252,7 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
     const fit = overviewFit({ points: overviewPoints(routeSteps), width: w, height: h, overlays: over, ...(margin !== undefined ? { margin } : {}) });
     if (!fit) return;
     map.resize();
-    map.fitBounds(fit.bounds, { padding: fit.padding, maxZoom: OVERVIEW_MAX_ZOOM, duration: animate ? dur() : 0, bearing: 0, pitch: 0 });
+    map.fitBounds(fit.bounds, { padding: fit.padding, maxZoom: capZoom(OVERVIEW_MAX_ZOOM), duration: animate ? dur() : 0, bearing: 0, pitch: 0 });
     log(`map:fit ${fit.fits ? 'all' : 'clamped'}`);
   }
 
@@ -274,7 +274,7 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
   function applyFollow() {
     if (follow.value !== 'follow' || !lastPuck) return;
     autoFit = false;
-    const cam = followCamera(lastPuck.pos, camBearing, followZoom);
+    const cam = followCamera(lastPuck.pos, camBearing, capZoom(followZoom ?? FOLLOW_ZOOM));
     map.easeTo({ ...cam, duration: dur() });
   }
 
@@ -297,7 +297,7 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
     lastTurnAt = now();
     turns++;
     autoFit = false;
-    const cam = followCamera(lastPuck.pos, camBearing, followZoom);
+    const cam = followCamera(lastPuck.pos, camBearing, capZoom(followZoom ?? FOLLOW_ZOOM));
     if (dur() === 0) map.jumpTo(cam);
     else map.easeTo({ ...cam, duration: BEARING_TURN_MS, easing: (t: number) => t });
   }
@@ -332,7 +332,7 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
     centerOnMe() {
       if (!lastPuck) return;
       autoFit = false;
-      map.easeTo({ center: [lastPuck.pos.lng, lastPuck.pos.lat], zoom: Math.max(map.getZoom(), 16), duration: dur() });
+      map.easeTo({ center: [lastPuck.pos.lng, lastPuck.pos.lat], zoom: capZoom(Math.max(map.getZoom(), 16)), duration: dur() });
       log('map:centre-me');
     },
     resize() {

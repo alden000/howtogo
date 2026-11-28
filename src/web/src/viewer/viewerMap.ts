@@ -6,7 +6,7 @@
  */
 import type { GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import { createOneMapCredit, ONEMAP_BOUNDS, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, styleForTheme } from '../map/onemap';
-import { MAP_MIN_ZOOM, mapMaxZoom } from '../map/overview';
+import { capZoom, MAP_MIN_ZOOM, mapMaxZoom } from '../map/overview';
 import { tileSize } from '../map/tiles';
 
 export interface Puck {
@@ -129,7 +129,7 @@ export async function createViewerMap(container: HTMLElement, attributionHost: H
       map.setPaintProperty('dot', 'circle-color', p.grey ? greyColor : puckColor);
       if (first) {
         first = false;
-        map.jumpTo({ center: [p.lng, p.lat], zoom: 16 });
+        map.jumpTo({ center: [p.lng, p.lat], zoom: capZoom(16) });
       } else if (following) camera();
     },
     onFollowChange(cb) {

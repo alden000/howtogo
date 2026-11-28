@@ -2236,3 +2236,20 @@ Version 2.0.2-rc.1.
 - Docker dev-e2e (1 worker): `hotfix-101` 9/9 and `mapview-201` 4/4. Under a 2-worker run on the loaded host, the legacy hotfix-101 tests timed out waiting for `map-recentre`. They pass alone and in the 1-worker run.
 - Viewer `e2e-viewer/map.spec.ts`: 2/2. It ran against the vite preview only, because `wrangler dev` timed out on this host and this spec stubs every API.
 - Size budgets OK: home 95.2/100 KB, viewer 57.0/60 KB.
+
+## 2026-11-28 — 2.0.2-rc.2 sharper map: camera cap at 1.25× of OneMap's deepest tile (Developer, dev/2.0.2)
+
+**Measured** (docs/research/basemap-hidpi.md §5): the deepest real OneMap level is z19 for Default, Night, Default_HD and Night_HD. Plain z20 is empty (200, 0 bytes). HD z20 re-renders z19 with no new geometry and with small (non-HD) labels, so `ONEMAP_MAXZOOM` stays 19 for both.
+
+**Changed**
+- `tiles.ts`: `MAX_TILE_MAGNIFICATION = 1.25`. `maxCameraZoomFor` is now `19 − log2(512/ts) + log2(1.25)`, giving 18.32 / 17.78 / 17.64 / 17.49 for 256 / 176 / 160 / 144 (was 2×: 19 / 18.46 / 18.32 / 18.17). New `tileMagnification(z, maxTile, ts)`.
+- `overview.ts`: `capZoom(z)`. Applied to the follow-me camera (walk 17, ride 15), the overview `fitBounds` max and `overviewFit`'s default max, centre-on-me, and the viewer's jump. The maps' `maxZoom` (pinch) uses the same cap in the app and the viewer.
+- No app-set zoom actually changes. Walk 17 (~233 m across 390 px), ride 15 (~931 m) and overview max 16.5 are all under every cap. Only pinch-zoom stops earlier (at 160: 17.64 = ~149 m across).
+
+**Finding.** The Director's blurred walk-map screenshots are not overzoom. They are MapLibre's parent-tile placeholder (z13/z14 tiles from the initial zoom 12, stretched 16–32×) captured before the z18/z19 tiles had loaded. After `areTilesLoaded()`, tiles=256 and 160 are both sharp. Suggested follow-up: create the map at the follow camera, so no low-level placeholder exists. Also noted: heading-up rotates the raster, so OneMap labels read upside-down when walking south (inherent to raster heading-up).
+
+**Tests**
+- Unit (`tiles.test.ts`): cap per tileSize, magnification at and past the cap, `capZoom` leaves 15/16/16.5/17 alone and clamps 20.
+- Dev-e2e `e2e/mapzoom-202.spec.ts`: walk follow-me 看地图 (zoom 17 ≤ cap 17.64, maxZoom ≤ cap, a jump to 22 stops at the cap) and the H3 overview (fitted zoom ≤ cap, pinch ≤ cap).
+- Docker: mapzoom-202, mapview-201, b20-guide, c20-screens, m6, m6-wa all pass, 110 tests. One b20 F1 M-1 layout-shift timing flake (2.0016 vs < 2) passed 3/3 on rerun. No baseline changed (tiles are stubbed in e2e and no app zoom moved), so nothing was re-recorded.
+- Version untouched: package.json / version.ts still read 2.0.2-rc.1.
