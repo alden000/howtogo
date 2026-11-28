@@ -404,3 +404,8 @@ Owner: "Go with all your recommended defaults. No need android play store."
 
 ## 2026-11-28 — rc.3 QA confirmation (0fa164b): PASS WITH NOTES
 - Release build: LCP / 2457 vs 1.3.0 2562; /settings 2568 vs 2729; TBT 157; CLS 0; v20 322/322, regression 13/13, upgrade/fresh 10/10. Notes: a 43 ms LCP margin; QA-93 (the gate's Lighthouse + zip use the gallery build — measure the release build; fix in 2.0.1); QA-94 dev-e2e flakes. Ruling: ship the release build at 2.0.0 after the owner's phone OK. Merged into the session branch (rc.3); production NOT deployed yet.
+
+## 2026-11-28 — v2.0.0 LIVE (owner OK after the preview check)
+- Production smoke:deploy 42/42, smoke:live 11/11. Cron NOT created: the account is at the Workers Free limit of 5 (copycat-licence, copycat-licence-staging, ums-ping, whereisthebus-lta-proxy ×2). The stop index stays empty → sign cards omit service lists (by design, never invented). 2.0.1: on-demand refresh of the stop index (ctx.waitUntil when stale > 24 h, resumable chunks); drop the cron.
+- Owner: is the map retina-sharp? Finding: OneMap raster tiles are 256 px only (the *_HD styles are also 256×256), so on a ~3× phone screen the tiles are upscaled and look soft. Overzoom (tileSize 128) would be sharper but halves label size (bad for seniors). Owner screenshot of the 2.0 map view also shows a header reading only "去" (destination name missing) and no visible route line/position → 2.0.1 bugs to check.
+- QA-93/94 → 2.0.1.
