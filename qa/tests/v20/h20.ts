@@ -74,7 +74,12 @@ export interface Api20 {
 /** Stub every /api call; returns the list of called paths (for "called once" / "not on the Home path" checks). */
 export async function api20(page: Page, o: Api20 = {}) {
   const calls: string[] = [];
-  await page.route('**/api/**', async (r) => {
+  // QA-100 (2.0.2): context-level, not page-level. Once the app's service worker controls the page, it answers
+  // /api/* (except share/health) and OneMap tiles itself with its own fetch(); page.route never sees those, so they
+  // reached `vite preview` (SPA fallback: index.html with 200 → routes-error) or the real tile server. Chromium
+  // routes service-worker requests through BrowserContext.route. Later registrations win, so a second boot20()
+  // in the same test still overrides the first (the old `page.unroute('**/api/**')` calls are now harmless no-ops).
+  await page.context().route('**/api/**', async (r) => {
     const u = new URL(r.request().url());
     calls.push(u.pathname + u.search);
     const send = async (x: Reply) => {
@@ -124,8 +129,8 @@ export interface Boot20 {
 export const thirdParty: string[] = [];
 
 export async function boot20(page: Page, o: Boot20 = {}) {
-  await page.route(/fonts\.(googleapis|gstatic)\.com|typekit|fontawesome|cdn\./, (r) => (thirdParty.push(r.request().url()), r.abort()));
-  await page.route('https://www.onemap.gov.sg/**', (r) => r.fulfill({ status: 204 }));
+  await page.context().route(/fonts\.(googleapis|gstatic)\.com|typekit|fontawesome|cdn\./, (r) => (thirdParty.push(r.request().url()), r.abort()));
+  await page.context().route('https://www.onemap.gov.sg/**', (r) => r.fulfill({ status: 204 })); // QA-100: the SW fetches tiles too
   if (o.clock !== false) await pinClock(page, FIXED);
   if (o.voices !== 'real') await stubVoices(page, o.voices ?? 'zh+en');
   if (o.reducedMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
