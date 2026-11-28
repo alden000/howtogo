@@ -2183,3 +2183,56 @@ Branch `dev/2.0.1` from v2.0.0. Web + Worker only (no APK/Gradle); nothing deplo
 Version 2.0.1 (web package, APP_VERSION, fixa test).
 
 **Results.** typecheck 0. Unit: shared 452, web 431 (share-contract timed out once under full parallel load, 3/3 alone), worker 317 (24 files incl. stops + stops-size), scripts 10. Wrangler dry-run preview + production OK (no schedule). Docker dev-e2e full (no baseline changed or updated): **213/214**, the one failure compass "turns ≥ 3" (above); targeted Docker ×3: viewport-122 all pass, mapview-201 all pass, compass turn test 2/3. QA v20 once: 317 passed, 2 skipped, 3 failed (bigtext H5 walk 360 at 100/150/200 %) — 4/4 alone (load). Lock taken for both heavy runs and released; no servers left.
+
+## 2026-11-28 — Developer: 2.0.2 (sharper basemap on high-density phones), web only
+Branch `dev/2.0.2` from `dev/2.0.1` 24b7d76. Implements option A of `docs/research/basemap-hidpi.md` (on the main checkout). Nothing deployed. The only outside calls were a handful of public OneMap tiles fetched to check that `Default_HD`/`Night_HD` answer 200 (~8–13 KB per tile), with UA `HowToGo/2.0`.
+
+### What changed
+- `src/web/src/map/tiles.ts` (new) holds the single constant `TILE_SIZE_DEFAULT = 160` and the tile maths: MapLibre fetches level `round(zoom + log2(512/tileSize))`, plus min/max camera zoom, corridor levels and the viewport tile count.
+- `onemap.ts`: `styleForTheme` returns light `Default_HD` and dark `Night_HD`. Only `?tiles=256` brings back the 2.0.1 look (plain styles at 1:1). The app map (`map.ts`), the viewer map (`viewerMap.ts`) and the theme switch (`setTiles`) all go through it with `tileSize: tileSize()`.
+- Zoom: camera zoom stays in 512 px units, so **the same camera shows the same area**. Only the tile level fetched for it moves (256 px: +1; 160 px: +1.68).
+  - The overview fit (hotfix 1.0.1) and `OVERVIEW_MAX_ZOOM` 16.5 are unchanged. `MAP_MIN_ZOOM` stays 9.5, the 1.0.1 floor; at 160 px, z11 tiles would draw down to 8.82.
+  - Map `maxZoom` = `mapMaxZoom()` = OneMap z19 at up to 2×, the same overscale budget as 2.0.1: 19 at 256 px, 18.32 at 160 px. The viewer uses the same limits.
+  - The source `minzoom`/`maxzoom` stay 11/19.
+- Offline corridor (`main.tsx`): the levels come from `corridorTileZooms()`, i.e. camera z14–16. That is z15–17 at 256 px (as before) and **z16–18** at 144/160/176. The cap goes from 600 to 1200 in `corridorTiles` and in the SW `MAX_TRIP_TILES`. The SW tile LRU goes from 800 to 1600 tiles (~2× tiles per view).
+- Attribution is unchanged (the same `createOneMapCredit`).
+
+### TEMPORARY `?tiles=144|160|176|256` (owner A/B on the preview) — remove after the choice
+- App: the value is kept for the tab (sessionStorage `mode.tiles`; an invalid value clears it). It is applied only when `import.meta.env.DEV` is set (vite dev server) or when `/api/health` answers `fixtureMode: true`, which is the preview Worker (`FIXTURE_MODE=1`). Production answers `false`, so the parameter is ignored there, even though preview and production share one build. `?sample=1` and `?mock=1` do not unlock it. The value takes effect for maps opened after the health check, so open the map (or reload) after landing on the URL.
+- Viewer (`/t/:id?tiles=…`): only when the parameter is present does it ask `/api/health`, with the same rule.
+- Removal: delete `parseTileSize`/`setTileSizeOverride`/`tileOverrideAllowed` and their call sites in `main.tsx` and `viewer/main.ts`, and the two `?tiles=` blocks in `e2e/hotfix-101.spec.ts`.
+
+### Tile requests for a route overview
+Real MapLibre counts: Docker dev-e2e, map view 390×844, Seletar → Novena (hotfix-101), overview zoom 12.18, unique tile URLs to open the view.
+
+| tileSize | level | requests |
+|---|---|---|
+| 256 (2.0.1) | z13 | 12 |
+| 176 | z14 | 37 |
+| 160 | z14 | 37 |
+| 144 | z14 | 37 |
+
+At a given zoom, 144, 160 and 176 usually pick the same level, so they cost the same. They differ only in where the level switches: 176 switches latest and 144 earliest.
+
+Analytic counts (`test/tiles.test.ts`, `HTG_REPORT=1`), 256 / 176 / 160 / 144:
+- Toa Payoh → Bishan, 390×600 at z14.39: 9 / 20 / 20 / 20.
+- Seletar → Novena, 380×285 card: 9 / 9 / 9 / 16.
+
+Offline corridor for Seletar → Novena: 246 tiles (z15–17) → 471 tiles (z16–18). At ~10 KB per tile, that is ~2.5 MB → ~4.7 MB.
+
+### Tests
+- Unit: new `test/tiles.test.ts` covers level formula, 0.71–1.41× tile scale, min/max zoom, same overview camera for every size, styles, override gating and corridor levels/caps. `fixa` version.
+- Dev-e2e (Docker): `hotfix-101` gains 5 tests. They check:
+  - the production Worker ignores `?tiles=`;
+  - `Night_HD` at the 160 px level;
+  - the preview size choices give the same framing and style.
+- No baseline changed (tiles are stubbed 204 in dev-e2e, 1×1 PNG in the viewer spec), so none were re-recorded.
+
+Version 2.0.2-rc.1.
+
+**Results.**
+- Typecheck: 0, app and SW.
+- Web unit: 442 tests, 437 passed in the full parallel run. The 5 failures were runtime/runtime-m2/share-contract hitting the 5 s timeout under host load. The same files pass 46/46 alone with a longer timeout; the code paths are untouched.
+- Docker dev-e2e (1 worker): `hotfix-101` 9/9 and `mapview-201` 4/4. Under a 2-worker run on the loaded host, the legacy hotfix-101 tests timed out waiting for `map-recentre`. They pass alone and in the 1-worker run.
+- Viewer `e2e-viewer/map.spec.ts`: 2/2. It ran against the vite preview only, because `wrangler dev` timed out on this host and this spec stubs every API.
+- Size budgets OK: home 95.2/100 KB, viewer 57.0/60 KB.

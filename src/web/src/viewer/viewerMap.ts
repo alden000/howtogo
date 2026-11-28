@@ -6,6 +6,8 @@
  */
 import type { GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import { createOneMapCredit, ONEMAP_BOUNDS, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, styleForTheme } from '../map/onemap';
+import { MAP_MIN_ZOOM, mapMaxZoom } from '../map/overview';
+import { tileSize } from '../map/tiles';
 
 export interface Puck {
   lat: number;
@@ -63,7 +65,7 @@ export async function createViewerMap(container: HTMLElement, attributionHost: H
     style: {
       version: 8,
       sources: {
-        onemap: { type: 'raster', tiles: [ONEMAP_TILE_URL(styleForTheme(opts.dark))], tileSize: 256, minzoom: ONEMAP_MINZOOM, maxzoom: ONEMAP_MAXZOOM, bounds: ONEMAP_BOUNDS },
+        onemap: { type: 'raster', tiles: [ONEMAP_TILE_URL(styleForTheme(opts.dark))], tileSize: tileSize(), minzoom: ONEMAP_MINZOOM, maxzoom: ONEMAP_MAXZOOM, bounds: ONEMAP_BOUNDS },
       },
       layers: [
         { id: 'land', type: 'background', paint: { 'background-color': tok(container, 'm-land') } },
@@ -72,8 +74,8 @@ export async function createViewerMap(container: HTMLElement, attributionHost: H
     },
     center: [103.8198, 1.3521],
     zoom: 15,
-    minZoom: ONEMAP_MINZOOM - 1.5, // as the app (1.0.1, MAP_MIN_ZOOM): map zoom is in 512 px units, OneMap tiles 256 px
-    maxZoom: ONEMAP_MAXZOOM,
+    minZoom: MAP_MIN_ZOOM, // as the app (1.0.1): map zoom is in 512 px units; 2.0.2 HD tiles at tileSize() (tiles.ts)
+    maxZoom: mapMaxZoom(),
     maxBounds: [[ONEMAP_BOUNDS[0], ONEMAP_BOUNDS[1]], [ONEMAP_BOUNDS[2], ONEMAP_BOUNDS[3]]],
     attributionControl: false,
     dragRotate: false,

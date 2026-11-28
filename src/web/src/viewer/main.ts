@@ -8,6 +8,7 @@ import { connectLive } from './live';
 import { renderParts } from './render';
 import { applyShare, deriveView, endShare, initialMemory, pickLang, SHARE_ID_RE, type Memory, type ViewKind } from './state';
 import type { ViewerMap } from './viewerMap';
+import { parseTileSize, setTileSizeOverride, tileOverrideAllowed } from '../map/tiles';
 
 const LANG_KEY = 'howtogo.viewer.lang';
 const BASE = import.meta.env.VITE_API_BASE ?? '';
@@ -50,6 +51,25 @@ function announce(text: string, assertive: boolean) {
   setTimeout(() => (el.textContent = text), 50);
 }
 
+/**
+ * 2.0.2 TEMPORARY `?tiles=144|160|176|256` (basemap tile-size comparison, map/tiles.ts): honoured in a dev server,
+ * or when the Worker reports fixtureMode (the preview). Only asks /api/health when the parameter is present.
+ */
+async function tilesOverride(): Promise<void> {
+  const v = new URLSearchParams(location.search).get('tiles');
+  if (!v || !parseTileSize(v)) return;
+  let fixture = false;
+  if (!import.meta.env.DEV) {
+    try {
+      const r = await fetch(`${BASE}/api/health`, { cache: 'no-store' });
+      fixture = r.ok && ((await r.json()) as { fixtureMode?: unknown }).fixtureMode === true;
+    } catch {
+      /* no override */
+    }
+  }
+  setTileSizeOverride(v, tileOverrideAllowed(import.meta.env.DEV, fixture));
+}
+
 function ensureMap() {
   if (map || mapLoading) return;
   mapLoading = true;
@@ -57,7 +77,8 @@ function ensureMap() {
   // Text first: the map is fetched after the card has painted (AC 17).
   requestAnimationFrame(() =>
     setTimeout(() => {
-      import('./viewerMap')
+      tilesOverride()
+        .then(() => import('./viewerMap'))
         .then((m) => m.createViewerMap($('mapcanvas'), $('attrib'), { dark, reducedMotion }))
         .then((m) => {
           map = m;

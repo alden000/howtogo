@@ -1,5 +1,8 @@
 /** OneMap raster basemap constants (verified 2026-11-17 against OneMap TileJSON + docs). */
-export type OneMapStyle = 'Default' | 'Night' | 'Grey';
+import { tileSize, tileZoomsFor } from './tiles';
+
+/** 2.0.2: the *_HD styles draw labels ~1.65x larger on the same 256 px tiles (docs/research/basemap-hidpi.md). */
+export type OneMapStyle = 'Default' | 'Night' | 'Grey' | 'Default_HD' | 'Night_HD';
 
 export const ONEMAP_TILE_URL = (style: OneMapStyle) => `https://www.onemap.gov.sg/maps/tiles/${style}/{z}/{x}/{y}.png`;
 /** From https://www.onemap.gov.sg/maps/json/raster/tilejson/2.2.0/Default.json */
@@ -42,7 +45,17 @@ export function createOneMapCredit(doc: Document = document): HTMLParagraphEleme
   return p;
 }
 
-export const styleForTheme = (dark: boolean): OneMapStyle => (dark ? 'Night' : 'Default');
+/**
+ * Light Default_HD / dark Night_HD, drawn at tileSize() (~160 px). Only the temporary `?tiles=256` comparison
+ * (tiles.ts) brings back the 2.0.1 look: plain Default / Night at 1:1, since HD labels at 256 px would be ~1.65x.
+ */
+export const styleForTheme = (dark: boolean, ts: number = tileSize()): OneMapStyle =>
+  ts >= 256 ? (dark ? 'Night' : 'Default') : dark ? 'Night_HD' : 'Default_HD';
+
+/** Camera zooms an offline trip is shown at: ride follow 15, walk follow 17 (capped by tiles), overview/street 14–16. */
+export const CORRIDOR_CAMERA_ZOOMS = [14, 15, 16] as const;
+/** Tile levels the offline corridor pre-cache fetches: 2.0.1 (256 px) z15–17; at 160 px z16–18. */
+export const corridorTileZooms = (ts: number = tileSize()): number[] => tileZoomsFor(CORRIDOR_CAMERA_ZOOMS, ONEMAP_MINZOOM, ONEMAP_MAXZOOM, ts);
 
 /** Slippy-map tile index for a coordinate (used to pre-cache corridor tiles for offline trips). */
 export function tileXY(lat: number, lng: number, z: number): { x: number; y: number } {
@@ -53,8 +66,8 @@ export function tileXY(lat: number, lng: number, z: number): { x: number; y: num
   return { x, y };
 }
 
-/** Tile URLs covering a polyline (plus a 1-tile margin) at the given zooms. */
-export function corridorTiles(points: { lat: number; lng: number }[], zooms: number[], style: OneMapStyle, max = 600): string[] {
+/** Tile URLs covering a polyline (plus a 1-tile margin) at the given zooms. 2.0.2: cap 1200 (= the SW trip cache), as HD levels sit one deeper (~2x tiles). */
+export function corridorTiles(points: { lat: number; lng: number }[], zooms: number[], style: OneMapStyle, max = 1200): string[] {
   const out = new Set<string>();
   for (const z of zooms) {
     for (const p of points) {

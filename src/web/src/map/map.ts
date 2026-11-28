@@ -9,7 +9,8 @@ import type { Map as MlMap, GeoJSONSource, StyleSpecification } from 'maplibre-g
 import { log } from '../log';
 import { BEARING_MIN_GAP_MS, BEARING_TURN_MS, bearingGate, followCamera, followReducer, type FollowEvent, type FollowMode } from './follow';
 import { createOneMapCredit, ONEMAP_BOUNDS, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, SG_CENTER, styleForTheme } from './onemap';
-import { MAP_MIN_ZOOM, OVERVIEW_MAX_ZOOM, overlayInsets, overviewFit, overviewPoints } from './overview';
+import { MAP_MIN_ZOOM, mapMaxZoom, OVERVIEW_MAX_ZOOM, overlayInsets, overviewFit, overviewPoints } from './overview';
+import { tileSize } from './tiles';
 
 type MapLibre = typeof import('maplibre-gl');
 let loading: Promise<MapLibre> | null = null;
@@ -125,7 +126,7 @@ function baseStyle(dark: boolean): StyleSpecification {
       onemap: {
         type: 'raster',
         tiles: [ONEMAP_TILE_URL(styleForTheme(dark))],
-        tileSize: 256,
+        tileSize: tileSize(), // 2.0.2: HD tiles at ~160 px (tiles.ts)
         minzoom: ONEMAP_MINZOOM,
         maxzoom: ONEMAP_MAXZOOM,
         bounds: ONEMAP_BOUNDS,
@@ -143,7 +144,7 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
     center: SG_CENTER,
     zoom: 12,
     minZoom: MAP_MIN_ZOOM, // hotfix 1.0.1: OneMap z11 tiles already show at map zoom 9.5 (overview.ts)
-    maxZoom: ONEMAP_MAXZOOM,
+    maxZoom: mapMaxZoom(), // 2.0.2: OneMap z19 at up to 2x for the tileSize (18.32 at 160 px)
     maxBounds: [
       [ONEMAP_BOUNDS[0], ONEMAP_BOUNDS[1]],
       [ONEMAP_BOUNDS[2], ONEMAP_BOUNDS[3]],
