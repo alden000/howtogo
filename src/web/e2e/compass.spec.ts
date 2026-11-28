@@ -1,13 +1,14 @@
 /**
- * 1.2.1 compass fix: H5 heading cone + heading-up camera driven by real deviceorientationabsolute events
- * (the demo platform uses the web compass). Owner report: the compass did not follow the phone turning.
+ * 1.2.1 compass fix: H5 heading cone driven by real deviceorientationabsolute events (the demo platform uses the
+ * web compass). Owner report: the compass did not follow the phone turning. 2.0.2: the map itself stays north-up
+ * (raster labels never upside down); only the cone turns.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { hermetic, onboarded } from './util';
 
 test.use({ serviceWorkers: 'block' });
 
-type MapHook = { cone(): number | null; turns(): number };
+type MapHook = { cone(): number | null; map: { getBearing(): number } };
 
 const TTSH = { name: 'Tan Tock Seng Hospital', zh: '陈笃生医院', address: '11 Jalan Tan Tock Seng Singapore 308433', postal: '308433', lat: 1.32135, lng: 103.8465 };
 
@@ -38,7 +39,7 @@ const courseOf = (page: Page) =>
 
 const diff = (a: number, b: number) => Math.abs(((((b - a) % 360) + 540) % 360) - 180);
 
-test('cone follows a slow 90° phone turn within 300 ms; the camera turns in a few steps, not on every sample', async ({ page }) => {
+test('cone follows a slow 90° phone turn within 300 ms; the map stays north-up (2.0.2)', async ({ page }) => {
   await toGuide(page);
   // No compass yet (desktop): no compass direction — the GPS course while the demo fix moves, else the plain dot.
   const coneNow = () => page.evaluate(() => (document.querySelector('.b-map [data-testid=map]') as unknown as { __howtogoMap: MapHook }).__howtogoMap.cone());
@@ -69,7 +70,7 @@ test('cone follows a slow 90° phone turn within 300 ms; the camera turns in a f
       await wait(16);
     }
     const startCone = hook.cone();
-    const turns0 = hook.turns();
+    let maxBearing = Math.abs(hook.map.getBearing());
     // Slow 90° turn to the west over 3 s (alpha 0 → 90 ⇒ heading 360 → 270), ~60 Hz.
     const t0 = performance.now();
     let maxLag = 0;
@@ -79,6 +80,7 @@ test('cone follows a slow 90° phone turn within 300 ms; the camera turns in a f
       await wait(16);
       const want = (360 - 90 * k) % 360;
       const c = hook.cone();
+      maxBearing = Math.max(maxBearing, Math.abs(hook.map.getBearing()));
       if (c !== null && k > 0.1) maxLag = Math.max(maxLag, Math.abs(((((want - c) % 360) + 540) % 360) - 180));
       if (k >= 1) break;
     }
@@ -88,7 +90,7 @@ test('cone follows a slow 90° phone turn within 300 ms; the camera turns in a f
       fire(90);
       await wait(16);
     }
-    return { relCone, startCone, endCone: hook.cone(), maxLag, turns: hook.turns() - turns0 };
+    return { relCone, startCone, endCone: hook.cone(), maxLag, maxBearing, endBearing: hook.map.getBearing() };
   });
 
   // the relative event changed nothing
@@ -99,13 +101,9 @@ test('cone follows a slow 90° phone turn within 300 ms; the camera turns in a f
   expect(diff(r.endCone!, 270)).toBeLessThanOrEqual(4);
   // during the turn the cone never trails by more than ~one smoothing step
   expect(r.maxLag).toBeLessThan(20);
-  // the camera turned in ≥ 10° steps (90° → ≤ 9 turns, plus the catch-up), never once per sample (~180 samples)
-  expect(r.turns).toBeGreaterThanOrEqual(3);
-  expect(r.turns).toBeLessThanOrEqual(11);
-  // and the map bearing followed: heading-up ≈ 270°
-  await expect
-    .poll(async () => page.evaluate(() => (document.querySelector('.b-map [data-testid=map]') as unknown as { __howtogoMap: { map: { getBearing(): number } } }).__howtogoMap.map.getBearing()))
-    .toBeLessThan(-80);
+  // 2.0.2: the camera never turned — north-up throughout (the cone alone shows her direction)
+  expect(r.maxBearing).toBe(0);
+  expect(r.endBearing).toBe(0);
 });
 
 test('compass goes silent → compass cone dropped after 2 s (GPS course or plain dot, never a stale direction)', async ({ page }) => {

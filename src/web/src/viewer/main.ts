@@ -50,6 +50,9 @@ function announce(text: string, assertive: boolean) {
   setTimeout(() => (el.textContent = text), 50);
 }
 
+/** The sharer's latest position, read when the map is created (it opens there, 2.0.2). */
+let mapAt: { lat: number; lng: number } | null = null;
+
 function ensureMap() {
   if (map || mapLoading) return;
   mapLoading = true;
@@ -58,7 +61,7 @@ function ensureMap() {
   requestAnimationFrame(() =>
     setTimeout(() => {
       import('./viewerMap')
-        .then((m) => m.createViewerMap($('mapcanvas'), $('attrib'), { dark, reducedMotion }))
+        .then((m) => m.createViewerMap($('mapcanvas'), $('attrib'), { dark, reducedMotion, at: mapAt }))
         .then((m) => {
           map = m;
           app.dataset.map = 'ready';
@@ -121,6 +124,7 @@ function render() {
   $('mapimg').setAttribute('aria-label', P.mapLabel);
   $('locate').setAttribute('aria-label', P.locate);
   if (showMap && v.pos) {
+    mapAt = { lat: v.pos.lat, lng: v.pos.lng };
     ensureMap();
     map?.resize();
     map?.setPuck({ ...v.pos, grey: v.greyPuck });

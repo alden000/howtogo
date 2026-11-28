@@ -1,6 +1,6 @@
 /**
- * 1.1 Web Speech recognition (6g.3 alternatives, 6g.4 partial words). A lazy chunk (QA-63): web.ts keeps only
- * the feature check in the Home entry and loads this on first use; H2 Search imports it so it is ready.
+ * 1.1 Web Speech recognition (6g.3 alternatives, 6g.4 partial words). In the entry since 2.0.2 (start() must run
+ * synchronously inside the tap for Chrome's mic prompt; QA-63's lazy chunk broke that).
  */
 import type { Heard, ListenOptions, RecognitionApi, SpeechAlternative } from './types';
 
@@ -31,7 +31,7 @@ export function readAlternatives(result: ArrayLike<{ transcript: string; confide
   return { text: alternatives[0]?.transcript ?? '', alternatives };
 }
 
-/** The Web Speech engine wrapper behind `platform.recognition` (web.ts loads it on first use). */
+/** The Web Speech engine wrapper behind `platform.recognition`. */
 export function makeRecognition(Ctor: new () => SR): RecognitionApi {
   let cur: SR | null = null;
   const listenAll = (lang: 'zh-CN' | 'en-SG', opts?: ListenOptions): Promise<Heard> => {

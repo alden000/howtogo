@@ -23,7 +23,9 @@ export default {
     locale: 'zh-CN',
     timezoneId: 'Asia/Singapore',
     geolocation: { latitude: 1.33465, longitude: 103.8491, accuracy: 10 },
-    permissions: ['geolocation'],
+    // 2.0.2: a phone that already allowed the mic (headless Chromium otherwise reports it 'denied', and the app then
+    // shows the how-to-allow sheet instead of starting recognition — e2e/mic-202 covers the prompt and denied paths).
+    permissions: ['geolocation', 'microphone'],
     trace: 'off',
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],

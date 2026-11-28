@@ -5,6 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { hermetic, logOf, onboarded } from './util';
 
+const TTSH = { name: 'Tan Tock Seng Hospital', zh: '陈笃生医院', address: '11 Jalan Tan Tock Seng Singapore 308433', postal: '308433', lat: 1.32135, lng: 103.8465 };
 const screen = (page: Page) => page.locator('.stage > .screen').first();
 
 async function go(page: Page, path: string) {
@@ -14,13 +15,27 @@ async function go(page: Page, path: string) {
 }
 
 test.describe('2.0 deep links and Back (AC 59/60)', () => {
+  // QA-97 (qa/reports/2.0.2.md §1): H3a needs a plan with options to compare; seed one (mock mode fills the options)
+  // before the deep link. Without a plan, H3a correctly sends her Home (the control test below).
   test('/routes/other seeds H3 and Home under it', async ({ page }) => {
     await onboarded(page);
-    await go(page, '/routes/other');
+    await page.addInitScript((to) => {
+      if (!sessionStorage.getItem('howtogo.plan')) sessionStorage.setItem('howtogo.plan', JSON.stringify({ from: null, to, options: [], selected: 0 }));
+    }, TTSH);
+    await go(page, '/routes'); // mock mode fills plan.options
+    await expect(page.getByTestId('route-card').first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem('howtogo.plan') || '{}').options?.length ?? 0)).toBeGreaterThan(0);
+    await go(page, '/routes/other'); // the deep link, now with something to compare
     await expect(screen(page)).toHaveAttribute('data-screen', 'routes_other');
     await page.goBack();
     await expect(screen(page)).toHaveAttribute('data-screen', 'routes');
     await page.goBack();
+    await expect(screen(page)).toHaveAttribute('data-screen', 'home');
+  });
+
+  test('/routes/other with no plan: nothing to compare, H3a sends her Home', async ({ page }) => {
+    await onboarded(page);
+    await go(page, '/routes/other');
     await expect(screen(page)).toHaveAttribute('data-screen', 'home');
   });
 

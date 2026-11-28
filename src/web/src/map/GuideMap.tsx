@@ -44,8 +44,20 @@ export function GuideMap(p: GuideMapProps) {
     let c: MapController | null = null;
     let dead = false;
     const reduced = document.documentElement.classList.contains('rm');
+    // 2.0.2: created at the follow camera (her dot, or the current step's start before a fix) so no coarse tiles show first.
+    const at = p.puck?.pos ?? p.steps[p.stepIndex]?.start ?? p.steps[0]?.start;
+    const initial = at ? { at, zoom: p.zoom, padding: p.padding } : undefined;
     import('./map')
-      .then((m) => m.createMapController(el.current!, { dark, reducedMotion: reduced, animations: () => powerPolicy(runtime.power.peek().saver).mapAnimations, attributionHost: attrib.current!, onGesture: () => gesture.current() }))
+      .then((m) =>
+        m.createMapController(el.current!, {
+          dark,
+          reducedMotion: reduced,
+          animations: () => powerPolicy(runtime.power.peek().saver).mapAnimations,
+          attributionHost: attrib.current!,
+          onGesture: () => gesture.current(),
+          ...(initial ? { initial } : {}),
+        }),
+      )
       .then((m) => {
         if (dead) return m.destroy();
         c = m;
@@ -68,14 +80,15 @@ export function GuideMap(p: GuideMapProps) {
   useEffect(() => {
     if (ctl && !p.paused) ctl.setFollowZoom(p.zoom);
   }, [ctl, p.zoom, p.paused]);
-  // Heading-up (AC 14): compass vs GPS course by step group and speed; none while the puck is stale.
+  // The cone's direction (AC 14): compass vs GPS course by step group and speed; none while the puck is stale.
+  // 2.0.2: the map itself stays north-up.
   const headingIn = useRef({ course: p.course, group: p.group, stale: !!p.puck?.stale });
   headingIn.current = { course: p.course, group: p.group, stale: !!p.puck?.stale };
   const headingNow = (compass: number | null) => (headingIn.current.stale ? null : mapHeading(compass, headingIn.current.course, headingIn.current.group));
   useEffect(() => {
     if (ctl && p.puck && !p.paused) ctl.setPuck({ ...p.puck, heading: headingNow(runtime.heading.peek()) });
   }, [ctl, p.puck?.pos.lat, p.puck?.pos.lng, p.puck?.stale, p.puck?.acc, p.course?.heading, p.course?.speed, p.group, p.paused]);
-  // 1.2.1: every smoothed compass sample goes straight to the map controller (cone now, camera gated there);
+  // 1.2.1: every smoothed compass sample goes straight to the map controller (cone only, the camera stays north-up);
   // the Guide view does not re-render for it.
   const pausedRef = useRef(p.paused);
   pausedRef.current = p.paused;

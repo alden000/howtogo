@@ -39,10 +39,10 @@ const NOVENA = { name: 'Tan Tock Seng Hospital', address: '11 Jalan Tan Tock Sen
 
 test.use({ serviceWorkers: 'block', geolocation: { latitude: ORIGIN.lat, longitude: ORIGIN.lng, accuracy: 10 } });
 
-async function toTrip(page: Page, textSize: 'standard' | 'xxlarge', theme: 'light' | 'dark' = 'dark') {
+async function toTrip(page: Page, textSize: 'standard' | 'xxlarge', theme: 'light' | 'dark' = 'dark', o: { fixtureMode?: boolean; query?: string } = {}) {
   await page.route('**/api/**', (r) => {
     const u = new URL(r.request().url());
-    if (u.pathname === '/api/health') return r.fulfill({ json: { ok: true, fixtureMode: false } });
+    if (u.pathname === '/api/health') return r.fulfill({ json: { ok: true, fixtureMode: o.fixtureMode ?? false } });
     if (u.pathname === '/api/search') return r.fulfill({ json: { results: [NOVENA] } });
     if (u.pathname === '/api/route') return r.fulfill({ json: LONG_TRIP });
     return r.fulfill({ status: 503, json: { error: { code: 'not_configured', message: 'x' } } });
@@ -50,7 +50,7 @@ async function toTrip(page: Page, textSize: 'standard' | 'xxlarge', theme: 'ligh
   await hermetic(page);
   await page.clock.setFixedTime(FIXED);
   await onboarded(page, { lang: 'en', theme, textSize, motion: 'on' });
-  await page.goto('/');
+  await page.goto(`/${o.query ?? ''}`);
   await page.getByTestId('home-type').click();
   await page.getByTestId('search-input').fill('tan tock');
   await page.getByTestId('search-result-0').click();
@@ -113,3 +113,54 @@ for (const width of [390, 412])
       expect(await page.locator('.mapbox .attribhost a, .mapbox .attribhost button').count()).toBe(0);
 
     });
+
+/**
+ * 2.0.2-rc.4 basemap (owner decision): OneMap Night_HD / Default_HD at tileSize 128 (levels round(zoom + 2));
+ * the temporary `?tiles=` comparison is gone, even on the preview Worker (fixtureMode true).
+ * Tiles are answered with 204 (hermetic): this counts the unique tile URLs MapLibre asks for to open the overview.
+ */
+function tileRequests(page: Page) {
+  const urls = new Set<string>();
+  // A listener, not a route: hermetic() (registered later, so tried first) answers every OneMap request with 204.
+  page.on('request', (r) => {
+    if (r.url().startsWith('https://www.onemap.gov.sg/maps/tiles/')) urls.add(r.url());
+  });
+  return urls;
+}
+const parse = (u: string) => {
+  const m = /\/maps\/tiles\/(\w+)\/(\d+)\/\d+\/\d+\.png$/.exec(u)!;
+  return { style: m[1]!, z: Number(m[2]) };
+};
+async function settledTiles(page: Page, urls: Set<string>) {
+  await expect.poll(async () => (await measure(page)).settled, { timeout: 15_000 }).toBe(true);
+  let last = -1;
+  await expect.poll(async () => { const n = urls.size; const same = n === last; last = n; return same && n > 0; }, { intervals: [500, 500, 500, 500, 1000], timeout: 15_000 }).toBe(true);
+  return [...urls].map(parse);
+}
+
+for (const fixtureMode of [false, true])
+  test(`2.0.2: the overview draws Night_HD tiles at 128 px levels, none coarser than the fit; ?tiles=144 ignored (fixtureMode ${fixtureMode})`, async ({ page }, info) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const urls = tileRequests(page);
+    await toTrip(page, 'standard', 'dark', { fixtureMode, query: '?tiles=144' });
+    const tiles = await settledTiles(page, urls);
+    const m = await measure(page);
+    const map = await page.evaluate(() => {
+      const h = (document.querySelector('[data-testid=map]') as unknown as { __howtogoMap: { map: { getZoom(): number; getBearing(): number; getSource(id: string): { tileSize: number } } } }).__howtogoMap.map;
+      return { zoom: h.getZoom(), bearing: h.getBearing(), ts: h.getSource('onemap').tileSize };
+    });
+    expect(map.ts).toBe(128);
+    expect(map.bearing).toBe(0);
+    expect(new Set(tiles.map((t) => t.style))).toEqual(new Set(['Night_HD']));
+    const fitLevel = Math.round(map.zoom + 2);
+    const atFit = tiles.filter((t) => t.z === fitLevel).length;
+    expect(atFit, `a tile at level round(${map.zoom.toFixed(2)} + 2)`).toBeGreaterThan(0);
+    // created at the fitted camera: no coarse placeholder level from a zoom-12 start
+    expect(tiles.filter((t) => t.z < fitLevel)).toEqual([]);
+    for (const t of tiles) expect(t.z).toBeGreaterThanOrEqual(11), expect(t.z).toBeLessThanOrEqual(19);
+    const off = m.pts.filter((p) => !inside(p.x, p.y, { left: 0, top: 0, right: m.w, bottom: m.h }));
+    expect(off).toEqual([]);
+    await expect(page.locator('.mapbox .attribhost .credit')).toContainText('Singapore Land Authority');
+    info.annotations.push({ type: 'tiles', description: `zoom ${map.zoom.toFixed(2)}, ${tiles.length} tile requests (${atFit} at z${fitLevel})` });
+    console.log(`[tiles] overview 128: zoom ${map.zoom.toFixed(2)}, ${tiles.length} requests total, ${atFit} at overview level z${fitLevel}`);
+  });

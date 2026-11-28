@@ -3,17 +3,27 @@
  * the bounds of every leg's geometry plus origin and destination, kept clear of the card's overlays
  * (OneMap attribution bottom-left, the 56 px locate button bottom-right) by per-side padding.
  *
- * Zoom here is MapLibre zoom (512 px world tiles). OneMap serves 256 px raster tiles, so map zoom Z draws
- * OneMap tiles of level round(Z + 1): OneMap's minzoom 11 is reached already at map zoom 9.5. 1.0.0 set the
- * map's minZoom to 11, a whole level too deep, so a long N-S trip (Seletar -> Novena, ~10 km) could not be
- * fitted in a ~290 px card: fitBounds clamped at zoom 11, centred mid-route, and the line ran off both ends.
+ * Zoom here is MapLibre zoom (512 px world tiles). 2.0.1 drew OneMap's 256 px tiles at 256 px, so map zoom Z drew
+ * tile level round(Z + 1): OneMap's minzoom 11 was reached already at map zoom 9.5. 1.0.0 set the map's
+ * minZoom to 11, a whole level too deep, so a long N-S trip (Seletar -> Novena, ~10 km) could not be fitted
+ * in a ~290 px card: fitBounds clamped at zoom 11, centred mid-route, and the line ran off both ends.
+ * 2.0.2-rc.4 draws the tiles at 128 px (tiles.ts: level round(Z + 2)) and caps every camera zoom at 17.32
+ * (OneMap z19 at <= 1.25x); the same camera still frames the same area.
  */
 import type { LatLng } from '@howtogo/shared';
 import { boundsOf } from './follow';
-import { ONEMAP_MINZOOM } from './onemap';
+import { ONEMAP_MAXZOOM, ONEMAP_MINZOOM } from './onemap';
+import { maxCameraZoomFor, minCameraZoomFor, tileSize } from './tiles';
 
-/** Lowest map zoom that still draws OneMap tiles (raster sources round the tile zoom: round(9.5 + 1) = 11). */
-export const MAP_MIN_ZOOM = ONEMAP_MINZOOM - 1.5;
+/**
+ * Lowest map zoom: the 1.0.1 framing floor, 9.5 = where 256 px tiles still drew OneMap z11. Kept fixed so a
+ * route overview frames the same area as 2.0.1 (tiles.test.ts checks z11 still draws there).
+ */
+export const MAP_MIN_ZOOM = minCameraZoomFor(ONEMAP_MINZOOM, 256);
+/** Highest map zoom: OneMap z19 at up to 1.25x (17.32 at 128 px; 18.32 at 256 px). */
+export const mapMaxZoom = (ts: number = tileSize()): number => maxCameraZoomFor(ONEMAP_MAXZOOM, ts);
+/** 2.0.2-rc.2: any camera zoom the app asks for (follow-me, overview fit, centre-on-me) never passes mapMaxZoom(). */
+export const capZoom = (z: number, ts: number = tileSize()): number => Math.min(z, mapMaxZoom(ts));
 /** A short walk is shown at street level, never zoomed in absurdly. */
 export const OVERVIEW_MAX_ZOOM = 16.5;
 /** Clear space around the route: half the cased line plus the 13 px destination dot, with air. */
@@ -104,7 +114,7 @@ export function overviewFit(input: OverviewInput): OverviewFit | null {
   const m = input.margin ?? OVERVIEW_MARGIN;
   const o = input.overlays ?? {};
   const minZoom = input.minZoom ?? MAP_MIN_ZOOM;
-  const maxZoom = input.maxZoom ?? OVERVIEW_MAX_ZOOM;
+  const maxZoom = input.maxZoom ?? capZoom(OVERVIEW_MAX_ZOOM);
   const [top, bottom] = squeeze(m + (o.top ?? 0), m + (o.bottom ?? 0), height);
   const [left, right] = squeeze(m + (o.left ?? 0), m + (o.right ?? 0), width);
   const padding = { top, right, bottom, left };

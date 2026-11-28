@@ -79,6 +79,8 @@ const zh = {
   mic_and1: '在 Chrome 里，按地址栏左边的小图标',
   mic_and2: '按“权限”或“网站设置”',
   mic_and3: '把“麦克风”改成“允许”',
+  // 2.0.2 (proposed for Creative): installed app — no address bar; Chrome itself may lack the phone's mic permission.
+  mic_app: '从桌面图标打开的：手机“设置” → “应用” → “Chrome” → “权限” → “麦克风” → “允许”',
   mic_ios1: '打开手机的“设置”',
   mic_ios2: '按“Safari 浏览器”，再按“麦克风”',
   mic_ios3: '选“允许”',
@@ -196,6 +198,7 @@ const en: Record<AKey, string> = {
   mic_and1: 'In Chrome, tap the small icon left of the address',
   mic_and2: 'Tap “Permissions” or “Site settings”',
   mic_and3: 'Set “Microphone” to “Allow”',
+  mic_app: 'Opened from the home-screen icon: phone Settings → Apps → Chrome → Permissions → Microphone → Allow',
   mic_ios1: 'Open the phone’s Settings',
   mic_ios2: 'Tap “Safari”, then “Microphone”',
   mic_ios3: 'Choose “Allow”',

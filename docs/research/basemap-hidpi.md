@@ -66,3 +66,29 @@ Label size is relative to today's (`Default`, `tileSize 256`). Sharpness is tile
 - Cloudflare Workers limits (static assets 25 MiB/file, 20k files free): <https://developers.cloudflare.com/workers/platform/limits/>; R2 pricing: <https://developers.cloudflare.com/r2/pricing/>
 - MapTiler pricing: <https://www.maptiler.com/cloud/pricing/>; Stadia pricing: <https://stadiamaps.com/pricing/>
 - Berlin extract size reference (84 MB full zoom): Simon Willison, "Serving a custom vector web map using PMTiles and maplibre-gl", <https://til.simonwillison.net/gis/pmtiles>
+
+## 5. Measured max tile zoom and the camera cap (2.0.2-rc.2, 2026-11-28)
+
+**Probe.** One tile per style and level over Toa Payoh (1.3327, 103.8474), plus z20/z21 at two more points (Orchard, Marina Bay), generic `HowToGo/2.0` User-Agent, 30 tile fetches in all. For each level, the tile was compared with the matching quadrant of the level above, upscaled 2× (mean abs pixel difference, and mean horizontal gradient as a sharpness score).
+
+| Style | z18 | z19 | z20 | z21 |
+|---|---|---|---|---|
+| Default | real (diff 12.7 vs up(z17)) | real, crisp vector render (diff 4.7) | **200, 0 bytes** (empty) | 200, empty |
+| Night | real (24.9) | real (9.4) | **200, 0 bytes** | 200, empty |
+| Default_HD | real (33.8) | real (13.2) | 200, 1.5–2.8 KB: crisp re-render but **no new geometry, and labels drop back to plain (non-HD) size** (`79D` at ~0.5× the z19 HD label) | 200, empty |
+| Night_HD | real (37.9) | real (25.0) | same as Default_HD (diff 2.6–7.4) | 200, empty |
+
+So the deepest real level is **z19 for every style**. HD z20 exists but adds no detail and halves label size (at tileSize 160 labels would be ~0.6× the 2.0.1 size), so it is no use to us. **`ONEMAP_MAXZOOM = 19` stays for both plain and HD.** OneMap's TileJSON also says `maxzoom 19`.
+
+**The cap.** Past z19 MapLibre can only stretch the z19 tile. 2.0.2-rc.1 allowed 2× (`maxZoom = 19 + 1 − log2(512/tileSize)`). rc.2 allows **1.25×**: `cap = 19 − log2(512/tileSize) + log2(1.25)` (`maxCameraZoomFor` in `tiles.ts`, `mapMaxZoom()`/`capZoom()` in `overview.ts`). It is the map `maxZoom` (pinch) for the app and the viewer, and every camera zoom the app sets goes through `capZoom` (follow-me walk/ride, overview fit max, centre-on-me, viewer jump).
+
+| tileSize | cap (camera zoom) | metres across 390 px at the cap | walk follow 17 | ride follow 15 | overview max 16.5 |
+|---|---|---|---|---|---|
+| 256 (2.0.1 look) | 18.32 (was 19) | 93 m | 233 m, z18 tiles at 1.0× | 931 m | 329 m |
+| 176 | 17.78 (was 18.46) | 136 m | 233 m | | |
+| **160 (default)** | **17.64** (was 18.32) | **149 m** | **233 m, z19 tiles at 0.8×** | 931 m | 329 m |
+| 144 | 17.49 (was 18.17) | 166 m | 233 m | | |
+
+(Metres = 40 075 km × cos 1.33° / (512 × 2^zoom) × 390, at the screen centre; pitch 30° makes the top of the walk view cover more.) The walk follow zoom 17 is below every cap, so the walk view keeps its current framing (~233 m across): it is already as close as useful without stretching z19 beyond 1.0×. Nothing the app sets by itself was clamped; only pinch-zoom loses its last 0.68 level.
+
+**What the "smeared buildings" screenshots actually showed.** At follow zoom 17 the app never ran past OneMap's deepest level (tiles=256 draws z18 at 1.0×; 160 draws z19 at 0.8×). The smears are MapLibre's **placeholder**: while the z18/z19 tiles for the new camera are still in flight, it draws the parent tiles it already has. Those are the z13 (256) / z14 (160) tiles fetched for the map's initial zoom 12, stretched 16–32×. Once loaded (`map.areTilesLoaded()`), both sizes are sharp (`map3-256.png`, `map3-160.png` in the Director's scratchpad). The 4 s after opening 看地图 were not always enough in headless Chromium on SwiftShader: a pitched 160 px view fetches ~70 z19 tiles. Possible follow-ups, not done here: start the map at the follow camera instead of zoom 12, so no z13/z14 placeholder exists to stretch; and pre-warm the step's z19 tiles.

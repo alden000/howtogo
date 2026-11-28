@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { angleDiff, compassHeading, createCompassFilter, norm360 } from '../src/platform/compass';
 import { createWebPlatform } from '../src/platform/web';
-import { bearingGate } from '../src/map/follow';
 
 const near = (a: number | null, b: number, tol = 0.5) => {
   expect(a).not.toBeNull();
@@ -126,12 +125,3 @@ describe('web heading.watch', () => {
   });
 });
 
-describe('follow camera bearing gate', () => {
-  it('turns only for ≥ 10°, at most every 400 ms', () => {
-    expect(bearingGate(0, 5, 1000, 0)).toBe('no');
-    expect(bearingGate(355, 3, 1000, 0)).toBe('no'); // 8° across north
-    expect(bearingGate(0, 15, 1000, 0)).toBe('now');
-    expect(bearingGate(0, 15, 1000, 800)).toBe('later');
-    expect(bearingGate(90, null, 1000, 0)).toBe('now'); // unknown → north-up
-  });
-});

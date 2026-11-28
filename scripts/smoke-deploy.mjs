@@ -69,6 +69,7 @@ const host = new URL(base).host;
 check("/ CSP: script-src 'self', frame-ancestors 'none', own WebSocket", /script-src 'self'(;|$)/.test(csp) && /frame-ancestors 'none'/.test(csp) && csp.includes(`${https ? "wss" : "ws"}://${host}`), csp ? "" : "missing");
 check("/ X-Content-Type-Options nosniff", home.headers.get("x-content-type-options") === "nosniff");
 check("/ Permissions-Policy geolocation=(self)", /geolocation=\(self\)/.test(home.headers.get("permissions-policy") ?? ""));
+check("/ Permissions-Policy microphone=(self) (voice search)", /microphone=\(self\)/.test(home.headers.get("permissions-policy") ?? ""));
 check("/ Referrer-Policy set", !!home.headers.get("referrer-policy"));
 if (https) check("/ Strict-Transport-Security", /max-age=\d{7,}/.test(home.headers.get("strict-transport-security") ?? ""));
 check("/ no Set-Cookie", !home.headers.get("set-cookie"));

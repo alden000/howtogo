@@ -82,8 +82,8 @@ describe('voice (6g.4)', () => {
     const p = createWebPlatform();
     const parts: string[] = [];
     const done = p.recognition!.listenAll!('zh-CN', { onPartial: (x) => parts.push(x) });
-    // QA-63: the engine wrapper is a lazy chunk; the first start waits for it.
-    await vi.waitFor(() => expect(made).toHaveLength(1));
+    // 2.0.2: the engine wrapper is in the entry again, so the first start() is synchronous (inside the tap).
+    expect(made).toHaveLength(1);
     expect(made[0]!.interimResults).toBe(true);
     made[0]!.onresult!({ results: [Object.assign([{ transcript: '中央', confidence: 0 }], { isFinal: false })] });
     p.recognition!.stop();

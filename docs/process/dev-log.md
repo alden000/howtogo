@@ -2183,3 +2183,217 @@ Branch `dev/2.0.1` from v2.0.0. Web + Worker only (no APK/Gradle); nothing deplo
 Version 2.0.1 (web package, APP_VERSION, fixa test).
 
 **Results.** typecheck 0. Unit: shared 452, web 431 (share-contract timed out once under full parallel load, 3/3 alone), worker 317 (24 files incl. stops + stops-size), scripts 10. Wrangler dry-run preview + production OK (no schedule). Docker dev-e2e full (no baseline changed or updated): **213/214**, the one failure compass "turns ≥ 3" (above); targeted Docker ×3: viewport-122 all pass, mapview-201 all pass, compass turn test 2/3. QA v20 once: 317 passed, 2 skipped, 3 failed (bigtext H5 walk 360 at 100/150/200 %) — 4/4 alone (load). Lock taken for both heavy runs and released; no servers left.
+
+## 2026-11-28 — Developer: 2.0.2 (sharper basemap on high-density phones), web only
+Branch `dev/2.0.2` from `dev/2.0.1` 24b7d76. Implements option A of `docs/research/basemap-hidpi.md` (on the main checkout). Nothing deployed. The only outside calls were a handful of public OneMap tiles fetched to check that `Default_HD`/`Night_HD` answer 200 (~8–13 KB per tile), with UA `HowToGo/2.0`.
+
+### What changed
+- `src/web/src/map/tiles.ts` (new) holds the single constant `TILE_SIZE_DEFAULT = 160` and the tile maths: MapLibre fetches level `round(zoom + log2(512/tileSize))`, plus min/max camera zoom, corridor levels and the viewport tile count.
+- `onemap.ts`: `styleForTheme` returns light `Default_HD` and dark `Night_HD`. Only `?tiles=256` brings back the 2.0.1 look (plain styles at 1:1). The app map (`map.ts`), the viewer map (`viewerMap.ts`) and the theme switch (`setTiles`) all go through it with `tileSize: tileSize()`.
+- Zoom: camera zoom stays in 512 px units, so **the same camera shows the same area**. Only the tile level fetched for it moves (256 px: +1; 160 px: +1.68).
+  - The overview fit (hotfix 1.0.1) and `OVERVIEW_MAX_ZOOM` 16.5 are unchanged. `MAP_MIN_ZOOM` stays 9.5, the 1.0.1 floor; at 160 px, z11 tiles would draw down to 8.82.
+  - Map `maxZoom` = `mapMaxZoom()` = OneMap z19 at up to 2×, the same overscale budget as 2.0.1: 19 at 256 px, 18.32 at 160 px. The viewer uses the same limits.
+  - The source `minzoom`/`maxzoom` stay 11/19.
+- Offline corridor (`main.tsx`): the levels come from `corridorTileZooms()`, i.e. camera z14–16. That is z15–17 at 256 px (as before) and **z16–18** at 144/160/176. The cap goes from 600 to 1200 in `corridorTiles` and in the SW `MAX_TRIP_TILES`. The SW tile LRU goes from 800 to 1600 tiles (~2× tiles per view).
+- Attribution is unchanged (the same `createOneMapCredit`).
+
+### TEMPORARY `?tiles=144|160|176|256` (owner A/B on the preview) — remove after the choice
+- App: the value is kept for the tab (sessionStorage `mode.tiles`; an invalid value clears it). It is applied only when `import.meta.env.DEV` is set (vite dev server) or when `/api/health` answers `fixtureMode: true`, which is the preview Worker (`FIXTURE_MODE=1`). Production answers `false`, so the parameter is ignored there, even though preview and production share one build. `?sample=1` and `?mock=1` do not unlock it. The value takes effect for maps opened after the health check, so open the map (or reload) after landing on the URL.
+- Viewer (`/t/:id?tiles=…`): only when the parameter is present does it ask `/api/health`, with the same rule.
+- Removal: delete `parseTileSize`/`setTileSizeOverride`/`tileOverrideAllowed` and their call sites in `main.tsx` and `viewer/main.ts`, and the two `?tiles=` blocks in `e2e/hotfix-101.spec.ts`.
+
+### Tile requests for a route overview
+Real MapLibre counts: Docker dev-e2e, map view 390×844, Seletar → Novena (hotfix-101), overview zoom 12.18, unique tile URLs to open the view.
+
+| tileSize | level | requests |
+|---|---|---|
+| 256 (2.0.1) | z13 | 12 |
+| 176 | z14 | 37 |
+| 160 | z14 | 37 |
+| 144 | z14 | 37 |
+
+At a given zoom, 144, 160 and 176 usually pick the same level, so they cost the same. They differ only in where the level switches: 176 switches latest and 144 earliest.
+
+Analytic counts (`test/tiles.test.ts`, `HTG_REPORT=1`), 256 / 176 / 160 / 144:
+- Toa Payoh → Bishan, 390×600 at z14.39: 9 / 20 / 20 / 20.
+- Seletar → Novena, 380×285 card: 9 / 9 / 9 / 16.
+
+Offline corridor for Seletar → Novena: 246 tiles (z15–17) → 471 tiles (z16–18). At ~10 KB per tile, that is ~2.5 MB → ~4.7 MB.
+
+### Tests
+- Unit: new `test/tiles.test.ts` covers level formula, 0.71–1.41× tile scale, min/max zoom, same overview camera for every size, styles, override gating and corridor levels/caps. `fixa` version.
+- Dev-e2e (Docker): `hotfix-101` gains 5 tests. They check:
+  - the production Worker ignores `?tiles=`;
+  - `Night_HD` at the 160 px level;
+  - the preview size choices give the same framing and style.
+- No baseline changed (tiles are stubbed 204 in dev-e2e, 1×1 PNG in the viewer spec), so none were re-recorded.
+
+Version 2.0.2-rc.1.
+
+**Results.**
+- Typecheck: 0, app and SW.
+- Web unit: 442 tests, 437 passed in the full parallel run. The 5 failures were runtime/runtime-m2/share-contract hitting the 5 s timeout under host load. The same files pass 46/46 alone with a longer timeout; the code paths are untouched.
+- Docker dev-e2e (1 worker): `hotfix-101` 9/9 and `mapview-201` 4/4. Under a 2-worker run on the loaded host, the legacy hotfix-101 tests timed out waiting for `map-recentre`. They pass alone and in the 1-worker run.
+- Viewer `e2e-viewer/map.spec.ts`: 2/2. It ran against the vite preview only, because `wrangler dev` timed out on this host and this spec stubs every API.
+- Size budgets OK: home 95.2/100 KB, viewer 57.0/60 KB.
+
+## 2026-11-28 — 2.0.2-rc.2 sharper map: camera cap at 1.25× of OneMap's deepest tile (Developer, dev/2.0.2)
+
+**Measured** (docs/research/basemap-hidpi.md §5): the deepest real OneMap level is z19 for Default, Night, Default_HD and Night_HD. Plain z20 is empty (200, 0 bytes). HD z20 re-renders z19 with no new geometry and with small (non-HD) labels, so `ONEMAP_MAXZOOM` stays 19 for both.
+
+**Changed**
+- `tiles.ts`: `MAX_TILE_MAGNIFICATION = 1.25`. `maxCameraZoomFor` is now `19 − log2(512/ts) + log2(1.25)`, giving 18.32 / 17.78 / 17.64 / 17.49 for 256 / 176 / 160 / 144 (was 2×: 19 / 18.46 / 18.32 / 18.17). New `tileMagnification(z, maxTile, ts)`.
+- `overview.ts`: `capZoom(z)`. Applied to the follow-me camera (walk 17, ride 15), the overview `fitBounds` max and `overviewFit`'s default max, centre-on-me, and the viewer's jump. The maps' `maxZoom` (pinch) uses the same cap in the app and the viewer.
+- No app-set zoom actually changes. Walk 17 (~233 m across 390 px), ride 15 (~931 m) and overview max 16.5 are all under every cap. Only pinch-zoom stops earlier (at 160: 17.64 = ~149 m across).
+
+**Finding.** The Director's blurred walk-map screenshots are not overzoom. They are MapLibre's parent-tile placeholder (z13/z14 tiles from the initial zoom 12, stretched 16–32×) captured before the z18/z19 tiles had loaded. After `areTilesLoaded()`, tiles=256 and 160 are both sharp. Suggested follow-up: create the map at the follow camera, so no low-level placeholder exists. Also noted: heading-up rotates the raster, so OneMap labels read upside-down when walking south (inherent to raster heading-up).
+
+**Tests**
+- Unit (`tiles.test.ts`): cap per tileSize, magnification at and past the cap, `capZoom` leaves 15/16/16.5/17 alone and clamps 20.
+- Dev-e2e `e2e/mapzoom-202.spec.ts`: walk follow-me 看地图 (zoom 17 ≤ cap 17.64, maxZoom ≤ cap, a jump to 22 stops at the cap) and the H3 overview (fitted zoom ≤ cap, pinch ≤ cap).
+- Docker: mapzoom-202, mapview-201, b20-guide, c20-screens, m6, m6-wa all pass, 110 tests. One b20 F1 M-1 layout-shift timing flake (2.0016 vs < 2) passed 3/3 on rerun. No baseline changed (tiles are stubbed in e2e and no app zoom moved), so nothing was re-recorded.
+- Version untouched: package.json / version.ts still read 2.0.2-rc.1.
+## 2026-11-28 — Developer: 2.0.2-rc.2 voice search microphone permission, web only
+Branch `dev/2.0.2-mic` from `dev/2.0.2` 4e75db0. Nothing deployed, no outside calls. Map files untouched (zoom work is on `dev/2.0.2`'s other worktree).
+
+**Owner report** (Samsung, Chrome / installed PWA, 2.0 live): tapping the big voice button never showed Chrome's microphone permission prompt.
+
+**Root cause (confirmed in code).** Home's voice hero only navigated to `/search?voice=1`. The Search screen (lazy chunk) started listening in its mount effect (`useSearch` `if (voice) void ctl.listen()`), and the speech wrapper itself was a second lazy chunk (QA-63) loaded before `start()`. So `SpeechRecognition.start()` ran after two chunk loads and a navigation, outside the tap. Chrome then shows no prompt and answers `not-allowed`; the app showed the "how to allow" sheet for a permission the user was never asked for.
+
+### Visible changes
+- Tapping the voice hero (and the Search mic button) now starts listening inside the tap, so Chrome can show its "Allow microphone?" prompt the first time.
+- If the browser has already blocked the mic, the tap opens the "怎么允许用麦克风" sheet straight away (no new request, no loop). Its 打字找地方 button goes to typing.
+- On the Android tab of that sheet, when the app was opened from the home-screen icon, one extra line explains the phone-settings path (no address bar there).
+- Opening `/search?voice=1` without a tap (reload, deep link) no longer starts the mic by itself unless the mic is already allowed; it opens typing with the mic button.
+- No other screen changed (no baseline re-recorded).
+
+### What changed
+- `search/voiceStart.ts` (new, in the Home entry): `startVoice()` calls the recognition synchronously from the click handler and parks the session; `takeVoice()` hands it to Search once (partial words heard in between are replayed). `micPermission` follows `navigator.permissions.query({name:'microphone'})` where it exists (`unknown` in Firefox / old Safari); `denied` → no `start()`.
+- `views/Home.tsx` `voice()`: `startVoice` before `navigate`; refused → `openSheet('mic-how')`. Watches the permission on mount.
+- `search/controller.ts`: new deps `adopt` (use Home's running session) and `micDenied` (straight to `voice_error denied`, no `start()`). The `listenAll` call stays before the first `await`.
+- `search/useSearch.ts`: adopts Home's session; without one, listens on mount only when the permission is `granted`, else typing.
+- `platform/web.ts`: the speech wrapper (`speechRec.ts`) is static again; the QA-63 lazy load is gone (it put a chunk load before `start()`). Home budget 95.2 → 95.9 / 100 KB.
+- `views/homeSheets.tsx` + `i18n/a20.ts`: `mic_app` line (standalone + Android tab).
+- Existing states unchanged: `no-speech` / `aborted` → 没听到声音 / back to the prompt; `not-allowed` → the denied sheet once, mic hidden on that screen; no SpeechRecognition → voice hero hidden (typing hero), as before. Help / 我在哪 have no voice start (checked).
+- Test configs (`src/web/playwright.config.ts`, `qa/playwright.dev.config.mjs`, `qa/playwright.config.ts`, `qa/playwright.v20.config.ts`): `permissions` adds `'microphone'`. Headless Chromium reports the mic as `denied`, which now (correctly) opens the sheet instead of listening; the suites model a phone that already allowed it. **QA:** this touches your configs only by that one entry.
+
+### Copy for Creative (proposed, used now)
+The denied sheet reuses the v2.0 mic-how copy (`mic_t`, `mic_b`, `mic_and1–3`, `mic_ios1–3`, `type_instead`). New line `mic_app`, please confirm or replace:
+- zh: 从桌面图标打开的：手机“设置” → “应用” → “Chrome” → “权限” → “麦克风” → “允许”
+- en: Opened from the home-screen icon: phone Settings → Apps → Chrome → Permissions → Microphone → Allow
+
+### Tests
+- Unit `test/mic-202.test.ts` (8): web recognition starts synchronously; Home rendered in jsdom — `start()` has happened by the end of the voice button's click dispatch, then the controller adopts that session (no second `start()`) and gets the words; Search mic `listen()` starts before any await; adopted session refused `not-allowed` → denied; permission follow / Firefox unknown; already denied → no `start()`, denied state; partials replayed. `smart-search-ui` QA-63 test now expects the synchronous start. `fixa` version.
+- Dev-e2e (Docker) `e2e/mic-202.spec.ts` (3): `navigator.userActivation.isActive` is true inside the fake `start()` after a real tap, one start only; fake recognition errors `not-allowed` → `sheet-mic-how` + 打字找地方 → typing with the mic hidden, no second start; Permissions API `denied` → the sheet, `start()` never called.
+
+Version 2.0.2-rc.2.
+
+**Results.** Typecheck 0 (app + SW). Web unit 455/455 (a first full run had 4 timeouts in one unrelated itinerary file under host load; the rerun was clean twice). Build size budgets OK (home 95.9/100, app 228.4/250, viewer 57.2/60). Docker dev-e2e: mic-202 + a20-screens + flow-20 55/55, viewport-122 + gallery-20 39/39, no baseline changed. Full dev-e2e suite and QA v20 not run this round. Lock taken and released; no servers left.
+
+### Owner check on the real phone (needed: headless browsers can't show the real prompt)
+1. Samsung, Chrome tab: site settings → Microphone back to "Ask" (or clear site data). Tap the big voice button → Chrome asks "Allow microphone?" → Allow → the listening screen hears you.
+2. Same in the installed app (home-screen icon).
+3. Block the mic (site settings → Block), tap the voice button → the "怎么允许用麦克风" sheet at once, no browser prompt; 打字找地方 opens typing.
+4. If Chrome itself has no phone permission for the mic: tap → Android's own prompt for Chrome should appear.
+
+## 2026-11-28 — Developer: 2.0.2-rc.3 map decisions (plain 256 basemap, sharp on open, north-up), web only
+Branch `dev/2.0.2` (worktree howtogo-202). It first finished the Director's merge of `dev/2.0.2-mic` (13dc06a): the only conflict was this log, and both entries are kept. Nothing deployed. No outside calls: tiles are stubbed in every test.
+
+### Visible changes
+- The map looks as it did in 2.0.1: plain OneMap Default (light) and Night (dark), drawn 1:1 at 256 px. The HD style at 160 px is gone.
+- Every map opens sharp. 看地图 in guidance, the route overview (H3 看地图, the trip card), 我在哪 看地图 and the family viewer each open directly where they should be. They no longer start over all of Singapore at zoom 12 and glide in, so the coarse, blurry first tiles never show.
+- The on-demand maps stay north-up and flat. Street names on the map are never upside down when walking south. The blue cone on her dot still turns with the phone (compass logic unchanged). The guidance map no longer turns or tilts. Rotate/tilt gestures are off on the app maps (the viewer had them off already).
+- Reduce motion and battery saver still mean no camera glide.
+- `?tiles=` does nothing any more, also on the preview.
+
+### What changed
+- `map/tiles.ts`: only the maths remains. `TILE_SIZE = 256` and `tileSize()` is constant. The override is gone (`parseTileSize`, `setTileSizeOverride`, `tileOverrideAllowed`, `resolveTileSizeOverride`, `tileSizeSettled`, `TILE_SIZE_CHOICES`). Zoom cap kept: 18.32 (z19 at ≤ 1.25×). No app zoom reaches it (walk 17, ride 15, overview ≤ 16.5, 我在哪/viewer 16); it limits pinch only.
+- Restored to 2.0.1: `map/onemap.ts` (styles Default/Night, corridor cap 600), `main.tsx` (no `?tiles=` / health plumbing; offline corridor z15–17), `sw/sw.ts` (tile LRU 800, trip tiles 600), `state/sample.ts`, `viewer/main.ts` (minus the new `at`).
+- `map/map.ts`: new `MapOptions.initial` (`{ fit: steps }` or `{ at, zoom, padding? }`) and a pure `initialCameraFor()`. The map is constructed at that centre and zoom (bearing 0, pitch 0). Follow padding is applied before the first frame. The OneMap credit is placed before construction, so the first fit already keeps the route clear of it. With no size yet or no target, it is the plain zoom-12 map.
+- Heading-up removed: `followCamera(pos, zoom)` is always bearing 0 and pitch 0. `bearingGate`, the `BEARING_*` constants, `FOLLOW_PITCH`, `maybeTurn` / `syncBearing` and the `turns()` test hook are gone. `setHeading` only redraws the cone. `dragRotate`/`touchPitch` are off, and touch and keyboard rotation are disabled.
+- `GuideMap`: created at her dot (or the current step's start before any fix) at the follow zoom, below the band. `MapPanelView`: live puck → `at` z17; a route → `fit`; 我在哪 without a route → her dot at z16.
+- `viewer/viewerMap.ts`: `createViewerMap(..., { at })` opens at the sharer's dot at `VIEWER_ZOOM` 16 (was central Singapore z15, then a jump).
+- Version 2.0.2-rc.3.
+
+### Request-log evidence (Docker, tiles answered 204, every OneMap URL from the tap on 看地图)
+| Map | Camera | Tile requests by level |
+|---|---|---|
+| Walk step → 看地图 (390×844) | zoom 17.00 | `{18: 12}`: no z12–z17 |
+| H3 → 看地图 overview (TTSH demo trip) | 15.05 | `{16: 12}` |
+| 我在哪 → 看地图, no trip | 16.00 | `{17: 12}` |
+| Long Seletar → Novena overview (hotfix-101) | 12.18 | 8, all z13 |
+| Viewer (e2e-viewer/map, both sizes) | 16 | only z17 |
+Before (rc.2 finding above): the walk map first fetched z13/z14 from the zoom-12 start.
+
+### Tests
+- Unit `tiles.test.ts` rewritten (13): 256 maths and the 18.32 cap; plain styles at 256; corridor z15–17 / 600 and SW 800/600; the override API is absent and no boot/viewer/map source reads `?tiles=`; `?tiles=144` in the address leaves the source at 256/Default; `initialCameraFor` (follow with padding, cap, overview equals `overviewFit`, zoom-12 fallback); `followCamera` is north-up. `map.test` follow camera is north-up. `compass.test` bearing-gate test removed. `fixa` version.
+- Dev-e2e new `e2e/mapopen-202.spec.ts` (3): request logs above. The walk map also stays at bearing 0 and pitch 0 while the compass turns 180°, the cone follows, and route, puck and destination are drawn. `compass.spec` checks the camera stays at bearing 0 through the 90° turn (was: turns 3–11). `mapzoom-202` uses 256 and cap 18.32. `hotfix-101`: the HD / `?tiles=` tests are replaced by "plain Night at 256, nothing coarser than the fitted level, `?tiles=144` ignored with fixtureMode false and true". The four overview-fit tests are unchanged and pass. `e2e-viewer/map.spec.ts` requires only level 17 (it ran on the vite preview; wrangler not needed for it).
+- No screenshot baseline changed (tiles are stubbed and no baseline shows the M map), so nothing was re-recorded.
+
+**Results.**
+- Typecheck 0 (app + SW). Web unit 451/451.
+- Build budgets OK: home 94.7/100, app 225.6/250, viewer 53.4/60 KB.
+- Docker dev-e2e, full suite (under the lock): 223/224. The one failure is `flow-20` "/routes/other seeds H3 and Home under it". It fails 3/3 on rerun **and also fails on the merged base 60f653d without this round's changes**, so it predates this round. It is not about maps: deep link → Back lands on the wrong screen, and today it ran at ~21:30 SGT. **QA:** please look; it passed in the mic round earlier today.
+- QA v20 (includes highs.spec), run once: 317 passed, 5 skipped (the two-build migration test needs `qa/.out/dist-13`, not built in this worktree).
+- `e2e-viewer/map`: 2/2 on the vite preview.
+- No servers left; lock released.
+
+## 2026-11-29 — Developer: 2.0.2-rc.4 sharper map ("smaller OneMap pictures": HD tiles at 128 px), web only
+Branch `dev/2.0.2` (worktree howtogo-202), from fb5b294. Nothing deployed. Outside calls: OneMap tiles only, with a generic `HowToGo/2.0` UA (the evidence screenshots, 2 style probes, 30 sample tiles for the cache size). No owner domain or address was sent anywhere.
+
+### Visible changes
+- Every map (guidance 看地图, route overview, 我在哪, trip card, family viewer) is sharper on high-density phones: each 256 px OneMap image is drawn at 128 CSS px, so one image pixel is ~0.5 CSS px (~1.3 device px at DPR 2.625, was ~2.6).
+- Light map `Default_HD`, dark map `Night_HD`. Their labels are drawn ~1.65× larger, so street names stay close to the rc.3 size (~0.84×) instead of halving. The map shows a bit more street names (one tile level deeper); HD drops building footprints at z17.
+- Same framing as rc.3: the walk map still opens at zoom 17 (~233 m across), the overview fit is unchanged. Opening straight at the target view, north-up and the cone are unchanged.
+- Pinch-zoom stops at 17.32 (was 18.32): past that, OneMap's deepest level z19 would be stretched beyond 1.25×.
+
+### Evidence (before any commit), `qa/.out/sharp-202/`
+Playwright (Windows host Chromium, vite preview, REAL OneMap tiles), 390×844, deviceScaleFactor 2.625, walk-step 看地图 (zoom 17) and H3 route overview (zoom 15.05), light and night:
+- (a) rc.3 plain Default/Night @256, (b) rc.4 Default_HD/Night_HD @128, and (c) plain Default/Night @128 (the Director's alternative, as gowalkwalk does).
+- Side-by-side (a | b | c): `side-walk-light.png`, `side-walk-dark.png`, `side-overview-light.png`, `side-overview-dark.png`; label close-up `zoom-walk-light-label.png`.
+- Cap height of the street label "Toa Payoh Central" (the 'T', ink rows at two thresholds): (a) 16–18 device px = **~6.5 CSS px**; (b) 13–15 = **~5.4 CSS px (0.84× of a)**; (c) 10–11 = **~4.0 CSS px (0.6×)**. House numbers ("178") agree: a 14–18, b 13–14 device px.
+- Looked at: (b) and (c) are equally crisp and clearly sharper than (a) (a's glyph edges are 2–3 device px of blur); (b) labels are clearly bigger than (c). So **HD at 128** (Director note: HD only if clearly bigger labels at equal sharpness — it is).
+- Style probe: `Default_HD` and `Night_HD` z19 over Toa Payoh answer 200 with 256×256 PNGs.
+
+### z20 trap (gowalkwalk)
+OneMap answers z20 with 0 bytes. The raster source keeps `maxzoom: 19`, so MapLibre never requests z20 and overzooms z19 instead; at the walk zoom 17 the level is exactly 19 (1.0×), and the camera cap 17.32 keeps the overzoom ≤ 1.25×. New checks: unit (`source maxzoom 19`, level at cap+1 clamps to 19) and dev-e2e `mapzoom-202` (after a pinch to 22, the deepest tile requested is z19).
+
+### What changed
+- `map/tiles.ts`: `TILE_SIZE = 128` (level round(zoom + 2)); cap `maxCameraZoomFor` = 19 − 2 + log2 1.25 = **17.32**. `MAP_MIN_ZOOM` stays 9.5 (z11 now draws down to 8.5).
+- `map/onemap.ts`: `styleForTheme` → `Default_HD` / `Night_HD`; `CORRIDOR_CAMERA_ZOOMS` [14,15,16] → `corridorTileZooms()` = **z16–18** (2.0.1: z15–17); `CORRIDOR_MAX_TILES` 1200.
+- `main.tsx`: offline corridor uses `corridorTileZooms()`. `sw/sw.ts`: tile LRU 800 → 2400 (~4× tiles per view), `MAX_TRIP_TILES` 600 → 1200.
+- Comments in `overview.ts`, `map.ts`, `viewerMap.ts`.
+
+### Offline pre-cache size (Seletar → Novena, geometry densified like a real trip, every 3rd point)
+| | levels | tiles | avg tile | approx. |
+|---|---|---|---|---|
+| 2.0.1 / rc.3 | Default z15–17 | 248 | 12.3 KB | ~3.0 MB |
+| rc.4 | Default_HD z16–18 | 477 | 8.4 KB | ~3.9 MB |
+(15 random tiles of each set fetched for the average.) The general tile LRU can now hold 2400 tiles (~20 MB at 8.4 KB).
+
+### Folded in
+- QA-97: `flow-20` "/routes/other" seeds a plan (mock mode fills the options) before the deep link, QA's body from `qa/reports/2.0.2.md` §1; plus the control "no plan → Home".
+- QA-100: `e2e/util.ts` `hermetic()` stubs fonts and OneMap with `page.context().route`, so service-worker fetches are stubbed too.
+
+### Tests
+- Unit `tiles.test.ts`: 128 maths (level +2, 0.5 CSS px per image px at integer zoom), cap 17.32 (18.32 at 256 for reference), no z20, HD styles at 128, corridor z16–18 / 1200 / SW 2400, `?tiles=256` changes nothing. `fixa` version.
+- Dev-e2e: `mapopen-202` (walk: only z19 Default_HD, ts 128; overview: nothing coarser than round(zoom + 2), nothing past 19; 我在哪: only z18), `mapzoom-202` (ts 128, cap 17.32, no z20), `hotfix-101` (Night_HD at 128 levels), `e2e-viewer/map` (only z18).
+- `mapopen-202` walk test: timeout 60 → 90 s. Once in 4 targeted runs the 120-frame compass loop ran past 60 s on a loaded host (SwiftShader redraws ~32 z19 tiles per frame, was 12); its tile assertions had passed.
+- Baselines: tiles are stubbed (204) in every dev-e2e baseline, so **no map baseline changed**. One non-map baseline was re-recorded in Docker: `v2-L2-live-light-100-zh.png` (L2 About shows the version; "2.0.2-rc.4" wraps the build date onto a second line).
+
+### Tile requests on open (Docker, tiles answered 204)
+| Map | Camera | rc.3 (256 plain) | rc.4 (128 HD) |
+|---|---|---|---|
+| Walk step → 看地图 | 17.00 | 12 × z18 | 32 × z19 |
+| H3 → 看地图 overview (TTSH) | 15.05 | 12 × z16 | 28 × z17 |
+| 我在哪 → 看地图 | 16.00 | 12 × z17 | 32 × z18 |
+HD tiles average ~8.4 KB vs ~12.3 KB plain, so bytes per view grow ~1.6–1.8×, not 2.7×.
+
+Version 2.0.2-rc.4.
+
+**Results.**
+- Typecheck 0 (app + SW). Web unit 452/452.
+- Build budgets OK: home 95.4/100, app 228.1/250, viewer 56.8/60, css 17.6/30 KB.
+- Docker dev-e2e full suite (under the lock, 01:06–01:16 SGT): 224/225; the one failure was the L2 About baseline above (re-recorded, then c20-screens + flow-20 + mapzoom-202 + mapopen-202 55/55, and mapopen + compass 12/12 with `--repeat-each=2`). flow-20 /routes/other (QA-97) passes, plus the new control test.
+- `e2e-viewer/map`: 2/2 (vite preview).
+- No servers or containers left; lock released.

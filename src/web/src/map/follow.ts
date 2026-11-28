@@ -27,29 +27,14 @@ export interface Camera {
 }
 
 export const FOLLOW_ZOOM = 17;
-export const FOLLOW_PITCH = 30;
-
-/** Camera for follow-me: centred on the snapped position, heading-up, modest pitch. */
-export function followCamera(pos: LatLng, heading: number | null | undefined, zoom = FOLLOW_ZOOM, pitch = FOLLOW_PITCH): Camera {
-  const bearing = typeof heading === 'number' && Number.isFinite(heading) ? ((heading % 360) + 360) % 360 : 0;
-  return { center: [pos.lng, pos.lat], bearing, pitch, zoom };
-}
-
-/** Heading-up camera: turn only for a real change, at most this often, with a short linear turn (1.2.1). */
-export const BEARING_MIN_DEG = 10;
-export const BEARING_MIN_GAP_MS = 400;
-export const BEARING_TURN_MS = 250;
 
 /**
- * Should the follow camera turn from `cam` to `target` (degrees; null target = north-up) at time `now`, given its
- * last turn at `lastAt`? 'now', 'later' (a turn is due once the gap has passed) or 'no' (sub-threshold: the
- * direction cone shows the change, the camera keeps still — no animation is restarted).
+ * Camera for follow-me: centred on the snapped position, north-up and flat. 2.0.2 (owner decision): heading-up turned
+ * OneMap's raster labels upside down when walking south, and the tilt blurred the far half; her direction is shown
+ * by the cone on the dot instead.
  */
-export function bearingGate(cam: number, target: number | null, now: number, lastAt: number, minDeg = BEARING_MIN_DEG, minGapMs = BEARING_MIN_GAP_MS): 'now' | 'later' | 'no' {
-  const t = target ?? 0;
-  const d = Math.abs(((((t - cam) % 360) + 540) % 360) - 180);
-  if (d < minDeg) return 'no';
-  return now - lastAt >= minGapMs ? 'now' : 'later';
+export function followCamera(pos: LatLng, zoom = FOLLOW_ZOOM): Camera {
+  return { center: [pos.lng, pos.lat], bearing: 0, pitch: 0, zoom };
 }
 
 /** Bounds [[w,s],[e,n]] of a set of points, or null. */

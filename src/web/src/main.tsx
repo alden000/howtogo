@@ -224,7 +224,7 @@ async function boot() {
     const tr = store.trip.value;
     log(`trip:${tr ? (tr.guidance.status === 'arrived' ? 'arrived' : 'active') : 'none'}`);
   });
-  // Offline active trip: ask the SW to keep the route corridor's tiles (z15–17) while the trip lasts.
+  // Offline active trip: ask the SW to keep the route corridor's tiles (corridorTileZooms(): z16–18) while the trip lasts.
   let tilesFor = '';
   effect(() => {
     const tr = store.trip.value;
@@ -234,8 +234,8 @@ async function boot() {
     if (!tr) return clearTripTiles();
     const pts = tr.guidance.steps.flatMap((st) => st.geometry).filter((_, i) => i % 3 === 0);
     // QA-58: the tile helpers are a lazy chunk (only needed once a trip exists), keeping Home JS under budget.
-    void import('./map/onemap').then(({ corridorTiles, styleForTheme }) => {
-      if (tilesFor === key) cacheTripTiles(corridorTiles(pts, [15, 16, 17], styleForTheme(isDark(store.settings.peek().theme))));
+    void import('./map/onemap').then(({ corridorTiles, corridorTileZooms, styleForTheme }) => {
+      if (tilesFor === key) cacheTripTiles(corridorTiles(pts, corridorTileZooms(), styleForTheme(isDark(store.settings.peek().theme))));
     });
   });
   const flush = () => store.flushTrip();

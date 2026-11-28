@@ -33,7 +33,7 @@ describe("embedded static serving (preview, no [assets])", () => {
     expect(h.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     expect(h.get("X-Frame-Options")).toBe("DENY");
     expect(h.get("Strict-Transport-Security")).toBe("max-age=31536000; includeSubDomains");
-    expect(h.get("Permissions-Policy")).toBe("geolocation=(self), camera=(), microphone=(), payment=()");
+    expect(h.get("Permissions-Policy")).toBe("geolocation=(self), camera=(), microphone=(self), payment=()");
     expect(h.get("Cross-Origin-Opener-Policy")).toBe("same-origin");
     expect(h.get("ETag")).toBe('"idx"');
   });

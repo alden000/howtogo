@@ -6,6 +6,8 @@
  */
 import type { GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import { createOneMapCredit, ONEMAP_BOUNDS, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, styleForTheme } from '../map/onemap';
+import { capZoom, MAP_MIN_ZOOM, mapMaxZoom } from '../map/overview';
+import { tileSize } from '../map/tiles';
 
 export interface Puck {
   lat: number;
@@ -55,7 +57,14 @@ export interface ViewerMap {
   hasPuck(): boolean;
 }
 
-export async function createViewerMap(container: HTMLElement, attributionHost: HTMLElement, opts: { dark: boolean; reducedMotion: boolean }): Promise<ViewerMap> {
+/** The viewer's camera zoom around the sharer's dot. */
+export const VIEWER_ZOOM = 16;
+
+/**
+ * `at`: the sharer's position known when the map is created. 2.0.2: the map is created right there at VIEWER_ZOOM
+ * (it used to open on central Singapore at zoom 15 and jump, fetching tiles for the wrong place first).
+ */
+export async function createViewerMap(container: HTMLElement, attributionHost: HTMLElement, opts: { dark: boolean; reducedMotion: boolean; at?: { lat: number; lng: number } | null }): Promise<ViewerMap> {
   const [mod] = await Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]);
   const ml = ((mod as { default?: unknown }).default ?? mod) as typeof import('maplibre-gl');
   const map: MlMap = new ml.Map({
@@ -63,17 +72,19 @@ export async function createViewerMap(container: HTMLElement, attributionHost: H
     style: {
       version: 8,
       sources: {
-        onemap: { type: 'raster', tiles: [ONEMAP_TILE_URL(styleForTheme(opts.dark))], tileSize: 256, minzoom: ONEMAP_MINZOOM, maxzoom: ONEMAP_MAXZOOM, bounds: ONEMAP_BOUNDS },
+        onemap: { type: 'raster', tiles: [ONEMAP_TILE_URL(styleForTheme(opts.dark))], tileSize: tileSize(), minzoom: ONEMAP_MINZOOM, maxzoom: ONEMAP_MAXZOOM, bounds: ONEMAP_BOUNDS },
       },
       layers: [
         { id: 'land', type: 'background', paint: { 'background-color': tok(container, 'm-land') } },
         { id: 'onemap', type: 'raster', source: 'onemap' },
       ],
     },
-    center: [103.8198, 1.3521],
-    zoom: 15,
-    minZoom: ONEMAP_MINZOOM - 1.5, // as the app (1.0.1, MAP_MIN_ZOOM): map zoom is in 512 px units, OneMap tiles 256 px
-    maxZoom: ONEMAP_MAXZOOM,
+    center: opts.at ? [opts.at.lng, opts.at.lat] : [103.8198, 1.3521],
+    zoom: opts.at ? capZoom(VIEWER_ZOOM) : 15,
+    bearing: 0,
+    pitch: 0,
+    minZoom: MAP_MIN_ZOOM, // as the app (1.0.1): map zoom is in 512 px units; OneMap tiles at tileSize() (128 px, tiles.ts)
+    maxZoom: mapMaxZoom(),
     maxBounds: [[ONEMAP_BOUNDS[0], ONEMAP_BOUNDS[1]], [ONEMAP_BOUNDS[2], ONEMAP_BOUNDS[3]]],
     attributionControl: false,
     dragRotate: false,
@@ -127,7 +138,7 @@ export async function createViewerMap(container: HTMLElement, attributionHost: H
       map.setPaintProperty('dot', 'circle-color', p.grey ? greyColor : puckColor);
       if (first) {
         first = false;
-        map.jumpTo({ center: [p.lng, p.lat], zoom: 16 });
+        map.jumpTo({ center: [p.lng, p.lat], zoom: capZoom(VIEWER_ZOOM) });
       } else if (following) camera();
     },
     onFollowChange(cb) {
