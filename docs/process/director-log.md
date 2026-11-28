@@ -416,3 +416,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 - Owner learned the app is hosted on Cloudflare (not nnie); recommendation recorded: keep Cloudflare.
 
 - Basemap research (2b0c700, docs/research/basemap-hidpi.md): OneMap has no vector/@2x/512 tiles; the *_HD styles draw labels ~1.65× larger on the same 256 px tiles → recommendation A: Default_HD/Night_HD with tileSize ≈ 160 (labels ≈ today's size, ~1.6× pixel density), no terms change, ≈ 4–6 h incl. an owner A/B on the phone (144/160/176), offline corridor pre-cache +2 zoom levels. Plan B (OSM vector) deferred: 2–4 days + a question about SLA's "combining" terms. Ruling: A as 2.0.2 after 2.0.1; the owner picks the tile scale on the preview.
+
+## 2026-11-28 — v2.0.1 LIVE
+- QA (qa/reports/2.0.1.md, e6d0b0a): PASS WITH NOTES (QA-95 smoke fixture, fixed; QA-96 compass flake; QA-97 flow test seed; QA-98 secondary-page TBT to re-measure calm). Production 089b43fd: smoke:live 11/11; smoke:deploy initially 41/42 only because the stop index did not exist yet. After ~13 on-demand steps (~1 min) the index was built from the whereisthebus proxy: 5 210 stops, e.g. 52009 Toa Payoh Int with services 8…238. No cron used. Re-smoke follows.
+- 2.0.2-rc.1 (HD basemap, tileSize 160, preview-only ?tiles= A/B) is on the PREVIEW; waiting for the owner's pick.
