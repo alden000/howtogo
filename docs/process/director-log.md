@@ -424,3 +424,6 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-28 — 2.0.2 A/B: owner saw no difference
 - Cause 1 (our bug): the ?tiles= override never applied in demo mode (only the http-API branch checked fixtureMode) → all 4 links were identical. Fixed in 4e75db0; verified on the preview: 256 → Default z13/17/18, 176/160/144 → Default_HD at deeper levels.
 - Cause 2 (bigger): the walk-step map camera zooms far beyond OneMap's deepest tile level → heavy magnification blur at every setting. Dev round: measure the real max tile zoom per style; cap camera/follow/overview/pinch zoom so tiles are magnified ≤ ~1.25×; then re-run the owner A/B.
+
+## 2026-11-28 — Owner bug (2.0 live): no microphone permission prompt for voice search (S2)
+- Diagnosis: Home's voice button navigates to /search?voice=1 and the lazily loaded Search screen starts SpeechRecognition in a mount effect, outside the tap's user activation → Chrome suppresses the prompt / not-allowed; no explainer is shown. Fix round dev/2.0.2-mic (parallel to the map-zoom round): start recognition synchronously in the tap handler; a permission-denied explainer with steps + 打字 fallback. Ships in 2.0.2; owner device check needed.
