@@ -420,3 +420,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-28 — v2.0.1 LIVE
 - QA (qa/reports/2.0.1.md, e6d0b0a): PASS WITH NOTES (QA-95 smoke fixture, fixed; QA-96 compass flake; QA-97 flow test seed; QA-98 secondary-page TBT to re-measure calm). Production 089b43fd: smoke:live 11/11; smoke:deploy initially 41/42 only because the stop index did not exist yet. After ~13 on-demand steps (~1 min) the index was built from the whereisthebus proxy: 5 210 stops, e.g. 52009 Toa Payoh Int with services 8…238. No cron used. Re-smoke follows.
 - 2.0.2-rc.1 (HD basemap, tileSize 160, preview-only ?tiles= A/B) is on the PREVIEW; waiting for the owner's pick.
+
+## 2026-11-28 — 2.0.2 A/B: owner saw no difference
+- Cause 1 (our bug): the ?tiles= override never applied in demo mode (only the http-API branch checked fixtureMode) → all 4 links were identical. Fixed in 4e75db0; verified on the preview: 256 → Default z13/17/18, 176/160/144 → Default_HD at deeper levels.
+- Cause 2 (bigger): the walk-step map camera zooms far beyond OneMap's deepest tile level → heavy magnification blur at every setting. Dev round: measure the real max tile zoom per style; cap camera/follow/overview/pinch zoom so tiles are magnified ≤ ~1.25×; then re-run the owner A/B.
