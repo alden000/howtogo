@@ -434,3 +434,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-28 — 2.0.2-rc.3 on preview
 - QA SHIP-TO-PREVIEW (qa/reports/2.0.2.md). QA-99 fixed: merged v2.0.1 into dev/2.0.2 (c9414ff). QA-97 (flow-20 stale test, S4) and the dev-e2e hermetic() context-route change go to the next dev round; neither blocks.
 - Preview deployed (version 5ee656c3); smoke:deploy 32/32. Waiting on the owner phone check (mic prompt, map sharp/north-up) before production.
+
+## 2026-11-29 — 2.0.2 owner phone check
+- Mic: no prompt. Cause: Permissions-Policy microphone=() blocked the mic for every origin, so Chrome never asked (the gesture fix was needed but not enough). Fixed: microphone=(self) + smoke check (fb5b294); preview b845b07b.
+- Map still blurry: 256 px raster on a ~2.6 DPR phone = 2.6x stretch. Owner chose "smaller OneMap pictures" (over a vector basemap). Ruling: tileSize 128 (one zoom deeper) with the *_HD styles to win back label size (~0.8x of today), zoom cap re-derived for z19; side-by-side check before the owner sees it. Also folding QA-97 (flow-20 test) and dev-e2e hermetic() context.route.
