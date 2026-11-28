@@ -1,6 +1,6 @@
 /**
  * M Map view (STYLE-GUIDE v2.0 M, M7 AC 39): full screen, on demand (sheet `map`, a history entry; Back or 关上地图
- * returns). From guidance: the follow-me map (GuideMap: heading-up with the 1.2.1 compass path, puck, route) with
+ * returns). From guidance: the follow-me map (GuideMap: north-up since 2.0.2, the 1.2.1 compass path drives the cone, puck, route) with
  * "去 {destination}" and the current instruction in a top band, the OneMap credit bottom-left and 跟着我 ⇄ 看全程
  * bottom-right. From H3 (and from 我在哪 during a trip): the fitted north-up overview of the route (MapPanel, 1.0.1
  * overview fit, the top band counted as an overlay so no part of the route hides under it). Get-off alerts and

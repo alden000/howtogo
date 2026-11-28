@@ -57,7 +57,14 @@ export interface ViewerMap {
   hasPuck(): boolean;
 }
 
-export async function createViewerMap(container: HTMLElement, attributionHost: HTMLElement, opts: { dark: boolean; reducedMotion: boolean }): Promise<ViewerMap> {
+/** The viewer's camera zoom around the sharer's dot. */
+export const VIEWER_ZOOM = 16;
+
+/**
+ * `at`: the sharer's position known when the map is created. 2.0.2: the map is created right there at VIEWER_ZOOM
+ * (it used to open on central Singapore at zoom 15 and jump, fetching tiles for the wrong place first).
+ */
+export async function createViewerMap(container: HTMLElement, attributionHost: HTMLElement, opts: { dark: boolean; reducedMotion: boolean; at?: { lat: number; lng: number } | null }): Promise<ViewerMap> {
   const [mod] = await Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]);
   const ml = ((mod as { default?: unknown }).default ?? mod) as typeof import('maplibre-gl');
   const map: MlMap = new ml.Map({
@@ -72,9 +79,11 @@ export async function createViewerMap(container: HTMLElement, attributionHost: H
         { id: 'onemap', type: 'raster', source: 'onemap' },
       ],
     },
-    center: [103.8198, 1.3521],
-    zoom: 15,
-    minZoom: MAP_MIN_ZOOM, // as the app (1.0.1): map zoom is in 512 px units; 2.0.2 HD tiles at tileSize() (tiles.ts)
+    center: opts.at ? [opts.at.lng, opts.at.lat] : [103.8198, 1.3521],
+    zoom: opts.at ? capZoom(VIEWER_ZOOM) : 15,
+    bearing: 0,
+    pitch: 0,
+    minZoom: MAP_MIN_ZOOM, // as the app (1.0.1): map zoom is in 512 px units; OneMap tiles 1:1 at tileSize() (tiles.ts)
     maxZoom: mapMaxZoom(),
     maxBounds: [[ONEMAP_BOUNDS[0], ONEMAP_BOUNDS[1]], [ONEMAP_BOUNDS[2], ONEMAP_BOUNDS[3]]],
     attributionControl: false,
@@ -129,7 +138,7 @@ export async function createViewerMap(container: HTMLElement, attributionHost: H
       map.setPaintProperty('dot', 'circle-color', p.grey ? greyColor : puckColor);
       if (first) {
         first = false;
-        map.jumpTo({ center: [p.lng, p.lat], zoom: capZoom(16) });
+        map.jumpTo({ center: [p.lng, p.lat], zoom: capZoom(VIEWER_ZOOM) });
       } else if (following) camera();
     },
     onFollowChange(cb) {

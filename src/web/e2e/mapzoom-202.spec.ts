@@ -1,6 +1,6 @@
 /**
  * 2.0.2-rc.2 sharper map: the camera never zooms past OneMap's deepest real tile level (z19) by more than 1.25x
- * (docs/research/basemap-hidpi.md §5). cap = 19 - log2(512 / tileSize) + log2(1.25) (17.64 at the default 160 px).
+ * (docs/research/basemap-hidpi.md §5). cap = 19 - log2(512 / tileSize) + log2(1.25) (18.32 at the 256 px tiles).
  * Checked on the walk follow-me map (guidance → 看地图), the route overview (H3 → 看地图) and pinch-zoom (map maxZoom).
  * Demo platform + mock API; OneMap tiles stubbed (hermetic).
  */
@@ -49,8 +49,8 @@ test('walk follow-me map (guidance → 看地图): camera zoom 17, within the ca
   await page.getByTestId('show-map').click();
   await expect(page.getByTestId('map-view')).toBeVisible();
   const c = await camera(page);
-  expect(c.ts, JSON.stringify(c)).toBe(160);
-  expect(c.cap).toBeCloseTo(17.64, 2);
+  expect(c.ts, JSON.stringify(c)).toBe(256);
+  expect(c.cap).toBeCloseTo(18.32, 2);
   expect(c.zoom, JSON.stringify(c)).toBeCloseTo(17, 5); // as close as the cap allows: ~233 m across 390 px
   expect(c.zoom).toBeLessThanOrEqual(c.cap + 1e-9);
   expect(c.maxZoom).toBeLessThanOrEqual(c.cap + 1e-9);

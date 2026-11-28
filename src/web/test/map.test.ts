@@ -14,9 +14,9 @@ describe('follow-me', () => {
     expect(m).toBe('free');
   });
 
-  it('camera is heading-up with modest pitch', () => {
-    expect(followCamera({ lat: 1.3, lng: 103.8 }, -90)).toMatchObject({ center: [103.8, 1.3], bearing: 270, pitch: 30 });
-    expect(followCamera({ lat: 1.3, lng: 103.8 }, null).bearing).toBe(0);
+  it('camera is north-up and flat (2.0.2: raster labels never upside down)', () => {
+    expect(followCamera({ lat: 1.3, lng: 103.8 })).toMatchObject({ center: [103.8, 1.3], bearing: 0, pitch: 0, zoom: 17 });
+    expect(followCamera({ lat: 1.3, lng: 103.8 }, 15).zoom).toBe(15);
   });
 
   it('bounds', () => {

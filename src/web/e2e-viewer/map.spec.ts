@@ -62,6 +62,10 @@ for (const vp of [
       expect(t.z).toBeLessThanOrEqual(19);
     }
     await expect(page.locator('#app')).toHaveAttribute('data-puck', '1');
+    // 2.0.2: the map is created at the sharer's dot at zoom 16 (256 px tiles → level 17); it no longer opens on central
+    // Singapore at zoom 15 and jumps, so no other level is ever requested.
+    const levels = [...new Set(tiles.map((t) => t.z))];
+    expect(levels, JSON.stringify(levels)).toEqual([17]);
     expect(errors, 'no page errors').toEqual([]);
   });
 }

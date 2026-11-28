@@ -2295,3 +2295,45 @@ Version 2.0.2-rc.2.
 2. Same in the installed app (home-screen icon).
 3. Block the mic (site settings → Block), tap the voice button → the "怎么允许用麦克风" sheet at once, no browser prompt; 打字找地方 opens typing.
 4. If Chrome itself has no phone permission for the mic: tap → Android's own prompt for Chrome should appear.
+
+## 2026-11-28 — Developer: 2.0.2-rc.3 map decisions (plain 256 basemap, sharp on open, north-up), web only
+Branch `dev/2.0.2` (worktree howtogo-202). It first finished the Director's merge of `dev/2.0.2-mic` (13dc06a): the only conflict was this log, and both entries are kept. Nothing deployed. No outside calls: tiles are stubbed in every test.
+
+### Visible changes
+- The map looks as it did in 2.0.1: plain OneMap Default (light) and Night (dark), drawn 1:1 at 256 px. The HD style at 160 px is gone.
+- Every map opens sharp. 看地图 in guidance, the route overview (H3 看地图, the trip card), 我在哪 看地图 and the family viewer each open directly where they should be. They no longer start over all of Singapore at zoom 12 and glide in, so the coarse, blurry first tiles never show.
+- The on-demand maps stay north-up and flat. Street names on the map are never upside down when walking south. The blue cone on her dot still turns with the phone (compass logic unchanged). The guidance map no longer turns or tilts. Rotate/tilt gestures are off on the app maps (the viewer had them off already).
+- Reduce motion and battery saver still mean no camera glide.
+- `?tiles=` does nothing any more, also on the preview.
+
+### What changed
+- `map/tiles.ts`: only the maths remains. `TILE_SIZE = 256` and `tileSize()` is constant. The override is gone (`parseTileSize`, `setTileSizeOverride`, `tileOverrideAllowed`, `resolveTileSizeOverride`, `tileSizeSettled`, `TILE_SIZE_CHOICES`). Zoom cap kept: 18.32 (z19 at ≤ 1.25×). No app zoom reaches it (walk 17, ride 15, overview ≤ 16.5, 我在哪/viewer 16); it limits pinch only.
+- Restored to 2.0.1: `map/onemap.ts` (styles Default/Night, corridor cap 600), `main.tsx` (no `?tiles=` / health plumbing; offline corridor z15–17), `sw/sw.ts` (tile LRU 800, trip tiles 600), `state/sample.ts`, `viewer/main.ts` (minus the new `at`).
+- `map/map.ts`: new `MapOptions.initial` (`{ fit: steps }` or `{ at, zoom, padding? }`) and a pure `initialCameraFor()`. The map is constructed at that centre and zoom (bearing 0, pitch 0). Follow padding is applied before the first frame. The OneMap credit is placed before construction, so the first fit already keeps the route clear of it. With no size yet or no target, it is the plain zoom-12 map.
+- Heading-up removed: `followCamera(pos, zoom)` is always bearing 0 and pitch 0. `bearingGate`, the `BEARING_*` constants, `FOLLOW_PITCH`, `maybeTurn` / `syncBearing` and the `turns()` test hook are gone. `setHeading` only redraws the cone. `dragRotate`/`touchPitch` are off, and touch and keyboard rotation are disabled.
+- `GuideMap`: created at her dot (or the current step's start before any fix) at the follow zoom, below the band. `MapPanelView`: live puck → `at` z17; a route → `fit`; 我在哪 without a route → her dot at z16.
+- `viewer/viewerMap.ts`: `createViewerMap(..., { at })` opens at the sharer's dot at `VIEWER_ZOOM` 16 (was central Singapore z15, then a jump).
+- Version 2.0.2-rc.3.
+
+### Request-log evidence (Docker, tiles answered 204, every OneMap URL from the tap on 看地图)
+| Map | Camera | Tile requests by level |
+|---|---|---|
+| Walk step → 看地图 (390×844) | zoom 17.00 | `{18: 12}`: no z12–z17 |
+| H3 → 看地图 overview (TTSH demo trip) | 15.05 | `{16: 12}` |
+| 我在哪 → 看地图, no trip | 16.00 | `{17: 12}` |
+| Long Seletar → Novena overview (hotfix-101) | 12.18 | 8, all z13 |
+| Viewer (e2e-viewer/map, both sizes) | 16 | only z17 |
+Before (rc.2 finding above): the walk map first fetched z13/z14 from the zoom-12 start.
+
+### Tests
+- Unit `tiles.test.ts` rewritten (13): 256 maths and the 18.32 cap; plain styles at 256; corridor z15–17 / 600 and SW 800/600; the override API is absent and no boot/viewer/map source reads `?tiles=`; `?tiles=144` in the address leaves the source at 256/Default; `initialCameraFor` (follow with padding, cap, overview equals `overviewFit`, zoom-12 fallback); `followCamera` is north-up. `map.test` follow camera is north-up. `compass.test` bearing-gate test removed. `fixa` version.
+- Dev-e2e new `e2e/mapopen-202.spec.ts` (3): request logs above. The walk map also stays at bearing 0 and pitch 0 while the compass turns 180°, the cone follows, and route, puck and destination are drawn. `compass.spec` checks the camera stays at bearing 0 through the 90° turn (was: turns 3–11). `mapzoom-202` uses 256 and cap 18.32. `hotfix-101`: the HD / `?tiles=` tests are replaced by "plain Night at 256, nothing coarser than the fitted level, `?tiles=144` ignored with fixtureMode false and true". The four overview-fit tests are unchanged and pass. `e2e-viewer/map.spec.ts` requires only level 17 (it ran on the vite preview; wrangler not needed for it).
+- No screenshot baseline changed (tiles are stubbed and no baseline shows the M map), so nothing was re-recorded.
+
+**Results.**
+- Typecheck 0 (app + SW). Web unit 451/451.
+- Build budgets OK: home 94.7/100, app 225.6/250, viewer 53.4/60 KB.
+- Docker dev-e2e, full suite (under the lock): 223/224. The one failure is `flow-20` "/routes/other seeds H3 and Home under it". It fails 3/3 on rerun **and also fails on the merged base 60f653d without this round's changes**, so it predates this round. It is not about maps: deep link → Back lands on the wrong screen, and today it ran at ~21:30 SGT. **QA:** please look; it passed in the mic round earlier today.
+- QA v20 (includes highs.spec), run once: 317 passed, 5 skipped (the two-build migration test needs `qa/.out/dist-13`, not built in this worktree).
+- `e2e-viewer/map`: 2/2 on the vite preview.
+- No servers left; lock released.

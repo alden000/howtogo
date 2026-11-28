@@ -39,6 +39,9 @@ export function MapPanel({ steps, puck, stepIndex, me, toggle, overlays }: MapPa
     let c: MapController | null = null;
     let dead = false;
     const reduced = document.documentElement.classList.contains('rm'); // OS setting or H13 override (main.tsx)
+    // 2.0.2: created at its target camera (no zoom-12 start): the whole route; her dot (我在哪 without a trip); the
+    // live puck at the follow zoom.
+    const initial = puck ? { at: puck.pos, zoom: 17 } : steps.length > 0 ? { fit: steps } : me ? { at: me.pos, zoom: 16 } : undefined;
     import('./map')
       .then((m) => m.createMapController(el.current!, {
           dark,
@@ -46,6 +49,7 @@ export function MapPanel({ steps, puck, stepIndex, me, toggle, overlays }: MapPa
           attributionHost: attrib.current!,
           // Hotfix 1.0.1: the overview keeps the route clear of the attribution and the locate button.
           overlays: () => [attrib.current, ...(box.current ? [...box.current.querySelectorAll('.mapbtn')] : []), ...(overlays?.() ?? [])],
+          ...(initial ? { initial } : {}),
         }),)
       .then((m) => {
         if (dead) return m.destroy();

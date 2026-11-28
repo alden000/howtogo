@@ -7,10 +7,10 @@ import { signal } from '@preact/signals';
 import { destination, type LatLng, type Step } from '@howtogo/shared';
 import type { Map as MlMap, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import { log } from '../log';
-import { BEARING_MIN_GAP_MS, BEARING_TURN_MS, bearingGate, FOLLOW_ZOOM, followCamera, followReducer, type FollowEvent, type FollowMode } from './follow';
+import { FOLLOW_ZOOM, followCamera, followReducer, type FollowEvent, type FollowMode } from './follow';
 import { createOneMapCredit, ONEMAP_BOUNDS, ONEMAP_MAXZOOM, ONEMAP_MINZOOM, ONEMAP_TILE_URL, SG_CENTER, styleForTheme } from './onemap';
 import { capZoom, MAP_MIN_ZOOM, mapMaxZoom, OVERVIEW_MAX_ZOOM, overlayInsets, overviewFit, overviewPoints } from './overview';
-import { tileSize, tileSizeSettled } from './tiles';
+import { tileSize } from './tiles';
 
 type MapLibre = typeof import('maplibre-gl');
 let loading: Promise<MapLibre> | null = null;
@@ -43,6 +43,32 @@ export interface MapOptions {
   onGesture?: () => void;
   /** Hotfix 1.0.1: elements drawn over the map (attribution, buttons) that the route overview keeps clear of. */
   overlays?: () => (Element | null | undefined)[];
+  /**
+   * 2.0.2: the camera the map is CREATED at, so it never opens at zoom 12 and eases in (MapLibre would fetch and
+   * show coarse z13/z14 placeholder tiles first). `fit`: the whole itinerary (route overview); `at`: a point at a
+   * zoom, kept below `padding.top` (follow-me, where-am-I). Without it: all of Singapore at zoom 12 (a plain map).
+   */
+  initial?: InitialCamera;
+}
+
+export type InitialCamera = { fit: Step[] } | { at: LatLng; zoom: number; padding?: { top: number; bottom: number } };
+
+/** Centre/zoom (+ padding) the map is constructed with for `initial` in a `width` x `height` container. Exported for tests. */
+export function initialCameraFor(
+  initial: InitialCamera | undefined,
+  width: number,
+  height: number,
+  overlays: Partial<{ top: number; right: number; bottom: number; left: number }> = {},
+): { center: [number, number]; zoom: number; padding?: { top: number; bottom: number; left: number; right: number } } {
+  if (initial && 'at' in initial) {
+    const p = initial.padding;
+    return { center: [initial.at.lng, initial.at.lat], zoom: capZoom(initial.zoom), ...(p ? { padding: { top: p.top, bottom: p.bottom, left: 0, right: 0 } } : {}) };
+  }
+  if (initial && 'fit' in initial) {
+    const fit = overviewFit({ points: overviewPoints(initial.fit), width, height, overlays });
+    if (fit) return { center: fit.center, zoom: fit.zoom };
+  }
+  return { center: SG_CENTER, zoom: 12 };
 }
 
 export interface PuckInput {
@@ -127,7 +153,7 @@ export function baseStyle(dark: boolean): StyleSpecification {
       onemap: {
         type: 'raster',
         tiles: [ONEMAP_TILE_URL(styleForTheme(dark))],
-        tileSize: tileSize(), // 2.0.2: HD tiles at ~160 px (tiles.ts)
+        tileSize: tileSize(), // 256: OneMap tiles 1:1 (tiles.ts)
         minzoom: ONEMAP_MINZOOM,
         maxzoom: ONEMAP_MAXZOOM,
         bounds: ONEMAP_BOUNDS,
@@ -139,12 +165,22 @@ export function baseStyle(dark: boolean): StyleSpecification {
 
 export async function createMapController(container: HTMLElement, opts: MapOptions) {
   const ml = await loadMapLibre();
-  await tileSizeSettled(); // 2.0.2: a pending `?tiles=` answer (tiles.ts) decides the source before the map exists
+  // 1.1 C1-A: plain-text compact credit (logo + two lines, no links), outside the aria-hidden map node. Placed before
+  // the map exists so the initial overview fit already keeps the route clear of it.
+  opts.attributionHost?.replaceChildren(createOneMapCredit(container.ownerDocument));
+  const overlayRects = () => {
+    const c = container.getBoundingClientRect();
+    return overlayInsets(c, (opts.overlays?.() ?? []).filter((e): e is Element => !!e).map((e) => e.getBoundingClientRect()));
+  };
+  // 2.0.2: created at its target camera (no zoom-12 start, no placeholder tiles), north-up and flat.
+  const cam0 = initialCameraFor(opts.initial, container.clientWidth, container.clientHeight, opts.initial && 'fit' in opts.initial ? overlayRects() : {});
   const map: MlMap = new ml.Map({
     container,
     style: baseStyle(opts.dark),
-    center: SG_CENTER,
-    zoom: 12,
+    center: cam0.center,
+    zoom: cam0.zoom,
+    bearing: 0,
+    pitch: 0,
     minZoom: MAP_MIN_ZOOM, // hotfix 1.0.1: OneMap z11 tiles already show at map zoom 9.5 (overview.ts)
     maxZoom: mapMaxZoom(), // 2.0.2-rc.2: OneMap z19 at up to 1.25x for the tileSize (17.64 at 160 px)
     maxBounds: [
@@ -153,31 +189,30 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
     ],
     attributionControl: false,
     interactive: opts.interactive ?? true,
+    // 2.0.2: north-up only. OneMap's labels are baked into the raster, so a turned map reads them upside down; her
+    // direction is the cone on the dot. No rotate/pitch gestures either.
+    dragRotate: false,
     pitchWithRotate: false,
+    touchPitch: false,
   });
-  // 1.1 C1-A: plain-text compact credit (logo + two lines, no links), outside the aria-hidden map node.
-  opts.attributionHost?.replaceChildren(createOneMapCredit(container.ownerDocument));
+  map.touchZoomRotate.disableRotation();
+  map.keyboard.disableRotation();
+  if (cam0.padding) map.jumpTo({ center: cam0.center, zoom: cam0.zoom, padding: cam0.padding }); // before the first frame
   // e2e hook (hotfix 1.0.1): the overview test projects every route point with the live map. No coordinates are logged.
-  // 1.2.1: also the drawn cone heading and how many times the camera turned for a heading change.
+  // 1.2.1: also the drawn cone heading (2.0.2: the camera itself stays north-up).
   (container as unknown as { __howtogoMap?: unknown }).__howtogoMap = {
     map,
     points: () => overviewPoints(routeSteps).map((p) => [p.lng, p.lat]),
     cone: () => (lastPuck && !lastPuck.stale && typeof lastPuck.heading === 'number' ? lastPuck.heading : null),
-    turns: () => turns,
   };
   container.setAttribute('aria-hidden', 'true'); // the step list is the accessible source of truth (M1 AC 40)
   map.getCanvas().setAttribute('tabindex', '-1'); // QA-7: nothing focusable inside the aria-hidden map
 
   const follow = signal<FollowMode>('follow');
   let lastPuck: PuckInput | null = null;
-  /** Bearing the follow camera was last sent to (it turns only for changes ≥ 10°, ≤ every 400 ms). */
-  let camBearing = 0;
-  let lastTurnAt = -Infinity;
-  let turnTimer: ReturnType<typeof setTimeout> | null = null;
-  let turns = 0;
-  let routeSteps: Step[] = [];
+  let routeSteps: Step[] = opts.initial && 'fit' in opts.initial ? opts.initial.fit : [];
   let dark = opts.dark;
-  let followZoom: number | undefined;
+  let followZoom: number | undefined = opts.initial && 'at' in opts.initial ? opts.initial.zoom : undefined;
   const dur = () => (opts.reducedMotion || opts.animations?.() === false ? 0 : 600);
   /** Overview wanted: refit on every size change until the user moves the map or follow-me takes over. */
   let autoFit = false;
@@ -247,8 +282,7 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
   function fitOverview(animate: boolean, margin?: number) {
     const w = container.clientWidth;
     const h = container.clientHeight;
-    const c = container.getBoundingClientRect();
-    const over = overlayInsets(c, (opts.overlays?.() ?? []).filter((e): e is Element => !!e).map((e) => e.getBoundingClientRect()));
+    const over = overlayRects();
     const fit = overviewFit({ points: overviewPoints(routeSteps), width: w, height: h, overlays: over, ...(margin !== undefined ? { margin } : {}) });
     if (!fit) return;
     map.resize();
@@ -271,42 +305,12 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
   ro?.observe(container);
   for (const el of opts.overlays?.() ?? []) if (el) ro?.observe(el);
 
+  /** Follow-me: centre on her dot at the follow zoom, north-up (2.0.2: no heading-up turn; the cone shows direction). */
   function applyFollow() {
     if (follow.value !== 'follow' || !lastPuck) return;
     autoFit = false;
-    const cam = followCamera(lastPuck.pos, camBearing, capZoom(followZoom ?? FOLLOW_ZOOM));
+    const cam = followCamera(lastPuck.pos, capZoom(followZoom ?? FOLLOW_ZOOM));
     map.easeTo({ ...cam, duration: dur() });
-  }
-
-  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-
-  /** Heading-up: turn the follow camera to the current heading when the gate allows (see bearingGate). */
-  function maybeTurn() {
-    if (follow.value !== 'follow' || !lastPuck) return;
-    const target = lastPuck.stale ? null : (lastPuck.heading ?? null);
-    const gate = bearingGate(camBearing, target, now(), lastTurnAt);
-    if (gate === 'no') return;
-    if (gate === 'later') {
-      turnTimer ??= setTimeout(() => {
-        turnTimer = null;
-        maybeTurn();
-      }, Math.max(0, lastTurnAt + BEARING_MIN_GAP_MS - now()));
-      return;
-    }
-    camBearing = followCamera(lastPuck.pos, target).bearing;
-    lastTurnAt = now();
-    turns++;
-    autoFit = false;
-    const cam = followCamera(lastPuck.pos, camBearing, capZoom(followZoom ?? FOLLOW_ZOOM));
-    if (dur() === 0) map.jumpTo(cam);
-    else map.easeTo({ ...cam, duration: BEARING_TURN_MS, easing: (t: number) => t });
-  }
-
-  /** Re-aim at once (follow re-engaged, step change): no gate, the camera is moving anyway. */
-  function syncBearing() {
-    if (!lastPuck) return;
-    const target = lastPuck.stale ? null : (lastPuck.heading ?? null);
-    camBearing = followCamera(lastPuck.pos, target).bearing;
   }
 
   const ctl = {
@@ -344,30 +348,22 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
       const moved = first || lastPuck!.pos.lat !== p.pos.lat || lastPuck!.pos.lng !== p.pos.lng || lastPuck!.stale !== p.stale;
       lastPuck = 'heading' in p ? p : { ...p, heading: lastPuck?.heading ?? null };
       renderPuck();
-      if (first) syncBearing();
       if (moved) applyFollow();
-      maybeTurn();
     },
-    /**
-     * 1.2.1: heading only (every smoothed compass sample). Redraws the cone at once; the camera turns only
-     * for ≥ 10° at most every 400 ms, so sub-threshold changes never restart a camera animation.
-     */
+    /** 1.2.1: heading only (every smoothed compass sample). Redraws the cone at once; the camera never moves for it. */
     setHeading(h: number | null) {
       if (!lastPuck || lastPuck.heading === h) return;
       lastPuck = { ...lastPuck, heading: h };
       renderPuck();
-      maybeTurn();
     },
     recentre() {
       dispatchFollow({ type: 'recentre' });
-      syncBearing();
       applyFollow();
     },
     /** H5: the runtime's follow mode (follow-me, or free after a gesture / See whole trip). */
     setFollow(mode: FollowMode) {
       if (follow.value === mode) return;
       follow.value = mode;
-      syncBearing();
       applyFollow();
     },
     /** 6c.0: keep the puck and labels inside the window between the top band and the step card. */
@@ -383,7 +379,6 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
     },
     stepChanged() {
       dispatchFollow({ type: 'step_changed' });
-      syncBearing();
       applyFollow();
     },
     /** Show the whole trip (H4 card, Bigger map, H5 See whole trip). `animate: false` on load: no camera move to watch. */
@@ -405,7 +400,6 @@ export async function createMapController(container: HTMLElement, opts: MapOptio
       ctl.setRoute(routeSteps); // re-read colour tokens for the theme
     },
     destroy() {
-      if (turnTimer) clearTimeout(turnTimer);
       ro?.disconnect();
       map.remove();
     },

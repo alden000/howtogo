@@ -115,8 +115,8 @@ for (const width of [390, 412])
     });
 
 /**
- * 2.0.2 sharper basemap: OneMap *_HD tiles drawn at tileSize 160 (levels round(zoom + 1.68)). The temporary
- * `?tiles=` comparison only works against the preview Worker (fixtureMode true); production ignores it.
+ * 2.0.2 basemap (owner decision): plain OneMap Night / Default at tileSize 256 (the 2.0.1 look, levels round(zoom + 1));
+ * the temporary `?tiles=` comparison is gone, even on the preview Worker (fixtureMode true).
  * Tiles are answered with 204 (hermetic): this counts the unique tile URLs MapLibre asks for to open the overview.
  */
 function tileRequests(page: Page) {
@@ -138,32 +138,29 @@ async function settledTiles(page: Page, urls: Set<string>) {
   return [...urls].map(parse);
 }
 
-test('2.0.2: the map view draws Night_HD tiles at the 160 px levels; ?tiles= is ignored by the production Worker', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const urls = tileRequests(page);
-  await toTrip(page, 'standard', 'dark', { fixtureMode: false, query: '?tiles=256' });
-  const tiles = await settledTiles(page, urls);
-  const zoom = await page.evaluate(() => (document.querySelector('[data-testid=map]') as unknown as { __howtogoMap: { map: { getZoom(): number } } }).__howtogoMap.map.getZoom());
-  expect(new Set(tiles.map((t) => t.style))).toEqual(new Set(['Night_HD']));
-  expect(tiles.some((t) => t.z === Math.round(zoom + Math.log2(512 / 160))), `a tile at level round(${zoom.toFixed(2)} + 1.68)`).toBe(true);
-  for (const t of tiles) expect(t.z).toBeGreaterThanOrEqual(11), expect(t.z).toBeLessThanOrEqual(19);
-  await expect(page.locator('.mapbox .attribhost .credit')).toContainText('Singapore Land Authority');
-});
-
-for (const ts of [256, 176, 160, 144])
-  test(`2.0.2 preview ?tiles=${ts}: same overview framing, ${ts === 256 ? 'plain Night' : 'Night_HD'} tiles (request count reported)`, async ({ page }, info) => {
+for (const fixtureMode of [false, true])
+  test(`2.0.2: the overview draws plain Night tiles at 256 px levels, none coarser than the fit; ?tiles=144 ignored (fixtureMode ${fixtureMode})`, async ({ page }, info) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const urls = tileRequests(page);
-    await toTrip(page, 'standard', 'dark', { fixtureMode: true, query: `?tiles=${ts}` });
+    await toTrip(page, 'standard', 'dark', { fixtureMode, query: '?tiles=144' });
     const tiles = await settledTiles(page, urls);
     const m = await measure(page);
-    const zoom = await page.evaluate(() => (document.querySelector('[data-testid=map]') as unknown as { __howtogoMap: { map: { getZoom(): number } } }).__howtogoMap.map.getZoom());
-    expect(new Set(tiles.map((t) => t.style))).toEqual(new Set([ts === 256 ? 'Night' : 'Night_HD']));
+    const map = await page.evaluate(() => {
+      const h = (document.querySelector('[data-testid=map]') as unknown as { __howtogoMap: { map: { getZoom(): number; getBearing(): number; getSource(id: string): { tileSize: number } } } }).__howtogoMap.map;
+      return { zoom: h.getZoom(), bearing: h.getBearing(), ts: h.getSource('onemap').tileSize };
+    });
+    expect(map.ts).toBe(256);
+    expect(map.bearing).toBe(0);
+    expect(new Set(tiles.map((t) => t.style))).toEqual(new Set(['Night']));
+    const fitLevel = Math.round(map.zoom + 1);
+    const atFit = tiles.filter((t) => t.z === fitLevel).length;
+    expect(atFit, `a tile at level round(${map.zoom.toFixed(2)} + 1)`).toBeGreaterThan(0);
+    // created at the fitted camera: no coarse placeholder level from a zoom-12 start
+    expect(tiles.filter((t) => t.z < fitLevel)).toEqual([]);
+    for (const t of tiles) expect(t.z).toBeGreaterThanOrEqual(11), expect(t.z).toBeLessThanOrEqual(19);
     const off = m.pts.filter((p) => !inside(p.x, p.y, { left: 0, top: 0, right: m.w, bottom: m.h }));
     expect(off).toEqual([]);
-    const fitLevel = Math.round(zoom + Math.log2(512 / ts));
-    const atFit = tiles.filter((t) => t.z === fitLevel).length;
-    info.annotations.push({ type: 'tiles', description: `tileSize ${ts}: zoom ${zoom.toFixed(2)}, ${tiles.length} tile requests (${atFit} at z${fitLevel})` });
-    console.log(`[tiles] tileSize ${ts}: zoom ${zoom.toFixed(2)}, ${tiles.length} requests total, ${atFit} at overview level z${fitLevel}`);
-    expect(atFit).toBeGreaterThan(0);
+    await expect(page.locator('.mapbox .attribhost .credit')).toContainText('Singapore Land Authority');
+    info.annotations.push({ type: 'tiles', description: `zoom ${map.zoom.toFixed(2)}, ${tiles.length} tile requests (${atFit} at z${fitLevel})` });
+    console.log(`[tiles] overview 256: zoom ${map.zoom.toFixed(2)}, ${tiles.length} requests total, ${atFit} at overview level z${fitLevel}`);
   });
