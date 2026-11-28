@@ -64,7 +64,7 @@ export function withPageHeaders(res: Response, request: Request, env: Env): Resp
     h.set("Cache-Control", "no-cache");
     h.set("X-Content-Type-Options", "nosniff");
     h.set("X-Frame-Options", "DENY");
-    h.set("Permissions-Policy", "geolocation=(self), camera=(), microphone=(), payment=()");
+    h.set("Permissions-Policy", "geolocation=(self), camera=(), microphone=(self), payment=()");
     h.set("Cross-Origin-Opener-Policy", "same-origin");
     h.set("Referrer-Policy", /^\/(setup|s)(\/|$)/.test(path) ? "no-referrer" : "strict-origin-when-cross-origin");
   } else if (res.status === 200 && path.startsWith("/assets/")) {
