@@ -52,17 +52,17 @@ class_name = "TripShare"
 tag = "v1"
 new_sqlite_classes = ["TripShare"]
 
-# Optional: reuse the LTA key of the owner's existing Worker via a service binding (src/lta.ts).
-# Only used for bus arrival when the LTA_ACCOUNT_KEY secret is unset. Resolves only when this Worker
+# The owner's existing Worker via a service binding: bus arrival when the LTA_ACCOUNT_KEY secret is unset
+# (src/lta.ts), and (2.0.1) the source of the stop index — its nightly /bus-stops + /bus-routes cache (src/stops.ts). Resolves only when this Worker
 # is deployed to the SAME Cloudflare account as `whereisthebus-lta-proxy`; wrangler deploy errors if
 # that Worker does not exist in the target account (remove this block for other accounts).
 [[services]]
 binding = "LTA_PROXY"
 service = "whereisthebus-lta-proxy"
 
-# 2.0 fix round: NO cron on the preview. Workers Free allows 5 cron triggers per ACCOUNT (not per Worker), and
-# the preview has no LTA key (fixture mode; scheduled() returns at once there). `crons = []` also removes any
-# schedule an earlier deploy left on howtogo-preview. Production has ONE combined expression (below).
+# 2.0.1: NO cron triggers on any Worker. The stop index is built ON DEMAND from the LTA_PROXY datasets
+# (src/stops.ts, waitUntil steps when stale). `crons = []` (not a missing block) is what makes a deploy remove any
+# schedule an earlier deploy left behind; Workers Free allows only 5 cron triggers per ACCOUNT.
 [triggers]
 crons = []
 
@@ -140,11 +140,9 @@ new_sqlite_classes = ["Stats"]
 binding = "LTA_PROXY"
 service = "whereisthebus-lta-proxy"
 
-# 2.0 (M7 D1): daily LTA BusStops/BusRoutes stop index → KV (src/stops.ts). ONE cron trigger (Workers Free:
-# 5 per account) whose expression fires four times at a quiet hour: 03:17 / 03:47 / 04:17 / 04:47 SGT
-# (19:17 … 20:47 UTC). The first run normally finishes; later runs continue a partial build or no-op.
+# 2.0.1: no cron (same note as the top level); the stop index refreshes on demand from LTA_PROXY.
 [env.production.triggers]
-crons = ["17,47 19-20 * * *"]
+crons = []
 
 [env.production.observability]
 enabled = false

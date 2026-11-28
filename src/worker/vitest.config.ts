@@ -1,6 +1,8 @@
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
+declare const process: { env: Record<string, string | undefined> };
+
 export default defineConfig({
   plugins: [
     cloudflareTest({
@@ -23,5 +25,6 @@ export default defineConfig({
       },
     }),
   ],
-  test: { reporters: ["dot"], onConsoleLog: () => false },
+  // HTG_SHOW_LOGS=1 shows console output (e.g. the stop-index size measurements, test/stops-size.test.ts).
+  test: { reporters: ["dot"], onConsoleLog: () => (process.env.HTG_SHOW_LOGS ? undefined : false) },
 });

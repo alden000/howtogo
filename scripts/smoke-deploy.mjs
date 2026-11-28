@@ -7,7 +7,7 @@
 //   hashed assets     every /assets/* referenced by index.html: 200 + `public, max-age=31536000, immutable`
 //   /sw.js            200 JavaScript, no-cache, precache list injected
 //   manifest          200, valid JSON, name/start_url/scope/display, 192 + 512 icons reachable, no-cache
-//   /api/health       {ai, ok, fixtureMode, onemap, lta, stops, version}; version matches; no-store
+//   /api/health       {ai, ok, fixtureMode, onemap, lta, stops, version}; version matches; no-store; stops = 2.0.1 shape
 //   /api/stops        bad codes → 400 invalid_codes; live only: the shape for two fixed stops (SKIP in fixture mode)
 //                     (--expect-live: fixtureMode must be false and onemap "ok" — production)
 //   /t/<random>       200 family page with noindex + no-referrer (the page itself shows "not found");
@@ -131,13 +131,16 @@ try {
   health = hr.ok ? await hr.json() : {};
 } catch {}
 const keys = Object.keys(health).sort().join(",");
-// 1.1: + ai on|off. 2.0 (AC 80): + stops = {asOf, count} (the stop index build) or null (no index yet).
-const stopsOk = (s) => s === null || (!!s && typeof s === "object" && typeof s.asOf === "string" && Number.isInteger(s.count) && s.count >= 0);
+// 1.1: + ai on|off. 2.0 (AC 80) / 2.0.1: + stops = {source: proxy|fixture|none, age (s)|null, asOf, sourceLastUpdated, count, building}.
+const stopsOk = (s) =>
+  !!s && typeof s === "object" && ["proxy", "fixture", "none"].includes(s.source) &&
+  (s.age === null ? s.asOf === null : Number.isInteger(s.age) && s.age >= 0 && typeof s.asOf === "string") &&
+  Number.isInteger(s.count) && s.count >= 0 && typeof s.building === "boolean";
 check("/api/health shape {ai, fixtureMode, lta, ok, onemap, stops, version}", hr.status === 200 && keys === "ai,fixtureMode,lta,ok,onemap,stops,version" && (health.ai === "on" || health.ai === "off") && stopsOk(health.stops), `status ${hr.status}, keys ${keys || "-"}`);
 check(`/api/health version = ${expected}`, health.version === expected, `got ${health.version ?? "-"}`);
 check("/api/health no-store", /no-store/.test(cc(hr)), cc(hr));
 check("/api/health exposes no token expiry", !/expir|token/i.test(JSON.stringify(health)));
-console.log(`info  fixtureMode=${health.fixtureMode} onemap=${health.onemap} lta=${health.lta} stops=${health.stops ? `${health.stops.count}@${health.stops.asOf.slice(0, 10)}` : "none"}`);
+console.log(`info  fixtureMode=${health.fixtureMode} onemap=${health.onemap} lta=${health.lta} stops=${health.stops?.asOf ? `${health.stops.source} ${health.stops.count}@${health.stops.asOf.slice(0, 10)} age ${Math.round(health.stops.age / 3600)} h${health.stops.building ? " (building)" : ""}` : `${health.stops?.source ?? "?"} none${health.stops?.building ? " (building)" : ""}`}`);
 if (flag("--expect-live")) check("live mode (production): fixtureMode false, onemap ok", health.fixtureMode === false && health.onemap === "ok");
 
 // 6a. stop index (2.0, AC 80): bad codes → 400 always; the shape of two fixed public stops on a live Worker.

@@ -10,7 +10,10 @@
 # Lighthouse ≥ 12 has no PWA category → installability is covered by tests/v20/regression-pwa.spec.ts (Chrome's own verdict).
 set -uo pipefail
 QA="$(cd "$(dirname "$0")/.." && { pwd -W 2>/dev/null || pwd; })"; PORT=${LH_PORT:-4186}; OUT="$QA/.out/lighthouse"; mkdir -p "$OUT"
-DIST="${LH_DIST:-$QA/.out/dist}"
+# QA-93 (2.0.1): the RELEASE build (no gallery), built here when missing; any other dist must pass the release check.
+DIST="${LH_DIST:-$QA/.out/dist-rel}"
+if [ ! -f "$DIST/index.html" ] && [ "$DIST" = "$QA/.out/dist-rel" ]; then bash "$QA/scripts/build-release.sh" "$DIST" || exit 1; fi
+bash "$QA/scripts/assert-release.sh" "$DIST" || exit 1
 CP="${CHROME_PATH:-$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)}"
 if [ -n "$CP" ]; then export CHROME_PATH="$CP"; else unset CHROME_PATH; fi # Windows: chrome-launcher finds installed Chrome
 (cd "$QA/../src/web" && exec npx vite preview --outDir "$DIST" --port $PORT --strictPort >/dev/null 2>&1) & SRV=$!

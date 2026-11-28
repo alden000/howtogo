@@ -1018,7 +1018,11 @@ export function createTripRuntime(o: TripRuntimeOptions) {
     const perm = await platform.location.permission().catch(() => 'prompt' as const);
     denied = perm === 'denied' || perm === 'unsupported';
     await startWatch();
-    stopHeading ??= await platform.heading.watch((d) => (heading.value = d)).catch(() => null);
+    if (!stopHeading) {
+      stopHeading = await platform.heading.watch((d) => (heading.value = d)).catch(() => null);
+      // QA-94: the compass listener is attached (its maths is a lazy chunk); tests wait for this before turning.
+      if (stopHeading) log('heading:watch');
+    }
     if (tick === null)
       tick = timers.setInterval(() => {
         if (!dispatch({ type: 'tick', t: now() })) derive();

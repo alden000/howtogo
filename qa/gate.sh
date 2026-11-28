@@ -2,7 +2,9 @@
 # 怎么去? release gate (M1–M7). One command, terse output, PASS/FAIL summary. Logs: qa/.out/logs/.
 #   qa/gate.sh            full gate
 #   SKIP=lighthouse,regression qa/gate.sh   skip steps by name (reported as SKIP, gate cannot PASS)
-# Read-only for src/: builds go to qa/.out/dist (A) and qa/.out/dist-b (B, for the SW update test);
+# Read-only for src/: builds go to qa/.out/dist (A, with the components gallery for the dev-e2e shots),
+# qa/.out/dist-b (B, for the SW update test) and qa/.out/dist-rel (QA-93: the release build, no gallery —
+# what Lighthouse measures and the artifact zips);
 # Playwright never updates snapshots (updateSnapshots: 'none').
 set -uo pipefail
 # `pwd -W` (Git Bash on Windows) gives D:/… paths that node and Playwright understand; elsewhere plain pwd.
@@ -40,7 +42,8 @@ step i18n "grep -E '^ +Tests ' | head -1" i18n
 build() {
   (cd "$WEB" && npx vite build --logLevel warn --outDir "$QA/.out/dist" --emptyOutDir) &&
   (cd "$WEB" && VITE_FLAGS=qa-b npx vite build --logLevel warn --outDir "$QA/.out/dist-b" --emptyOutDir) &&
-  node "$QA/scripts/size.mjs" "$QA/.out/dist"
+  bash "$QA/scripts/build-release.sh" "$QA/.out/dist-rel" &&
+  node "$QA/scripts/size.mjs" "$QA/.out/dist-rel"
 }
 step build 'grep -E "^size"' build
 step static-pwa 'grep -E "static-pwa (ok|FAIL)" -A3 | head -4' node "$QA/scripts/static-pwa.mjs" "$QA/.out/dist"
@@ -69,8 +72,9 @@ step v20-e2e "grep -E '^ +[0-9]+ (passed|failed|flaky|skipped)'" bash -c "cd '$Q
 # M4 share/viewer protocol, M5 SW/offline/privacy, PWA) were ported to qa/tests/v20/regression-*.spec.ts:
 # m2, m3 and pwa run inside v20-e2e; m4 and m5 need the real Worker (wrangler dev --local) and run here.
 step regression "grep -E '^ +[0-9]+ (passed|failed|flaky|skipped)'" bash -c "cd '$QA' && npx playwright test -c playwright.config.ts"
-step lighthouse 'grep -E "^lighthouse"' "$QA/scripts/lighthouse.sh"
-step artifact 'grep artifact' "$QA/scripts/artifact.sh" "$QA/.out/dist" "$VER"
+# QA-93: both on the release build (qa/.out/dist-rel), never the gallery build.
+step lighthouse 'grep -E "^(lighthouse|release-check)"' env LH_DIST="$QA/.out/dist-rel" "$QA/scripts/lighthouse.sh"
+step artifact 'grep -E "artifact|release-check"' "$QA/scripts/artifact.sh" "$QA/.out/dist-rel" "$VER"
 
 fail=0; for r in "${RESULTS[@]}"; do [ "$r" = PASS ] || fail=1; done
 echo "== summary: $(printf '%s\n' "${RESULTS[@]}" | sort | uniq -c | awk '{printf "%s %s  ", $1, $2}')"

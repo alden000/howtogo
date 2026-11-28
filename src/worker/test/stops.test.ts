@@ -1,31 +1,33 @@
 /**
- * 2.0 stop index (M7 D1, AC 36/44/80) and the D4 `zh` on search rows (AC 24) + QA-83 order (AC 25).
- * LTA and OneMap are NEVER called for real: SYNTHETIC DataMall pages (fixtures/lta-bus*-page*.json) and stubs.
+ * Stop index (M7 D1, AC 36/44/80; 2.0.1: built on demand from the LTA_PROXY datasets) and the D4 `zh` on search
+ * rows (AC 24) + QA-83 order (AC 25). LTA, the proxy and OneMap are NEVER called for real: a fake proxy over
+ * SYNTHETIC datasets (test/proxy-datasets.ts) and stubs.
  */
-import { createExecutionContext, createScheduledController, env, waitOnExecutionContext } from "cloudflare:test";
+import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index.embed";
 import { evictCached, resetMemoryCache } from "../src/cache";
 import { resetRateLimit } from "../src/ratelimit";
 import {
+  STOPS_BUILD_KEY,
   STOPS_KEY,
+  STOPS_LOCK_KEY,
   STOPS_META_KEY,
-  STOPS_PARTIAL_KEY,
+  STOPS_PART_PREFIX,
   lookupStops,
-  refreshStopIndex,
+  recordLookup,
+  refreshStep,
   resetStopIndexMemo,
-  sgDay,
-  type PageFetcher,
-  type StopIndex,
+  textLookup,
+  type StepOutcome,
+  type StopRow,
 } from "../src/stops";
-import stops0 from "../fixtures/lta-busstops-page0.json";
-import stops1 from "../fixtures/lta-busstops-page1.json";
-import routes0 from "../fixtures/lta-busroutes-page0.json";
-import routes1 from "../fixtures/lta-busroutes-page1.json";
+import { fakeProxy, smallDatasets } from "./proxy-datasets";
 import { jsonRes, stubFetch, tokenResponse } from "./helpers";
 
 type E = typeof env;
-const NOW = Date.UTC(2026, 10, 27, 19, 17, 0); // 03:17 SGT on 28 Nov
+const NOW = Date.UTC(2026, 10, 27, 23, 0, 0); // 07:00 SGT on 28 Nov
+const SRC = "2026-11-27T19:01:12.000Z";
 
 async function get(path: string, e: E = env): Promise<Response> {
   const ctx = createExecutionContext();
@@ -34,105 +36,220 @@ async function get(path: string, e: E = env): Promise<Response> {
   return res;
 }
 
-/** Page size 3: page 0 of each dataset is full, page 1 is short (the end). */
-function pages(fail?: string): { fetchPage: PageFetcher; paths: string[] } {
-  const paths: string[] = [];
-  const table: Record<string, unknown> = {
-    "/BusStops?$skip=0": stops0,
-    "/BusStops?$skip=3": stops1,
-    "/BusRoutes?$skip=0": routes0,
-    "/BusRoutes?$skip=3": routes1,
-  };
-  return {
-    paths,
-    fetchPage: async (p) => {
-      paths.push(p);
-      if (p === fail) throw new Error("upstream");
-      return table[p] ?? { value: [] };
-    },
-  };
+type Chunk = { stops?: number; routes?: number };
+/** Tiny windows: several stops and routes steps over the small fixture. */
+const TINY: Chunk = { stops: 150, routes: 200 };
+/** Only the routes windows tiny (one stops step). */
+const R_TINY: Chunk = { routes: 200 };
+const DEFAULT_STEPS = ["stops", "routes", "index", "index", "index", "index", "built"];
+
+/** Runs steps until the build is done (or `max` steps). */
+async function buildAll(e: E, now = NOW, chunk?: Chunk, max = 60): Promise<StepOutcome[]> {
+  const out: StepOutcome[] = [];
+  for (let i = 0; i < max; i++) {
+    const o = await refreshStep(e, now, { chunk });
+    out.push(o);
+    if (!["stops", "routes", "index", "restart"].includes(o)) break;
+  }
+  return out;
 }
+
+/** The published index: header + rows. */
+async function readIndex(): Promise<{ header: Record<string, unknown>; stops: Record<string, StopRow> } | null> {
+  const text = await env.TOKEN_KV.get(STOPS_KEY);
+  if (!text) return null;
+  const lines = text.split("\n").filter(Boolean);
+  const stops: Record<string, StopRow> = {};
+  for (const l of lines.slice(1)) {
+    const f = l.split("\t");
+    stops[f[0]!] = [f[1]!, f[2]!, f[3] ? f[3].split(",") : []];
+  }
+  return { header: JSON.parse(lines[0]!), stops };
+}
+
+const withProxy = (p: Fetcher): E => ({ ...env, LTA_PROXY: p }) as E;
+const EXPECTED_SMALL = {
+  "52009": ["Toa Payoh Int", "Lor 6 Toa Payoh", ["8", "139", "410W"]],
+  "50111": ["Tan Tock Seng Hosp", "Jln Tan Tock Seng", ["139"]],
+  "01012": ["Hotel Grand Pacific", "Victoria St", []],
+  "54009": ["Ang Mo Kio Int", "Ang Mo Kio Ave 6", []],
+};
 
 beforeEach(async () => {
   resetStopIndexMemo();
   resetRateLimit?.();
-  await env.TOKEN_KV.delete(STOPS_KEY);
-  await env.TOKEN_KV.delete(STOPS_META_KEY);
-  await env.TOKEN_KV.delete(STOPS_PARTIAL_KEY);
+  for (const k of [STOPS_KEY, STOPS_META_KEY, STOPS_BUILD_KEY, STOPS_LOCK_KEY]) await env.TOKEN_KV.delete(k);
+  for (const k of (await env.TOKEN_KV.list({ prefix: STOPS_PART_PREFIX })).keys) await env.TOKEN_KV.delete(k.name);
 });
 afterEach(() => vi.restoreAllMocks());
 
-describe("stop index build (cron)", () => {
-  it("AC 36: builds {asOf, stops: {code: [name, road, services]}} from BusStops + BusRoutes; services distinct, numeric order", async () => {
-    const { fetchPage, paths } = pages();
-    expect(await refreshStopIndex(env, NOW, { fetchPage, pageSize: 3 })).toBe("built");
-    expect(paths).toEqual(["/BusStops?$skip=0", "/BusStops?$skip=3", "/BusRoutes?$skip=0", "/BusRoutes?$skip=3"]);
-    const index = await env.TOKEN_KV.get<StopIndex>(STOPS_KEY, "json");
-    expect(index).toEqual({
-      asOf: new Date(NOW).toISOString(),
-      stops: {
-        "52009": ["Toa Payoh Int", "Lor 6 Toa Payoh", ["8", "139", "410W"]],
-        "50111": ["Tan Tock Seng Hosp", "Jln Tan Tock Seng", ["139"]],
-        "01012": ["Hotel Grand Pacific", "Victoria St", []],
-        "54009": ["Ang Mo Kio Int", "Ang Mo Kio Ave 6", []],
-      },
-    });
-    expect(await env.TOKEN_KV.get(STOPS_META_KEY, "json")).toEqual({ asOf: new Date(NOW).toISOString(), day: sgDay(NOW), count: 4 });
-    expect(await env.TOKEN_KV.get(STOPS_PARTIAL_KEY)).toBeNull();
-    // Same Singapore day → no-op (1–2 KV writes per day).
-    expect(await refreshStopIndex(env, NOW + 30 * 60_000, { fetchPage, pageSize: 3 })).toBe("fresh");
-    expect(paths).toHaveLength(4);
-  });
-
-  it("a run out of page budget saves progress; the next scheduled run finishes it", async () => {
-    const { fetchPage, paths } = pages();
-    expect(await refreshStopIndex(env, NOW, { fetchPage, pageSize: 3, pagesPerRun: 3 })).toBe("partial");
-    expect(await env.TOKEN_KV.get(STOPS_KEY)).toBeNull();
-    expect(await refreshStopIndex(env, NOW + 30 * 60_000, { fetchPage, pageSize: 3, pagesPerRun: 3 })).toBe("built");
-    expect(paths).toEqual(["/BusStops?$skip=0", "/BusStops?$skip=3", "/BusRoutes?$skip=0", "/BusRoutes?$skip=3"]);
-    expect((await env.TOKEN_KV.get<StopIndex>(STOPS_KEY, "json"))!.stops["52009"]![2]).toEqual(["8", "139", "410W"]);
-  });
-
-  it("an upstream failure keeps the old index (never replaced by a half or empty one)", async () => {
-    const old: StopIndex = { asOf: "2026-11-26T19:20:00.000Z", stops: { "52009": ["Old", "Rd", ["1"]] } };
-    await env.TOKEN_KV.put(STOPS_KEY, JSON.stringify(old));
-    expect(await refreshStopIndex(env, NOW, { fetchPage: pages("/BusRoutes?$skip=3").fetchPage, pageSize: 3 })).toBe("error");
-    expect(await env.TOKEN_KV.get(STOPS_KEY, "json")).toEqual(old);
-    await env.TOKEN_KV.delete(STOPS_PARTIAL_KEY); // a fresh day with LTA answering nothing
-    expect(await refreshStopIndex(env, NOW, { fetchPage: async () => ({ value: [] }), pageSize: 3 })).toBe("error");
-    expect(await env.TOKEN_KV.get(STOPS_KEY, "json")).toEqual(old);
-  });
-
-  it("without LTA_ACCOUNT_KEY nothing is fetched (the proxy binding is not used)", async () => {
-    const { spy } = stubFetch(() => jsonRes({ value: [] }));
-    expect(await refreshStopIndex({ ...env, LTA_ACCOUNT_KEY: undefined } as E, NOW)).toBe("no_key");
-    expect(spy).not.toHaveBeenCalled();
-  });
-
-  it("the Cron Trigger calls DataMall with the AccountKey only, page by page", async () => {
-    const { calls } = stubFetch((url) => {
-      if (url.pathname.endsWith("/BusStops")) return jsonRes(stops0);
-      if (url.pathname.endsWith("/BusRoutes")) return jsonRes(routes0);
-      return new Response("unexpected", { status: 500 });
-    });
-    const ctx = createExecutionContext();
-    await worker.scheduled!(createScheduledController({ scheduledTime: NOW, cron: "17 19 * * *" }), env, ctx);
-    await waitOnExecutionContext(ctx);
-    expect(calls.map((c) => `${c.url.host}${c.url.pathname}${c.url.search}`)).toEqual([
-      "datamall2.mytransport.sg/ltaodataservice/BusStops?$skip=0",
-      "datamall2.mytransport.sg/ltaodataservice/BusRoutes?$skip=0",
+describe("stop index from LTA_PROXY (2.0.1, on demand)", () => {
+  it("normal: stops step, routes windows, finish → {v, asOf, sourceLastUpdated, stops}; services distinct, natural order; then fresh with no writes", async () => {
+    const { fetcher, state } = fakeProxy(smallDatasets(SRC));
+    const e = withProxy(fetcher);
+    const steps = await buildAll(e, NOW, TINY);
+    expect(steps.filter((s) => s === "stops").length).toBeGreaterThan(1);
+    expect(steps.filter((s) => s === "routes").length).toBeGreaterThan(1);
+    expect(steps.slice(-5)).toEqual(["index", "index", "index", "index", "built"]); // one step per code group, the last publishes
+    expect(await readIndex()).toEqual({ header: { v: 2, asOf: new Date(NOW).toISOString(), sourceLastUpdated: SRC }, stops: EXPECTED_SMALL });
+    expect(await env.TOKEN_KV.get(STOPS_META_KEY, "json")).toEqual({ v: 2, asOf: new Date(NOW).toISOString(), sourceLastUpdated: SRC, count: 4 });
+    for (const k of [STOPS_BUILD_KEY, STOPS_LOCK_KEY]) expect(await env.TOKEN_KV.get(k), k).toBeNull();
+    // The request path reads the TSV with indexOf.
+    expect(lookupStops(textLookup(await env.TOKEN_KV.get(STOPS_KEY)), ["52009", "01012"]).stops).toEqual([
+      { code: "52009", name: "Toa Payoh Int", road: "Lor 6 Toa Payoh", services: ["8", "139", "410W"] },
+      { code: "01012", name: "Hotel Grand Pacific", road: "Victoria St" },
     ]);
-    expect(calls[0]!.headers.get("AccountKey")).toBe("lta-test-key");
-    expect(calls[0]!.headers.get("User-Agent") ?? "").not.toMatch(/@/); // no contact e-mail sent upstream
-    expect((await env.TOKEN_KV.get<StopIndex>(STOPS_KEY, "json"))!.stops["52009"]![0]).toBe("Toa Payoh Int");
+    // Only the proxy was asked (never LTA): status before every step, each dataset path.
+    expect(new Set(state.paths)).toEqual(new Set(["/cache/status", "/bus-stops", "/bus-routes"]));
+    // Fresh: one status call, no dataset fetch, no KV write.
+    const put = vi.spyOn(env.TOKEN_KV, "put");
+    state.paths.length = 0;
+    expect(await refreshStep(e, NOW + 3600_000)).toBe("fresh");
+    expect(state.paths).toEqual(["/cache/status"]);
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("the default windows build the small fixture in 7 steps (stops, routes, 5 index groups)", async () => {
+    const { fetcher } = fakeProxy(smallDatasets(SRC));
+    expect(await buildAll(withProxy(fetcher))).toEqual(DEFAULT_STEPS);
+  });
+
+  it("stale: older than 24 h → rebuilt; a newer proxy lastUpdated → rebuilt; same source within 24 h → fresh", async () => {
+    const { fetcher, state } = fakeProxy(smallDatasets(SRC));
+    const e = withProxy(fetcher);
+    await buildAll(e, NOW);
+    expect(await refreshStep(e, NOW + 23 * 3600_000)).toBe("fresh");
+    expect(await buildAll(e, NOW + 24 * 3600_000)).toEqual(DEFAULT_STEPS);
+    expect((await readIndex())!.header.asOf).toBe(new Date(NOW + 24 * 3600_000).toISOString());
+    const later = NOW + 25 * 3600_000;
+    state.data = smallDatasets("2026-11-28T19:01:00.000Z");
+    expect(await buildAll(e, later)).toEqual(DEFAULT_STEPS);
+    expect((await readIndex())!.header.sourceLastUpdated).toBe("2026-11-28T19:01:00.000Z");
+    // An OLDER version of the blob counts as missing.
+    await env.TOKEN_KV.put(STOPS_META_KEY, JSON.stringify({ v: 1, asOf: new Date(later).toISOString(), sourceLastUpdated: SRC, count: 4 }));
+    expect(await refreshStep(e, later)).toBe("stops");
+  });
+
+  it("503 / down / never populated: no index → nothing invented (/api/stops has no stops); an old index is kept and served", async () => {
+    const { fetcher, state } = fakeProxy(smallDatasets(SRC), "503");
+    const e = withProxy(fetcher);
+    // /cache/status 503 → unavailable without any KV write.
+    const put = vi.spyOn(env.TOKEN_KV, "put");
+    expect(await refreshStep(e, NOW)).toBe("unavailable");
+    expect(put).not.toHaveBeenCalled();
+    put.mockRestore();
+    state.mode = "down";
+    expect(await refreshStep(e, NOW)).toBe("unavailable");
+    state.mode = "ok";
+    state.data = { ...smallDatasets(SRC), lastUpdated: null }; // proxy cache never populated
+    expect(await refreshStep(e, NOW)).toBe("unavailable");
+    expect(await env.TOKEN_KV.get(STOPS_KEY)).toBeNull();
+    const res = await get("/api/stops?codes=52009", e);
+    expect(await res.json()).toEqual({ asOf: null, stops: [] });
+    expect(res.headers.get("Cache-Control")).toBe("private, max-age=300");
+
+    // Datasets 503 "Cache not populated" while the status answers → the old index stays; a back-off lock is held.
+    const oldAsOf = new Date(NOW - 30 * 3600_000).toISOString();
+    const old = `${JSON.stringify({ v: 2, asOf: oldAsOf, sourceLastUpdated: "2026-11-26T19:01:00.000Z" })}\n52009\tOld\tRd\t1\n`;
+    await env.TOKEN_KV.put(STOPS_KEY, old);
+    await env.TOKEN_KV.put(STOPS_META_KEY, JSON.stringify({ v: 2, asOf: oldAsOf, sourceLastUpdated: "2026-11-26T19:01:00.000Z", count: 1 }));
+    state.data = smallDatasets(SRC);
+    state.mode = "status-only";
+    expect(await refreshStep(e, NOW)).toBe("unavailable");
+    expect(await env.TOKEN_KV.get(STOPS_KEY)).toBe(old);
+    expect(await env.TOKEN_KV.get(STOPS_LOCK_KEY)).toBe("backoff");
+    expect(await refreshStep(e, NOW)).toBe("busy"); // backing off
+    resetStopIndexMemo();
+    expect(((await (await get("/api/stops?codes=52009", e)).json()) as { stops: unknown[] }).stops).toEqual([{ code: "52009", name: "Old", road: "Rd", services: ["1"] }]);
+
+    // A failure in the middle of the routes steps keeps the old index AND the partial build (it resumes).
+    await env.TOKEN_KV.delete(STOPS_LOCK_KEY);
+    state.mode = "ok";
+    expect(await refreshStep(e, NOW, { chunk: R_TINY })).toBe("stops");
+    expect(await refreshStep(e, NOW, { chunk: R_TINY })).toBe("routes");
+    state.mode = "status-only";
+    expect(await refreshStep(e, NOW, { chunk: R_TINY })).toBe("unavailable");
+    expect(await env.TOKEN_KV.get(STOPS_KEY)).toBe(old);
+    expect(await env.TOKEN_KV.get(STOPS_BUILD_KEY)).not.toBeNull();
+    await env.TOKEN_KV.delete(STOPS_LOCK_KEY);
+    state.mode = "ok";
+    const rest = await buildAll(e, NOW, R_TINY);
+    expect(rest[0]).toBe("routes"); // resumed, not restarted
+    expect(rest.at(-1)).toBe("built");
+    expect((await readIndex())!.stops).toEqual(EXPECTED_SMALL);
+  });
+
+  it("a routes dataset with no usable rows never publishes an index (all services would be empty)", async () => {
+    const { fetcher } = fakeProxy({ ...smallDatasets(SRC), routes: "[]" });
+    expect(await buildAll(withProxy(fetcher), NOW)).toEqual(["stops", "unavailable"]);
+    expect(await env.TOKEN_KV.get(STOPS_BUILD_KEY)).toBeNull();
+    expect(await env.TOKEN_KV.get(STOPS_KEY)).toBeNull();
+  });
+
+  it("concurrent: a held lock → busy (no dataset fetch); one step per isolate at a time; overlapping steps still build the right index", async () => {
+    const { fetcher, state } = fakeProxy(smallDatasets(SRC));
+    const e = withProxy(fetcher);
+    await env.TOKEN_KV.put(STOPS_LOCK_KEY, "other", { expirationTtl: 60 });
+    expect(await refreshStep(e, NOW)).toBe("busy");
+    expect(state.paths).toEqual([]);
+    await env.TOKEN_KV.delete(STOPS_LOCK_KEY);
+
+    // Ten simultaneous /api/stops requests in one isolate start ONE step.
+    const ctxs = Array.from({ length: 10 }, () => createExecutionContext());
+    const res = await Promise.all(ctxs.map((c) => worker.fetch(new Request("https://api.test/api/stops?codes=52009"), e, c)));
+    expect(res.every((r) => r.status === 200)).toBe(true);
+    await Promise.all(ctxs.map((c) => waitOnExecutionContext(c)));
+    expect(state.paths.filter((p) => p === "/bus-stops")).toHaveLength(1);
+    expect(state.paths.filter((p) => p === "/cache/status")).toHaveLength(1);
+    expect(await env.TOKEN_KV.get(STOPS_BUILD_KEY)).not.toBeNull();
+
+    // Two steps racing past the (eventually consistent) lock repeat a window; merges are idempotent.
+    const [a, b] = await Promise.all([refreshStep(e, NOW, { chunk: R_TINY }), refreshStep(e, NOW, { chunk: R_TINY })]);
+    expect([a, b]).toEqual(["routes", "routes"]);
+    await env.TOKEN_KV.delete(STOPS_LOCK_KEY);
+    expect((await buildAll(e, NOW, R_TINY)).at(-1)).toBe("built");
+    expect((await readIndex())!.stops).toEqual(EXPECTED_SMALL);
+  });
+
+  it("a source change in the middle of a build restarts it (new lastUpdated, or a different routes body)", async () => {
+    const { fetcher, state } = fakeProxy(smallDatasets(SRC));
+    const e = withProxy(fetcher);
+    expect(await refreshStep(e, NOW, { chunk: R_TINY })).toBe("stops");
+    expect(await refreshStep(e, NOW, { chunk: R_TINY })).toBe("routes");
+    state.data = { ...state.data, routes: " " + state.data.routes }; // same lastUpdated, different bytes
+    expect(await refreshStep(e, NOW, { chunk: R_TINY })).toBe("restart");
+    expect(await env.TOKEN_KV.get(STOPS_BUILD_KEY)).toBeNull();
+    state.data = smallDatasets("2026-11-28T19:01:00.000Z");
+    const steps = await buildAll(e, NOW, R_TINY);
+    expect(steps[0]).toBe("stops");
+    expect(steps.at(-1)).toBe("built");
+    expect((await readIndex())!.header.sourceLastUpdated).toBe("2026-11-28T19:01:00.000Z");
+  });
+
+  it("/api/stops answers at once and runs the step in waitUntil; without LTA_PROXY nothing is fetched", async () => {
+    const { fetcher, state } = fakeProxy(smallDatasets(SRC));
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow = { fetch: async (i: RequestInfo | URL) => (await gate, fetcher.fetch(i)), connect: fetcher.connect } as unknown as Fetcher;
+    const ctx = createExecutionContext();
+    const res = await worker.fetch(new Request("https://api.test/api/stops?codes=52009"), withProxy(slow), ctx);
+    expect(await res.json()).toEqual({ asOf: null, stops: [] }); // answered while the proxy is still pending
+    expect(state.paths).toEqual([]);
+    release();
+    await waitOnExecutionContext(ctx);
+    expect(state.paths).toContain("/bus-stops");
+    const { spy } = stubFetch(() => jsonRes({}));
+    expect(await refreshStep({ ...env, LTA_PROXY: undefined } as E, NOW)).toBe("no_proxy");
+    expect(spy).not.toHaveBeenCalled(); // and never LTA DataMall directly
   });
 });
 
 describe("GET /api/stops", () => {
   it("AC 44: known codes with name/road/services, unknown codes absent, asOf; cached 24 h", async () => {
-    await refreshStopIndex(env, NOW, { fetchPage: pages().fetchPage, pageSize: 3 });
+    const e = withProxy(fakeProxy(smallDatasets(SRC)).fetcher);
+    await buildAll(e);
     resetStopIndexMemo();
-    const res = await get("/api/stops?codes=52009,54009,11111,52009");
+    const res = await get("/api/stops?codes=52009,54009,11111,52009", e);
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("private, max-age=86400");
     expect(await res.json()).toEqual({
@@ -166,14 +283,22 @@ describe("GET /api/stops", () => {
     expect(body.stops[1]!.services).toContain("139");
   });
 
-  it("AC 80: /api/health reports stops {asOf, count} (null before the first build)", async () => {
-    expect(((await (await get("/api/health")).json()) as { stops: unknown }).stops).toBeNull();
-    await refreshStopIndex(env, NOW, { fetchPage: pages().fetchPage, pageSize: 3 });
-    expect(((await (await get("/api/health")).json()) as { stops: unknown }).stops).toEqual({ asOf: new Date(NOW).toISOString(), count: 4 });
+  it("AC 80 / 2.0.1: /api/health reports stops {source: proxy, age, asOf, sourceLastUpdated, count, building}", async () => {
+    const e = withProxy(fakeProxy(smallDatasets(SRC)).fetcher);
+    const h = async (x: E = e) => ((await (await get("/api/health", x)).json()) as { stops: Record<string, unknown> }).stops;
+    expect(await h()).toEqual({ source: "proxy", age: null, asOf: null, sourceLastUpdated: null, count: 0, building: false });
+    await refreshStep(e, Date.now());
+    expect((await h()).building).toBe(true);
+    await buildAll(e, Date.now() - 7200_000);
+    const s = await h();
+    expect(s).toMatchObject({ source: "proxy", sourceLastUpdated: SRC, count: 4, building: false });
+    expect(s.age).toBeGreaterThanOrEqual(7199);
+    expect(s.age).toBeLessThan(7300);
+    expect(await h({ ...env, FIXTURE_MODE: "1" } as E)).toMatchObject({ source: "fixture", age: null, count: 4 });
   });
 
   it("lookupStops leaves out empty roads and services", () => {
-    expect(lookupStops({ asOf: "x", stops: { "10001": ["A", "", []] } }, ["10001"])).toEqual({ asOf: "x", stops: [{ code: "10001", name: "A" }] });
+    expect(lookupStops(recordLookup({ asOf: "x", stops: { "10001": ["A", "", []] } }), ["10001"])).toEqual({ asOf: "x", stops: [{ code: "10001", name: "A" }] });
     expect(lookupStops(null, ["10001"])).toEqual({ asOf: null, stops: [] });
   });
 });
