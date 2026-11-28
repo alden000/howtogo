@@ -21,6 +21,7 @@ import { MAX_PLACES, placeKind, type PlaceKind } from '../state/places';
 import type { PlaceTarget } from './placesModel';
 import { HelpNote } from './helpNote';
 import { useH } from '../i18n/home20';
+import { startVoice, watchMicPermission } from '../search/voiceStart';
 
 // Lazy (M5 AC 3 / M7 AC 66): shown only when there is something to say.
 const DisruptionBanner = lazyView(() => import('./transit').then((m) => m.DisruptionBanner));
@@ -65,6 +66,7 @@ export function Home() {
   const typeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (platform.recognition) watchMicPermission();
     void refreshAlerts(api);
     refreshLifts(api);
     // "你在 … 附近": only when location is already allowed; Home never asks (F2).
@@ -99,6 +101,9 @@ export function Home() {
       offTap();
       return typeRef.current?.focus();
     }
+    // 2.0.2: start listening HERE, synchronously in the tap — Chrome shows its mic prompt only inside a user
+    // gesture. Search adopts the running session. Mic already refused → the "how to allow" sheet, no new request.
+    if (platform.recognition && !startVoice(platform.recognition, lang)) return router.openSheet('mic-how');
     router.navigate('/search?voice=1');
   };
   const typeIt = () => router.navigate('/search');

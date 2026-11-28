@@ -1,4 +1,5 @@
 /** Web implementation of the platform adapter (browser APIs). */
+import { makeRecognition, type SR } from './speechRec';
 import { SPEECH_LANG_TAG, type CuePriority, type Lang } from '@howtogo/shared';
 import {
   VIBRATE_PATTERNS,
@@ -9,8 +10,6 @@ import {
   type NotifyPermission,
   type Platform,
   type PlatformError,
-  type Heard,
-  type ListenOptions,
   type RecognitionApi,
   type SpeakOptions,
   type SpeechApi,
@@ -278,38 +277,17 @@ function createBattery(): BatteryApi | undefined {
   };
 }
 
-type SRCtor = new () => import('./speechRec').SR;
+type SRCtor = new () => SR;
 
 /**
  * Web Speech recognition (Chrome/Android: webkitSpeechRecognition). Undefined when unsupported.
- * QA-63: the engine wrapper (1.1 alternatives / partial words) is a lazy chunk; H2 Search imports it too, so
- * it is already loaded by the time the mic is tapped. Only the feature check stays in the Home entry.
+ * 2.0.2: the engine wrapper is in the entry again (QA-63 had made it a lazy chunk): `start()` must run inside the
+ * user's tap or Chrome never shows its microphone prompt, and a chunk load before the first start broke that.
  */
 function createRecognition(): RecognitionApi | undefined {
   const w = g as unknown as { SpeechRecognition?: SRCtor; webkitSpeechRecognition?: SRCtor };
   const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-  if (!Ctor) return undefined;
-  let impl: RecognitionApi | undefined;
-  let gen = 0;
-  const get = () => (impl ? Promise.resolve(impl) : import('./speechRec').then((m) => (impl ??= m.makeRecognition(Ctor))));
-  const listenAll = (lang: 'zh-CN' | 'en-SG', opts?: ListenOptions): Promise<Heard> => {
-    const at = ++gen;
-    // Already loaded (H2 imports it): start in this turn, still inside the tap.
-    if (impl) return impl.listenAll!(lang, opts);
-    // stop() before the chunk arrived: nothing was heard.
-    return get().then((i) => (at === gen ? i.listenAll!(lang, opts) : { text: '', alternatives: [] }));
-  };
-  return {
-    listen: (lang) => listenAll(lang).then((h) => h.text),
-    listenAll,
-    prepare() {
-      void get().catch(() => undefined);
-    },
-    stop() {
-      gen++;
-      impl?.stop();
-    },
-  };
+  return Ctor ? makeRecognition(Ctor) : undefined;
 }
 
 function detectCapabilities(): PlatformCapabilities {
