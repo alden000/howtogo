@@ -448,3 +448,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-29 — 2.0.3 scope (owner: "Start all. No need senior person to test")
 - Senior user test dropped by the owner.
 - 2.0.3: (1) night/no-service routes get a plain "no trains/buses now" message instead of "service not responding"; (2) dev-e2e About baseline for the version text; (3) dialect aliases from the owner review (25 ok; 义顺 marked wrong, should mean Yishun MRT Station; 死人街 left blank): add the ok ones, fix 义顺, leave unreviewed medium/low ones out. Raw review copied to docs/research/dialect-owner-review-2026-11-28/.
+
+## 2026-11-29 — 2.0.3 released
+- QA SHIP (qa/reports/2.0.3.md). QA-102 closed: the live search finds each alias target as its first row (Queen Street Bus Terminal, Thian Hock Keng, 198833 = Masjid Sultan, Yishun MRT). QA-101 (S4) is fine as shipped.
+- Production version 3da79d3f; smoke:deploy 35/35, smoke:live 11/11.
