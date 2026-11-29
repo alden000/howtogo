@@ -452,3 +452,17 @@ Owner: "Go with all your recommended defaults. No need android play store."
 ## 2026-11-29 — 2.0.3 released
 - QA SHIP (qa/reports/2.0.3.md). QA-102 closed: the live search finds each alias target as its first row (Queen Street Bus Terminal, Thian Hock Keng, 198833 = Masjid Sultan, Yishun MRT). QA-101 (S4) is fine as shipped.
 - Production version 3da79d3f; smoke:deploy 35/35, smoke:live 11/11.
+
+## 2026-11-30 — owner night-taxi feedback (03:24 SGT, live 2.0.3)
+The no-service message was correct, but the taxi path after it fails an elder who needs to go somewhere at night:
+- "Get a taxi" opens the general help sheet, whose "Show the driver" shows HOME as the destination, not the trip destination;
+- Grab/CDG are buried under More help;
+- the Grab button opens the app, which flashes and closes (grab://open intent);
+- the owner questions why Call 995 sits in the main help sheet.
+
+Rulings for 2.0.4:
+- Night screen shows a taxi block for THIS destination: a driver card with the trip destination, plus Book with Grab and Book with CDG Zig, inline.
+- The driver card follows the trip destination whenever there is one; home only for Take me home / no trip.
+- The help sheet gets a top-level taxi row.
+- 995 moves into More help, keeping its confirm step.
+- Grab deep link fixed (destination prefilled if the app accepts it, else a clean launch); CDG Zig opens the app if installed.
