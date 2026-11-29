@@ -164,6 +164,31 @@ describe("alias layer", () => {
     expect(oneMap).toContain("Kwan Im Thong Hood Cho Temple");
     expect(ai).toHaveLength(0);
   });
+
+  // 2.0.3 owner dialect review (docs/research/dialect-owner-review-2026-11-28): each new alias typed exact.
+  it.each([
+    ["三马路", "Queen Street Bus Terminal", { "Queen Street Bus Terminal": ["QUEEN STREET BUS TERMINAL"], "Bugis MRT Station": ["BUGIS MRT STATION"] }],
+    ["五马路", "Bencoolen MRT Station", { "Bencoolen MRT Station": ["BENCOOLEN MRT STATION", "BENCOOLEN MRT STATION EXIT A"] }],
+    ["妈祖宫", "Thian Hock Keng", { "Thian Hock Keng": ["THIAN HOCK KENG"], "Telok Ayer MRT Station": ["TELOK AYER MRT STATION"] }],
+    ["裕廊", "Jurong East MRT Station", { "Jurong East MRT Station": ["JURONG EAST MRT STATION", "JURONG EAST MRT STATION EXIT A"] }],
+    // Owner "no" + note "Yishun MRT Station": the station, never the FairPrice shop inside it.
+    ["义顺", "Yishun MRT Station", { "Yishun MRT Station": ["FAIR PRICE GROCERIES YISHUN MRT STATION", "YISHUN MRT STATION"], "Yishun Bus Interchange": ["YISHUN BUS INTERCHANGE"] }],
+  ])("2.0.3: %s → %s first via the alias (no AI, no Did you mean)", async (q, first, places) => {
+    const { ai, oneMap } = await upstream(places, undefined, [q]);
+    const body = (await (await get("/api/search?q=" + encodeURIComponent(q), aiEnv())).json()) as Body;
+    expect(body.results[0]).toMatchObject({ name: first, via: "alias" });
+    expect(body.didYouMean).toBe(false);
+    expect(oneMap).toContain(first);
+    expect(ai).toHaveLength(0);
+  });
+
+  it("2.0.3: the new keys do not hijack a OneMap place name (Jurong Point, Thian Hock Keng stay first, direct)", async () => {
+    for (const name of ["Jurong Point", "Thian Hock Keng", "Queen Street"]) {
+      await upstream({ [name]: [name.toUpperCase()], [name.toLowerCase()]: [name.toUpperCase()] });
+      const b = (await (await get("/api/search?q=" + encodeURIComponent(name), env)).json()) as Body;
+      expect(b.results[0], name).toMatchObject({ name, via: "direct" });
+    }
+  });
 });
 
 describe("Claude rewrite layer (mocked)", () => {

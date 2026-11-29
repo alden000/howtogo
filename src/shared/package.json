@@ -19,6 +19,7 @@
     "./pick-route": "./src/pickRoute.ts",
     "./search-flow": "./src/searchFlow.ts",
     "./plate": "./src/plate.ts",
+    "./no-service": "./src/noService.ts",
     "./fixtures": "./test/fixtures/index.ts"
   },
   "scripts": {

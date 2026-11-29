@@ -40,7 +40,7 @@ import { shareOnStart } from './share';
 const WALK_STEPS = [500, 1000];
 const FRESH_MS = 60_000;
 
-type Phase = 'idle' | 'loading' | 'need_loc' | 'loc_unavailable' | 'none' | 'close' | 'out_dest' | 'out_me' | 'error' | 'busy' | 'offline';
+type Phase = 'idle' | 'loading' | 'need_loc' | 'loc_unavailable' | 'none' | 'late' | 'close' | 'out_dest' | 'out_me' | 'error' | 'busy' | 'offline';
 
 /** F3 `close`: closer than this, offer walking (AC 34). */
 export const TOO_CLOSE_M = 200;
@@ -199,6 +199,8 @@ function BestWay() {
         if (cancelled) return;
         if (isApiError(e) && e.kind === 'offline') setPhase('offline');
         else if (isApiError(e) && e.status === 429) setPhase('busy');
+        // 2.0.3: the Worker's night answer (00:30–05:30 SGT) is not an outage: calm copy + taxi / driver card.
+        else if (isApiError(e) && e.code === 'no_service_now') setPhase('late');
         else setPhase('error');
       }
     })();
@@ -294,6 +296,12 @@ function BestWay() {
         {(phase === 'none' || (phase === 'idle' && m.status === 'none' && !walkOnlyPlan)) && (
           <StatePanel id="routes-none" icon="route" title={rt(lang, 'r_none')}>
             {retryBtn}
+            <Button variant="sec" testid="routes-taxi" icon="car" onClick={() => router.openSheet('help')}>{rt(lang, 'r_taxi')}</Button>
+            <Button variant="sec" testid="routes-driver" onClick={() => router.openSheet('driver', { tab: 'dest' })}>{rt(lang, 'r_driver')}</Button>
+          </StatePanel>
+        )}
+        {phase === 'late' && (
+          <StatePanel id="routes-late" icon="clock" title={rt(lang, 'r_late_t')} body={rt(lang, 'r_late_b')}>
             <Button variant="sec" testid="routes-taxi" icon="car" onClick={() => router.openSheet('help')}>{rt(lang, 'r_taxi')}</Button>
             <Button variant="sec" testid="routes-driver" onClick={() => router.openSheet('driver', { tab: 'dest' })}>{rt(lang, 'r_driver')}</Button>
           </StatePanel>

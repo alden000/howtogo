@@ -321,6 +321,10 @@ test.describe('Pages', () => {
     await boot(page, '/about');
     await expect(tid(page, 'about-version')).toBeVisible();
     await expect(tid(page, 'about-stops-asof')).toBeVisible();
+    // 2.0.3: the real line is "版本 <APP_VERSION>（<build day>）"; both change every release / day, so the baseline
+    // pins it to a fixed text of the release length (no re-record on a version bump or a new build day).
+    await expect(tid(page, 'about-version')).toHaveText(/^版本 \d+\.\d+\.\d+(-rc\.\d+)?（\d{4}年\d{1,2}月\d{1,2}日）$/);
+    await tid(page, 'about-version').evaluate((e) => (e.textContent = '版本 2.0.0（2026年11月18日）'));
     await shot(page, 'v2-L2-live-light-100-zh');
     await tid(page, 'whatsnew-row').click();
     await expect(tid(page, 'sheet-whatsnew')).toContainText('怎么去? 换了新样子');

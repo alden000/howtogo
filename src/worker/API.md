@@ -72,6 +72,7 @@ OneMap elastic search (token sent when available). `q` 1–100 chars. Each OneMa
 - Proxies OneMap `api/public/routingsvc/route?routeType=pt&...` and returns the **raw OneMap JSON body unchanged** (the shared engine normalises it). Note: OneMap may answer 200 with an error object (e.g. no route); that is passed through too.
 - Cached 2 min (`max-age=120`) keyed on coords rounded to 4 dp (~11 m), date, time truncated to the minute, mode, maxWalkDistance, numItineraries.
 - Errors: `invalid_coordinates`, `out_of_bounds`, `invalid_date`, `invalid_time`, `invalid_mode`, `invalid_max_walk`, `invalid_num_itineraries`.
+- **No service at this time (2.0.3):** OneMap answers a non-2xx when nothing runs at the requested time (seen at 02:30 SGT for RAIL and TRANSIT; the same route at 10:00 is 200), and its status cannot be told apart from an outage. So when the requested Singapore time (`time`, default now) is 00:30–05:30 and OneMap answered with a 4xx/5xx, the Worker returns `404 {"error":{"code":"no_service_now",...}}` (`no-store`, not counted as an upstream failure). Timeouts/network errors, and any failure outside that window, stay `502 upstream_unavailable`. Decision: `isNoServiceNow` in `@howtogo/shared/no-service`.
 
 ## GET /api/revgeocode?lat=&lng=
 OneMap revgeocode (`buffer=50&addressType=All`); the location is rounded to 5 dp before it is sent and cached (1 h, `max-age=3600`).

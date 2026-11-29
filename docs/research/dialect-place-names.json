@@ -2199,11 +2199,11 @@
       "today": "Yishun. Exists.",
       "targets": [
         {
-          "name": "Fair Price Groceries Yishun MRT Station",
+          "name": "Yishun MRT Station",
           "postal": "769093",
           "lat": 1.4291,
           "lng": 103.835,
-          "why": "MRT (OneMap returned a shop name; postal 769093 is the station)"
+          "why": "MRT (owner review 2026-11-28: Yishun MRT Station, not the FairPrice shop OneMap returned)"
         }
       ],
       "confidence": "high",
