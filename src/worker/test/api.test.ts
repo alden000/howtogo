@@ -104,6 +104,41 @@ describe("GET /api/route", () => {
     const res = await call(`/api/route?${q.replace("10:15", "10:17")}`);
     expect(res.status).toBe(502);
   });
+
+  // 2.0.3 owner report: at 02:30 SGT OneMap answers a non-2xx for RAIL/TRANSIT; the same route at 10:00 is 200.
+  const night = (mode: string, time: string) =>
+    `/api/route?start=1.3331,103.7422&end=1.3249,103.9295&date=11-30-2026&time=${time}&mode=${mode}&numItineraries=3`;
+  it.each([
+    ["RAIL", 400],
+    ["TRANSIT", 400],
+    ["RAIL", 500],
+    ["TRANSIT", 503],
+  ])("02:30 SGT + OneMap %s %i → 404 no_service_now (not an outage), not cached", async (mode, status) => {
+    const { calls } = stubFetch(() => jsonRes({ error: "whatever OneMap says" }, status));
+    const res = await call(night(mode, `02:3${status % 10}:00`));
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json()).toEqual({ error: { code: "no_service_now", message: expect.any(String) } });
+    expect(calls).toHaveLength(1); // one OneMap call, no retry
+  });
+  it("the same failure at 10:00 stays 502 upstream_unavailable", async () => {
+    stubFetch(() => jsonRes({ error: "x" }, 500));
+    const res = await call(night("RAIL", "10:00:00"));
+    expect(res.status).toBe(502);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("upstream_unavailable");
+  });
+  it("a timeout / network failure at 02:30 stays 502 upstream_unavailable (a real outage)", async () => {
+    stubFetch(() => {
+      throw new TypeError("network");
+    });
+    const res = await call(night("TRANSIT", "02:35:00"));
+    expect(res.status).toBe(502);
+  });
+  it("a OneMap 200 at 02:30 still passes through unchanged", async () => {
+    stubFetch(() => jsonRes(JSON.stringify(route)));
+    const res = await call(night("TRANSIT", "02:40:00"));
+    expect(res.status).toBe(200);
+  });
 });
 
 describe("GET /api/revgeocode?blocks=1 (QA-72/73)", () => {

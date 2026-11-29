@@ -24,6 +24,7 @@ import { collapseTenants, rankPlaces } from "@howtogo/shared/rank-places";
 import { fuzzySuggest, type FuzzySuggestion } from "@howtogo/shared/fuzzy";
 import type { Place } from "./normalise";
 import { withPlate } from "@howtogo/shared/plate";
+import { isNoServiceNow, minuteOfDay } from "@howtogo/shared/no-service";
 
 type Ctx = Pick<ExecutionContext, "waitUntil">;
 
@@ -333,16 +334,33 @@ export function oneMapRoutePath(p: RouteParams): string {
 export async function handleRoute(url: URL, env: Env, ctx?: Ctx): Promise<Response> {
   const p = parseRouteParams(url.searchParams);
   if (fixtureMode(env)) return fixtureRoute(p);
-  const { body, hit } = await cached(
-    routeCacheKey(p),
-    TTL.route,
-    async () => {
-      const res = await oneMapGet(env, oneMapRoutePath(p), { requireToken: true });
-      return res.text(); // raw OneMap JSON, passed through unchanged
-    },
-    ctx,
-  );
-  return rawJson(body, 200, cacheHeaders(TTL.route, hit));
+  let got: { body: string; hit: boolean };
+  try {
+    got = await cached(
+      routeCacheKey(p),
+      TTL.route,
+      async () => {
+        const res = await oneMapGet(env, oneMapRoutePath(p), { requireToken: true });
+        return res.text(); // raw OneMap JSON, passed through unchanged
+      },
+      ctx,
+    );
+  } catch (err) {
+    throw noServiceOr(err, p);
+  }
+  return rawJson(got.body, 200, cacheHeaders(TTL.route, got.hit));
+}
+
+/**
+ * 2.0.3: OneMap answers a non-2xx for a time when no trains or buses run (02:30 SGT; the same route at 10:00
+ * is 200), indistinguishable by status from an outage. In the night window (requested SGT time 00:30–05:30)
+ * such an answer becomes `404 no_service_now`; timeouts and daytime errors stay `502 upstream_unavailable`.
+ */
+export function noServiceOr(err: unknown, p: Pick<RouteParams, "time">): unknown {
+  if (err instanceof UpstreamError && isNoServiceNow({ minute: minuteOfDay(p.time), failure: err.kind })) {
+    return new HttpError(404, "no_service_now", "No trains or buses run at this time. Try again after 5:30 am, or take a taxi.");
+  }
+  return err;
 }
 
 // ---------- /api/revgeocode ----------

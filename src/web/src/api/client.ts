@@ -12,7 +12,8 @@ import type { Api, LiveConnection, LiveEvent, RouteParams, SearchResult, SearchR
 /** 1.2.1: v3 so a 1.2.0 answer cached for 24 h does not hide the new dialect aliases (坡底, 四马路 …). */
 /** 1.3: v4 — the Chinese place DB and the fuzzy "Did you mean" layer change the answers. */
 /** 2.0: v5 — rows carry the D4 `zh` / `zhSource` plate fields (M7 AC 24). */
-export const SEARCH_CACHE_V = 5;
+/** 2.0.3: v6 — the owner-approved dialect aliases (三马路, 五马路, 妈祖宫, 裕廊) change answers cached for 24 h. */
+export const SEARCH_CACHE_V = 6;
 /** 1.1: the results array with the response-level flags attached (only when present). */
 type SearchBody = { results?: SearchResult[]; didYouMean?: boolean; usedAlternative?: string; alias?: { zh?: string; en: string }; guess?: string; assist?: boolean };
 export function searchResults(r: SearchBody): SearchResults {

@@ -2397,3 +2397,46 @@ Version 2.0.2-rc.4.
 - Docker dev-e2e full suite (under the lock, 01:06–01:16 SGT): 224/225; the one failure was the L2 About baseline above (re-recorded, then c20-screens + flow-20 + mapzoom-202 + mapopen-202 55/55, and mapopen + compass 12/12 with `--repeat-each=2`). flow-20 /routes/other (QA-97) passes, plus the new control test.
 - `e2e-viewer/map`: 2/2 (vite preview).
 - No servers or containers left; lock released.
+
+## 2026-11-29 — Developer: 2.0.3-rc.1 (night "no service" message, About baseline, owner dialect review), web only
+Branch `dev/2.0.3` (worktree howtogo-203), from the released 2.0.2 (280ae32). Nothing deployed or pushed. Outside calls: 3 GETs to our own production `/api/route` (Jurong East → Bedok, date 11-30-2026, RAIL/TRANSIT 02:30 and RAIL 10:00, UA `HowToGo/2.0`) and 2 OneMap search probes that answered 401 (search now needs a token). No owner address or email was sent anywhere.
+
+### 1. What OneMap answers at night
+- Production, run at 18:00 SGT for **tomorrow 02:30**: RAIL 502 `upstream_unavailable`, TRANSIT 502; RAIL 10:00 → 200 with 1 itinerary. So it is the **requested** time, not the wall clock: OneMap answers a non-2xx for a time when nothing runs.
+- The Worker turns any OneMap non-2xx into 502 and never forwards the body. The only place the status goes is the `onemap_upstream_error <path> <status>` log line, and no OneMap credentials exist on this machine. `wrangler tail` on production was refused by the permission check. So the 4xx-vs-5xx status and the body are **not known**, and the night answer cannot be told apart from an outage by itself.
+- Signal (`src/shared/src/noService.ts`, pure, `@howtogo/shared/no-service`): `isNoServiceNow({ minute, failure })` = the requested SGT time (`/api/route` `time`, default now) is in **00:30–05:30** (end exclusive) **and** OneMap answered with a 4xx or 5xx. A timeout or network failure stays an outage, even at night.
+- Worker `handleRoute`: such a failure → `404 {"error":{"code":"no_service_now"}}`, `no-store`, not counted as an upstream failure in stats. Anything else stays `502 upstream_unavailable`. API.md updated.
+- App H3 (`Routes.tsx`): `no_service_now` → new state `routes-late` with the existing 叫车 (Help sheet) and 给司机看地址 (driver card) buttons. There is no retry button (it would only fail again until 05:30). Mock mode: sessionStorage `howtogo.mock.scn.route = night`.
+- `smoke:live`: a route answering `no_service_now` is a WARN/SKIP ("re-run after 05:30 SGT"), not a FAIL.
+
+### Visible changes
+- H3 at night (zh): title **现在太晚了，地铁和巴士都停了。** body **早上5点半以后再试，或者叫德士。** buttons **叫车** · **给司机看地址**.
+- H3 at night (en): title **It's late. The trains and buses have stopped.** body **Try again after 5:30 in the morning, or take a taxi.** buttons **Get a taxi** · **Show a driver the address**.
+- About: version reads 版本 2.0.3-rc.1.
+- Search: 三马路, 五马路, 妈祖宫, 裕廊 (and their old spellings) now find their place directly.
+
+### 2. About baseline
+`c20-screens` L2: the test first checks that the real line matches `版本 x.y.z[-rc.n]（YYYY年M月D日）`. It then pins the text to `版本 2.0.0（2026年11月18日）` before the screenshot, so neither a version bump nor a new build day changes `v2-L2-live-light-100-zh.png`. The baseline was re-recorded once in Docker for the pinned text.
+
+### 3. Dialect aliases (owner review 2026-11-28, `docs/research/dialect-owner-review-2026-11-28/`, now committed)
+- 25 ok, 1 no (义顺), 1 blank (死人街, left as it is). Checked every ok term against the live index:
+  - 21 already resolved: 15 via dialect/curated/station sources, and 人民公园, 吊桥头, 白沙浮, 林厝港 via the zh place DB.
+  - These 4 did not resolve: **三马路** (+ Sa Beh Lor, Sah Beh Lor) → Queen Street Bus Terminal, Bugis MRT Station; **五马路** (+ Gor Beh Lor, Goh Beh Lor) → Bencoolen MRT Station; **妈祖宫** (+ Ma Chor Keng) → Thian Hock Keng, Telok Ayer MRT Station (one place, lead, not an area list); **裕廊** (+ 裕廊七条石) → Jurong East MRT Station.
+- `gen-dialect-aliases.mjs` now also takes medium entries the owner marked ok, minus `OWNER_LIVE` (the 5 already-answered ok terms: re-routing them through the dialect table would only change a working key). It also strips multi-code station suffixes ("(EW24 / NS1)"). The dialect table has 47 entries (was 43).
+- **义顺** ("no", note "Yishun MRT Station"): the research JSON/MD target was "Fair Price Groceries Yishun MRT Station" (a shop OneMap returned). It is now corrected to Yishun MRT Station, and the generator's NAME_FIX workaround for it is gone. 义顺 itself was already curated → Yishun MRT Station first (then Yishun Bus Interchange). A test pins 义顺, 去义顺, 义顺站, 宜信, Nee Soon, 曾厝港 and Chan Chu Kang to Yishun MRT Station first. The worker search test shows the FairPrice tenant row ranks below the station.
+- Hijack spot-check (tests): 裕廊东 → Jurong East MRT and 裕廊西 → not it; 天福宫 stays curated (Thian Hock Keng); 四马路 and 二马路 are unchanged; "Jurong", "Jurong East", "Jurong Point", "Jurong West", "Thian Hock Keng", "Telok Ayer", "Queen Street" and "Bencoolen" stay plain searches. Worker: Jurong Point, Thian Hock Keng and Queen Street stay first via `direct`. Not verified against live OneMap: the Queen Street Bus Terminal and Thian Hock Keng names come from the research file. OneMap search needs a token now.
+- Web search cache key `SEARCH_CACHE_V` 5 → 6, so answers cached for 24 h do not hide the new aliases.
+
+### Tests
+- Unit, shared `no-service.test.ts` (18): window bounds, HH:MM parsing, SGT conversion, 02:30 4xx/5xx → true, 10:00 → false, timeout → false.
+- Unit, shared `alias-dialect.test.ts`: the 47-entry set (high + owner-ok only, never blank or unreviewed), every owner-ok term resolves, each new alias exact, lead/display, 义顺, hijack checks.
+- Worker `api.test.ts`: 02:30 + OneMap 400/500/503 → 404 `no_service_now` (no-store, one call), 10:00 → 502, network error at 02:30 → 502, 200 at night passes through.
+- Worker `smart-search.test.ts`: each new alias plus 义顺 typed exact → place first via `alias` (no AI, no Did you mean); no-hijack.
+- Dev-e2e `night-203.spec.ts`: zh/en copy, taxi → Help, driver card, no retry; a real 502 still shows 现在找不到路 with retry.
+- Version 2.0.3-rc.1 (`fixa`).
+
+**Results.**
+- Typecheck 0 (shared, web app + SW, worker). Unit: shared 486/486, web 452/452, worker 330/330, scripts 13/13.
+- Docker dev-e2e full suite (under the lock, 18:16–18:24 SGT): 227/229. Failures: (1) L2 About, as expected for the new pinned text; re-recorded in Docker, then c20-screens + night-203 48/48. (2) b20-guide `v2-G1-walk-light-100-zh` (79 % of pixels) failed once under 2 workers, then passed 25/25 alone; it is not touched by this round.
+- QA v20 + highs (host, 3 workers): 321 passed, 5 skipped (dist-13 not built), 3 failed. All 3 are `map-mic-202`, which still expects the rc.3 plain-256 basemap (Expected 256, Received 128) while 2.0.2 shipped HD at 128 (rc.4): QA spec is stale, not a regression. Highs all pass.
+- No servers left running; lock released.

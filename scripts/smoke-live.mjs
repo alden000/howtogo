@@ -130,7 +130,9 @@ for (const [name, q] of ROUTES) {
   const its = r.body?.plan?.itineraries;
   const ok = r.status === 200 && Array.isArray(its) && its.length > 0 && its.every((it) => Array.isArray(it.legs) && it.legs.length > 0 && isNum(it.duration));
   if (Array.isArray(its) && its.some((it) => it.fare !== undefined && it.fare !== null && it.fare !== "")) fareSeen = true;
-  check(`route ${name}`, ok, `status ${r.status}, ${Array.isArray(its) ? its.length : 0} itineraries`);
+  // 2.0.3: at night (00:30–05:30 SGT) the Worker answers 404 no_service_now: nothing runs, OneMap is not down.
+  if (r.status === 404 && r.body?.error?.code === "no_service_now") skip(`route ${name}`, "no trains or buses at this hour (no_service_now); re-run after 05:30 SGT");
+  else check(`route ${name}`, ok, `status ${r.status}, ${Array.isArray(its) ? its.length : 0} itineraries`);
 }
 item("route `fare` present", fareSeen);
 

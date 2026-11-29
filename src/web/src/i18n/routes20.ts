@@ -39,6 +39,9 @@ const zh = {
   r_taxi: '叫车',
   r_retry: '再试一次',
   r_driver: '给司机看地址',
+  // 2.0.3 H3: no trains or buses at this hour (Worker `no_service_now`)
+  r_late_t: '现在太晚了，地铁和巴士都停了。',
+  r_late_b: '早上5点半以后再试，或者叫德士。',
   // timeline rows; [[…]] = dropped at big-text (one drawing of each bus number / line tag)
   // H3a Other ways
   o_title: '别的路',
@@ -157,6 +160,8 @@ const en: typeof zh = {
   r_taxi: 'Get a taxi',
   r_retry: 'Try again',
   r_driver: 'Show a driver the address',
+  r_late_t: "It's late. The trains and buses have stopped.",
+  r_late_b: 'Try again after 5:30 in the morning, or take a taxi.',
   o_title: 'Other ways',
   alt_faster: 'Fastest',
   alt_fewer_transfers: 'Fewest changes',

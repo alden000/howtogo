@@ -120,6 +120,8 @@ export function createMockApi(opts: MockApiOptions = {}): Api {
       return wait(res, 'search');
     },
     route(p) {
+      // 2.0.3: `howtogo.mock.scn.route` = night → the Worker's no-service answer (00:30–05:30 SGT).
+      if (scenario('route', 'ok') === 'night') return fail('route', 404, 'no_service_now');
       const name = pickFixture(p.start, p.end);
       const body = shiftTimes(FIXTURES[name], (p.departAt ?? now()) - FIXTURE_T0);
       return wait(body as unknown, 'route');
