@@ -444,3 +444,7 @@ Owner: "Go with all your recommended defaults. No need android play store."
 - Shipped: maps open at their target view, north-up, OneMap *_HD at tileSize 128 (sharp; labels about 0.84x), Permissions-Policy microphone=(self) plus the gesture fix, QA-97/99/100.
 - Follow-up: re-record the dev-e2e L2 About baseline for the version text "2.0.2".
 - GitHub token on nnie is invalid: commits and tag v2.0.2 are local only until the owner runs gh auth login.
+
+## 2026-11-29 — 2.0.3 scope (owner: "Start all. No need senior person to test")
+- Senior user test dropped by the owner.
+- 2.0.3: (1) night/no-service routes get a plain "no trains/buses now" message instead of "service not responding"; (2) dev-e2e About baseline for the version text; (3) dialect aliases from the owner review (25 ok; 义顺 marked wrong, should mean Yishun MRT Station; 死人街 left blank): add the ok ones, fix 义顺, leave unreviewed medium/low ones out. Raw review copied to docs/research/dialect-owner-review-2026-11-28/.
