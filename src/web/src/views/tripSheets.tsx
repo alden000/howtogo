@@ -14,11 +14,12 @@ import { clock } from './present';
 import { announce, Icon, NumSteps, Sheet } from '../ui/kit';
 import { log } from '../log';
 import { dwellLabel } from './viewUtil';
-import { TaxiButtons } from './moreHelp';
+import { TaxiButtons } from './taxi';
 import { Button } from '../ui/button';
 import { v2t } from '../i18n/v20ui';
 import { useC20 } from '../i18n/other20';
 import type { DriverTab } from '../router/flow';
+import { chooseDriverTab, tripDestination } from './driverTarget';
 import { stepGroup, vehicleIcon } from './guideModel';
 import type { FakePlatform } from '../platform';
 
@@ -121,7 +122,7 @@ export function AllStepsSheet() {
 }
 
 
-/** H10 Show the driver: always-light card, tabs dest (trip only) / home / here. Back → H9 (the sheet underneath). */
+/** H10 Show the driver: always-light card, tabs dest (trip or plan only) / home / here. Back → H9 (the sheet underneath). */
 /** H10 card lines (§3.8): max → min px; the fit loop steps every line down by 1 px together. */
 const FIT = { name: [64, 30], addr: [34, 20], postal: [64, 40], zh: [32, 22] } as const;
 type FitKey = keyof typeof FIT;
@@ -147,8 +148,10 @@ export function DriverSheet() {
   const offline = !online.value;
   const last = offline ? lastAddress.value : null;
   const data = (router.sheetData.value ?? {}) as { tab?: DriverTab };
-  const [tab, setTab] = useState<DriverTab>(data.tab === 'dest' && !trip ? 'home' : (data.tab ?? 'home'));
-  const tabs = (['dest', 'home', 'here'] as DriverTab[]).filter((x) => x !== tab && (x !== 'dest' || trip));
+  // 2.0.4: the trip destination (running trip, else the plan on H3/H4/guidance) whenever there is one; see driverTarget.ts.
+  const dest = tripDestination({ trip, planTo: store.plan.value.to, route: router.route.value.name });
+  const [tab, setTab] = useState<DriverTab>(() => chooseDriverTab({ requested: data.tab, dest, home: home ?? null, here: here.peek() }));
+  const tabs = (['dest', 'home', 'here'] as DriverTab[]).filter((x) => x !== tab && (x !== 'dest' || dest));
   const [hint] = useState(() => !rotateShown && (rotateShown = true));
   useEffect(() => {
     log(`state:driver-${tab}`);
@@ -165,7 +168,7 @@ export function DriverSheet() {
     };
   }, []);
   let p: Place | null = null;
-  if (tab === 'dest') p = trip?.places[trip.places.length - 1] ?? null;
+  if (tab === 'dest') p = dest;
   else if (tab === 'home') p = home ?? null;
   else {
     const h = last ?? here.value;

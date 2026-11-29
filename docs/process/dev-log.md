@@ -2440,3 +2440,78 @@ Branch `dev/2.0.3` (worktree howtogo-203), from the released 2.0.2 (280ae32). No
 - Docker dev-e2e full suite (under the lock, 18:16–18:24 SGT): 227/229. Failures: (1) L2 About, as expected for the new pinned text; re-recorded in Docker, then c20-screens + night-203 48/48. (2) b20-guide `v2-G1-walk-light-100-zh` (79 % of pixels) failed once under 2 workers, then passed 25/25 alone; it is not touched by this round.
 - QA v20 + highs (host, 3 workers): 321 passed, 5 skipped (dist-13 not built), 3 failed. All 3 are `map-mic-202`, which still expects the rc.3 plain-256 basemap (Expected 256, Received 128) while 2.0.2 shipped HD at 128 (rc.4): QA spec is stale, not a regression. Highs all pass.
 - No servers left running; lock released.
+
+## 2026-11-30 — Developer: 2.0.4-rc.1 (night taxi: taxi block on the night screen, driver card follows the trip, Grab/CDG links, 995 to More help), web only
+Branch `dev/2.0.4` (worktree howtogo-203), from released 2.0.3 + the director-log (dd6385c). Nothing deployed or pushed. Outside calls: web searches, and GETs of the public Play Store listing for `com.codigo.comfort` and App Store search results, with a generic UA. No owner address, email, domain or URL was sent anywhere. The owner's screenshots (qa/.out/owner-204/) were viewed only; the e2e and unit fixtures use a fictional home (Blk 79 Toa Payoh), not the address on the owner's card.
+
+### 1. Night screen (H3 `no_service_now`)
+- The 2.0.3 buttons 叫车 (opened the help sheet) and 给司机看地址 are gone. Under the message there is now a taxi block (`TaxiBlock`, `views/taxi.tsx`): a big hero 给司机看地址 / Show the driver (`routes-driver`), which opens the driver card for the trip destination. Below it are 用 Grab 叫车 and 用 CDG Zig 叫车 (`late-taxi-grab`, `late-taxi-cdg`) and the existing tx_note.
+- The title, 早上5点半以后再试，或者叫德士。 and the 从 你现在的地方 · 换 origin line are unchanged. There is still no retry button.
+
+### 2. Driver card destination (`views/driverTarget.ts`, pure)
+- `tripDestination({ trip, planTo, route })`: the running trip's last place. With no trip, it is the plan's `to`, but only while a plan screen is showing (`routes`, `routes_other`, `trip`, `journey`, `guide`). A stale plan in sessionStorage does not leak onto Home or Settings.
+- `chooseDriverTab({ requested, dest, home, here })`:
+  - a destination → `dest`;
+  - no destination → `home`;
+  - an explicit `here` (Where am I) is always kept;
+  - an explicit `home` (only Where am I's no-fix button, labelled "your home address") is kept unless she is within `NEAR_HOME_M` = 150 m of home;
+  - destination = Home (Take me home) → `dest`, unless she is already within 150 m of home, then `here`.
+  - So Home is never the destination at home while a trip or plan exists.
+- `DriverSheet` resolves its tab through these, so every "Show the driver" (H3 night/none, help sheet, 叫车 row, guidance, arrival) follows the trip. The `dest` switch tab now also appears for a plan without a running trip.
+
+### 3. Help sheet (H9) and More help (H9m)
+- H9 rows: call family / add one · 给司机看地址 · **叫车** (new, `help-taxi`, `aria-expanded`) · 我在哪里 · 更多帮忙 ›.
+- 叫车 opens inline under the row, with no navigation: Show the driver (`htaxi-driver`), Grab, CDG Zig and the note (lazy chunk `taxi`). Tapping the row again closes it.
+- 打 995 left H9 and is the last row of More help (`help-995`, same e995 style), still going through the 995 confirm sheet.
+- The taxi buttons left More help, which had been their only place outside the driver card.
+
+### 4. Grab and CDG Zig links (`views/taxiLinks.ts`, pure)
+- **Grab, findings:** Grab publishes no passenger deep link. The `grab://open?screenType=BOOKING&dropOffLatitude=…&dropOffLongitude=…&dropOffAddress=…` (+ `pickUp…`, `taxiTypeId`) form is only community-reported (a 2024 forum post, as `intent://open?…#Intent;scheme=grab;package=com.grabtaxi.passenger;end`), and I found no official or current confirmation.
+- **Grab, chosen:** on Android, a plain launcher intent: `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.grabtaxi.passenger;S.browser_fallback_url=<Play Store page>;end`.
+  - The launcher intent only starts the app the way the home-screen icon does. That avoids 2.0.3's `intent://open#Intent;scheme=grab;…`, which hands Grab a `grab://open` with no screen, the likely cause of the flash-and-close.
+  - Without Grab installed, Chrome opens the Play Store page.
+  - The booking form is built and unit-tested (`grabBookingUri`, `grabBookingIntent`) but switched off (`GRAB_PREFILL = false`). If the owner confirms on a phone that it opens Grab's booking screen with the drop-off filled in, it is a one-line switch.
+  - iOS keeps `grab://` with the "Grab doesn't seem to be on this phone" probe. Desktop opens grab.com/sg/transport.
+- **CDG Zig, chosen:** Android package **`com.codigo.comfort`**, verified on the public Play Store listing titled "CDG Zig – Taxis & Cars". Android uses the launcher intent for that package, with fallback to its **Play Store page**, no longer cdgtaxi.com.sg. iOS opens the App Store page `apps.apple.com/sg/app/cdg-zig/id954951647`, which offers Open when the app is installed. Desktop keeps cdgtaxi.com.sg.
+- `intent:` and `grab:` URLs are top-level navigations (`location.href`). https goes through `openExternal`. Both taps log `taxi:grab` / `taxi:cdg`.
+- **Untested on a device; for the owner:** on Android, tap Book with Grab and Book with CDG Zig, with each app installed and with it uninstalled (→ Play Store).
+
+### Visible changes
+- H3 night (zh): buttons **给司机看地址** (big, filled) · **用 Grab 叫车** · **用 CDG Zig 叫车**, note **叫车会打开别的应用，车费由他们收。拦德士时，把上面的地址给司机看。** Removed: **叫车** (opened Help).
+- H3 night (en): **Show the driver** · **Book with Grab** · **Book with CDG Zig**, the same note in English. Removed: **Get a taxi**. The 2.0.3 en label "Show a driver the address" is no longer on the night screen; it stays on the no-routes panel.
+- H9 (zh/en): new row **叫车 / Get a taxi**. Opened, it shows **给司机看地址 / Show the driver**, **用 Grab 叫车 / Book with Grab**, **用 CDG Zig 叫车 / Book with CDG Zig** and the note. Removed: **打 995 / Call 995**.
+- H9m (zh/en): new last row **打 995 / Call 995** (danger outline), which goes on to the existing 995 confirm. Removed: the Grab/CDG buttons and the note.
+- Driver card: during a trip or plan, it shows the trip destination's name, full address and postal code instead of Home.
+- About: 版本 2.0.4-rc.1 (the baseline stays pinned).
+
+### Tests
+- Unit `test/night-taxi-204.test.ts` (15):
+  - the owner case (at home, plan to The Beo Crescent → `dest`);
+  - no trip → home; Take me home; the 150 m threshold; explicit here/home;
+  - `tripDestination` per route;
+  - the launcher intent string; Grab Android is never `intent://open#` or `scheme=grab`;
+  - Grab iOS/desktop; the booking URI and intent (off); CDG Android/iOS/desktop.
+- Version 2.0.4-rc.1 (`fixa`).
+- Dev-e2e `night-taxi-204.spec.ts` (new): stubbed `no_service_now` at 03:24, geolocation about 20 m from Home.
+  - The taxi block is inline (no help sheet). Copy and origin line are kept, and `routes-taxi` is gone.
+  - The driver card shows The Beo Crescent with its postal code, not Home's.
+  - In H9, both `help-driver` and 叫车 → Show the driver show the destination. 995 is absent from H9, present in More help, and opens the confirm.
+  - en copy; new baseline `v2-H3-late-light-100-zh`.
+- `night-203.spec.ts`: updated for the taxi block.
+- `c20-screens.spec.ts` H9: new row order, 叫车 open/close, 995 last in More help, then its confirm. The 360/200 % fit check is now on 更多帮忙. Height checks allow sub-pixel (79.5) while the sheet slides.
+- Baselines re-recorded in Docker (H9 only): `v2-H9-home-{light,dark}-{100,200}-zh`, `v2-H9-home-light-100-en`, `v2-H9-home-light-360-200-zh`, `v2-H9-nocontacts-light-100-zh`, `v2-H9m-home-light-100-zh`. New: `v2-H3-late-light-100-zh`.
+
+**Results.**
+- Typecheck 0 (shared, web app + SW, worker).
+- Unit: shared 486/486, web 467/467, worker 330/330, scripts 13/13.
+- Build budgets OK: home 95.5/100, app 229.6/250, viewer 56.8/60, css 17.6/30 KB.
+- Docker dev-e2e, full suite (under the lock, 03:40–03:49): 231/233.
+  - (1) c20 H9 behaviour: a 79.99997 px height against ≥ 80, a sub-pixel slide; tolerance fixed.
+  - (2) b20 `v2-H5-endtrip-light-100-zh`: the G6 sheet was caught mid-slide (4 % of pixels). This round does not touch it; it is the known 2-worker timing flake (see 2.0.3).
+  - Re-run of c20 + b20 + night-taxi-204: 74/74.
+- No servers or containers of mine left; lock released.
+
+### For QA (specs in qa/tests/v20 still describe 2.0.3)
+- `night-203.spec.ts` expects `routes-taxi` → Help: now the taxi block (`late-taxi-grab`/`-cdg`, `routes-driver` = 给司机看地址 / Show the driver).
+- `help-settings.spec.ts` (995 last in H9), `offline-perf.spec.ts` (`help-995` in H9), `parity.spec.ts` (995 reach: now Help → 更多帮忙 → 打 995, 3 taps) and `screens.ts` (H9 fold) expect 995 in the main sheet.
+- `routes-guide.spec.ts`: the no-routes panel still has `routes-taxi` (unchanged).

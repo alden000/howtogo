@@ -14,6 +14,10 @@ const zh = {
   mh_home: '带我回家',
   mh_call_other: '打给别的家人',
   mh_allsteps: '看全程',
+  // 2.0.4: 995 moved here from the main help sheet (last row, keeps its confirm sheet)
+  mh_995: '打 995',
+  // 2.0.4 taxi block (night screen, help sheet 叫车 row)
+  tx_driver: '给司机看地址',
   // H10w Where am I
   w_title: '你在这里',
   w_acc: '大概在这附近，相差 {m} 米以内',
@@ -138,6 +142,8 @@ const en: typeof zh = {
   mh_home: 'Take me home',
   mh_call_other: 'Call someone else',
   mh_allsteps: 'See the whole trip',
+  mh_995: 'Call 995',
+  tx_driver: 'Show the driver',
   w_title: 'You are here',
   w_acc: 'Around here, within {m} m',
   w_driver: 'Show the driver',

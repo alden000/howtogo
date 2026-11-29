@@ -19,12 +19,14 @@ export interface HelpButtonProps {
   ariaLabel?: string;
   onClick: () => void;
   testid?: string;
+  /** A row that opens content under itself (2.0.4 叫车): aria-expanded. */
+  expanded?: boolean;
 }
 
 export function HelpButton(p: HelpButtonProps) {
   const icon = p.icon ?? (p.kind === 'call' ? 'phone' : undefined);
   return (
-    <button type="button" class={p.kind === 'e995' ? 'hb e995' : `hb ${p.kind}`} aria-label={p.ariaLabel} data-testid={p.testid} onClick={p.onClick}>
+    <button type="button" class={p.kind === 'e995' ? 'hb e995' : `hb ${p.kind}`} aria-label={p.ariaLabel} aria-expanded={p.expanded} data-testid={p.testid} onClick={p.onClick}>
       {icon && p.kind !== 'more' && p.kind !== 'e995' && (
         <span class="ic" aria-hidden="true">
           <Icon name={icon} />

@@ -36,7 +36,9 @@ test.describe('H3 at night (2.0.3)', () => {
     await expect(panel).toContainText('早上5点半以后再试，或者叫德士。');
     await expect(tid(page, 'state-routes-error')).toHaveCount(0);
     await expect(tid(page, 'routes-retry')).toHaveCount(0);
-    await expect(tid(page, 'routes-taxi')).toContainText('叫车');
+    // 2.0.4: the taxi block replaced 叫车 (help sheet); see night-taxi-204.spec.ts.
+    await expect(tid(page, 'routes-taxi')).toHaveCount(0);
+    await expect(tid(page, 'late-taxi-grab')).toBeVisible();
     await tid(page, 'routes-driver').click();
     await expect(tid(page, 'sheet-driver')).toBeVisible();
   });
@@ -46,13 +48,7 @@ test.describe('H3 at night (2.0.3)', () => {
     const panel = tid(page, 'state-routes-late');
     await expect(panel).toContainText("It's late. The trains and buses have stopped.");
     await expect(panel).toContainText('Try again after 5:30 in the morning, or take a taxi.');
-    await expect(tid(page, 'routes-taxi')).toContainText('Get a taxi');
-  });
-
-  test('taxi opens Help', async ({ page }) => {
-    await openRoutes(page, { status: 404, code: 'no_service_now' });
-    await tid(page, 'routes-taxi').click();
-    await expect(tid(page, 'sheet-help')).toBeVisible();
+    await expect(tid(page, 'routes-driver')).toContainText('Show the driver');
   });
 
   test('a real outage (502 upstream_unavailable) keeps the 现在找不到路 panel with retry', async ({ page }) => {
