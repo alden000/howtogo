@@ -28,7 +28,7 @@ export const SCREENS: Screen[] = [
     },
     fold: ['well-done'],
   },
-  { name: 'H9 Help', go: async (p, o) => (await boot20(p, { ...o, contacts: CONTACTS }), openHelp(p)), fold: ['help-call', 'help-driver', 'help-where', 'help-995'] },
+  { name: 'H9 Help', go: async (p, o) => (await boot20(p, { ...o, contacts: CONTACTS }), openHelp(p)), fold: ['help-call', 'help-driver', 'help-taxi', 'help-where', 'help-more'] },
   {
     name: 'H10 Show the driver',
     go: async (p, o) => {

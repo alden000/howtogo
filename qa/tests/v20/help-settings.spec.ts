@@ -3,16 +3,24 @@ import { expect, test } from '@playwright/test';
 import { aboveFold, boot20, CONTACTS, minHeight, need, openHelp, SIZES, tid, toGuide, VIEWPORTS, type Pct } from './h20';
 
 test.describe('M7 §G Help', () => {
-  test('M7 AC 49 Help: 别担心，我来帮你 + 打给{fam} 96 px, 给司机看地址, 我在哪里, 更多帮忙, 打 995 last', async ({ page }) => {
+  // 2.0.4 (director ruling 2026-11-30): 打 995 moved from the main sheet to the bottom of More help (confirm kept);
+  // the main sheet gained a 叫车 row between 给司机看地址 and 我在哪里.
+  test('M7 AC 49 Help (2.0.4): 打给{fam} 96 px first, 给司机看地址, 叫车, 我在哪里, 更多帮忙; 打 995 last in More help', async ({ page }) => {
     await boot20(page, { contacts: CONTACTS });
     await openHelp(page);
     await expect(tid(page, 'sheet-help')).toContainText('别担心，我来帮你');
     await expect(tid(page, 'help-call')).toContainText('打给美玲');
     await minHeight(page, 'help-call', 96);
-    for (const id of ['help-driver', 'help-where']) await minHeight(page, id, 80);
+    await page.locator('.sheet').first().evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((x) => x.finished)));
+    for (const id of ['help-driver', 'help-taxi', 'help-where']) await minHeight(page, id, 80);
     const ids = await tid(page, 'sheet-help').locator('[data-testid^=help-]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
-    expect(ids[0]).toBe('help-call');
-    expect(ids.at(-1)).toBe('help-995');
+    expect(ids).toEqual(['help-call', 'help-driver', 'help-taxi', 'help-where', 'help-more']);
+    await expect(tid(page, 'help-995')).toHaveCount(0);
+    await tid(page, 'help-more').click();
+    await need(page, 'sheet-morehelp');
+    const more = await tid(page, 'sheet-morehelp').locator('[data-testid^=help-]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
+    expect(more.at(-1)).toBe('help-995');
+    await expect(tid(page, 'help-995')).toHaveText('打 995');
     await tid(page, 'help-995').click();
     const no = await need(page, 'no-995');
     const yes = await need(page, 'call-995');
@@ -31,7 +39,8 @@ test.describe('M7 §G Help', () => {
     await openHelp(page);
     await tid(page, 'help-more').click();
     await need(page, 'sheet-morehelp');
-    for (const id of ['help-home', 'help-share-loc', 'help-call-other', 'taxi', 'send-my-location']) await need(page, id);
+    for (const id of ['help-home', 'help-share-loc', 'help-call-other', 'send-my-location', 'help-995']) await need(page, id);
+    await expect(tid(page, 'taxi')).toHaveCount(0); // 2.0.4: Grab/CDG moved to the 叫车 row of the main sheet
     await page.goto('/');
     await toGuide(page);
     await openHelp(page);

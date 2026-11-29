@@ -5,7 +5,8 @@
  * The /api/route stub plays a Worker whose OneMap call failed with a 503: it answers what the shipped decision
  * (src/shared/src/noService.ts, the same function the Worker uses) says for the time the APP sent. So the chain
  * "app clock → requested time → decision → H3 copy" is exercised end to end, with only OneMap faked.
- *  - pinned 02:30 SGT → 404 no_service_now → routes-late: exact zh / en copy, 叫车 → Help, 给司机看地址 → driver card,
+ *  - pinned 02:30 SGT → 404 no_service_now → routes-late: exact zh / en copy, 2.0.4 inline taxi block (big
+ *    给司机看地址 / Show the driver → driver card, Book with Grab, Book with CDG Zig; the 2.0.3 叫车 → Help is gone),
  *    no retry.
  *  - pinned 10:15 SGT (outside 00:30–05:30) → 502 upstream_unavailable → the outage copy 现在找不到路 with retry.
  *
@@ -16,8 +17,8 @@ import { boot20, need, tid, typedSearch } from './h20';
 import { isNoServiceNow, minuteOfDay } from '../../../src/shared/src/noService';
 
 const COPY = {
-  zh: { t: '现在太晚了，地铁和巴士都停了。', b: '早上5点半以后再试，或者叫德士。', taxi: '叫车', driver: '给司机看地址' },
-  en: { t: "It's late. The trains and buses have stopped.", b: 'Try again after 5:30 in the morning, or take a taxi.', taxi: 'Get a taxi', driver: 'Show a driver the address' },
+  zh: { t: '现在太晚了，地铁和巴士都停了。', b: '早上5点半以后再试，或者叫德士。', driver: '给司机看地址', grab: '用 Grab 叫车', cdg: '用 CDG Zig 叫车' },
+  en: { t: "It's late. The trains and buses have stopped.", b: 'Try again after 5:30 in the morning, or take a taxi.', driver: 'Show the driver', grab: 'Book with Grab', cdg: 'Book with CDG Zig' },
 } as const;
 
 /** A Worker whose OneMap call answered 503, deciding with the shipped function on the app's requested time. */
@@ -53,17 +54,17 @@ for (const lang of ['zh', 'en'] as const) {
     const text = (await late.innerText()).replace(/\s+/g, ' ');
     expect(text).toContain(COPY[lang].t);
     expect(text).toContain(COPY[lang].b);
-    await expect(tid(page, 'routes-taxi')).toHaveText(COPY[lang].taxi);
-    await expect(tid(page, 'routes-driver')).toHaveText(COPY[lang].driver);
+    await expect(tid(page, 'routes-taxi')).toHaveCount(0); // 2.0.3 叫车 → Help sheet: removed in 2.0.4
+    await expect(late.getByTestId('routes-driver')).toHaveText(COPY[lang].driver);
+    await expect(late.getByTestId('late-taxi-grab')).toHaveText(COPY[lang].grab);
+    await expect(late.getByTestId('late-taxi-cdg')).toHaveText(COPY[lang].cdg);
+    for (const id of ['routes-driver', 'late-taxi-grab', 'late-taxi-cdg']) await expect(late.getByTestId(id)).toBeVisible();
+    await expect(tid(page, 'sheet-help')).toHaveCount(0);
     await expect(tid(page, 'routes-retry')).toHaveCount(0);
     await expect(tid(page, 'state-routes-error')).toHaveCount(0);
-    if (lang === 'zh') {
-      await tid(page, 'routes-taxi').click();
-      await need(page, 'sheet-help');
-    } else {
-      await tid(page, 'routes-driver').click();
-      await need(page, 'driver-card');
-    }
+    await tid(page, 'routes-driver').click();
+    await need(page, 'driver-card');
+    await expect(tid(page, 'driver-name')).toHaveText('Tan Tock Seng Hospital'); // the trip destination, not Home
   });
 }
 

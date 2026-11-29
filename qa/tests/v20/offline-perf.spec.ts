@@ -17,7 +17,7 @@ test.describe('M7 §N Offline', () => {
     for (const id of ['home-voice', 'home-type', 'go-home']) await expect(tid(p2, id)).toContainText('需要网络');
     await need(p2, 'banner,offline-notice');
     await openHelp(p2);
-    for (const id of ['help-call', 'help-driver', 'help-995']) await need(p2, id);
+    for (const id of ['help-call', 'help-driver', 'help-taxi', 'help-where']) await need(p2, id); // 2.0.4: 995 → More help
     await tid(p2, 'help-driver').click();
     await need(p2, 'driver-card');
     await context.setOffline(false);
