@@ -478,3 +478,7 @@ Rulings for 2.0.4-rc.2:
    - Destination: 请载我到 + trip destination.
    - Home: 请载我回家 + home address. If no home is saved: a calm "还没设好家" state with a set-home action, never the current location.
    - Here: 我在这里 + a real address; fallback is the nearest bus-stop description and road from the stop index, then a "找不到地址" note with small coordinates.
+
+## 2026-11-30 — 2.0.4 released
+- The owner phone-tested the Grab test page: variants 1–3 open Grab, 4–5 open the Play Store. Shipped variant 1 (booking intent with drop-off); variant 6 (booking screen, no destination) is used when there is no trip, also owner-checked. Night taxi flow and the strict driver-card modes were also owner-checked on the preview.
+- Production version de0c5122; smoke:deploy 35/35, smoke:live 11/11. /lab/taxi stays as a hidden noindex page for future link checks.
