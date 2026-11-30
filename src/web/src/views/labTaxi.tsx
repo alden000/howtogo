@@ -1,6 +1,6 @@
 /**
  * 2.0.4-rc.2 hidden Grab link test page `/lab/taxi` (Director ruling "2.0.4 preview phone check"). Not linked from
- * the UI, noindex, fine in production. Five big numbered buttons, each a different Android Grab link
+ * the UI, noindex, fine in production. Six big (rc.3: variant 6 = booking screen with no destination) numbered buttons, each a different Android Grab link
  * (taxiLinks.ts `GRAB_VARIANTS`, built by the same `grabAndroidHref` the Book with Grab button uses) for one fixed
  * sample trip: Woodlands → Tan Tock Seng Hospital. Real `<a href>` links (not location.href), so Chrome treats each
  * tap as a user navigation. The owner taps each once; the one that opens Grab becomes GRAB_ANDROID_VARIANT.
@@ -19,6 +19,7 @@ const WHAT: Record<GrabVariant, { zh: string; en: string }> = {
   'booking-scheme': { zh: '订车页面，grab:// 链接', en: 'Booking screen, plain grab:// link' },
   'scheme-intent': { zh: '只打开 Grab（grab 链接）', en: 'Open Grab only (grab scheme intent)' },
   launcher: { zh: '只打开 Grab（像按图标）', en: 'Open Grab only (launcher, like the home-screen icon)' },
+  'booking-intent-nodest': { zh: '打开 Grab 叫车页（不填目的地）', en: 'Open the Grab booking screen (no destination)' },
 };
 
 export const labTaxiLinks = () => GRAB_VARIANTS.map((v, i) => ({ n: i + 1, v, href: grabAndroidHref(v, LAB_TO, LAB_FROM) }));

@@ -97,11 +97,15 @@ describe('driverCard: here', () => {
 });
 
 describe('/lab/taxi sample trip', () => {
-  it('Woodlands → TTSH, five numbered links from the shared builder', () => {
+  it('Woodlands → TTSH, six numbered links from the shared builder (rc.3)', () => {
     expect(LAB_FROM).toMatchObject({ lat: 1.4386, lng: 103.8039 });
     expect(LAB_TO).toMatchObject({ lat: 1.3214, lng: 103.8459 });
     const l = labTaxiLinks();
-    expect(l.map((x) => x.n)).toEqual([1, 2, 3, 4, 5]);
-    for (const x of l) expect(x.href).not.toContain('browser_fallback_url');
+    expect(l.map((x) => x.n)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(l[5]?.href).toBe('intent://open?screenType=BOOKING#Intent;scheme=grab;package=com.grabtaxi.passenger;end');
+    for (const x of l) {
+      expect(x.href).not.toContain('browser_fallback_url');
+      expect(x.href).not.toContain('play.google.com');
+    }
   });
 });

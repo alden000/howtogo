@@ -6,8 +6,10 @@
  *  2. Help sheet 叫车 row: reveals the taxi block inline (no navigation); its Show the driver = the trip destination
  *     during a trip/plan, Home with no trip (incl. a stale plan left in sessionStorage).
  *  3. 打 995: absent from the main help sheet (Home, night plan, guidance), last row of More help, confirm still works.
- *  4. Grab / CDG Zig Android intent URLs: well-formed, right packages, encoded Play Store fallback, no destination data
- *     in any fallback; and the release build really navigates to them from the buttons on an Android UA.
+ *  4. Grab / CDG Zig Android intent URLs: well-formed, right packages. rc.3 (owner phone test, Director pick): Grab =
+ *     variant 1 booking intent, drop-off = trip destination, no pick-up, NO Play Store fallback; no destination ->
+ *     the empty booking screen intent. CDG Zig = launcher intent with an encoded Play Store fallback. The release
+ *     build really navigates to them from the buttons on an Android UA.
  *
  * Privacy (owner rules): fixture places only (fictional Home Blk 79 Toa Payoh), no personal email, no owner
  * domains/URLs/IPs/hostnames. No request leaves the machine (all /api stubbed; intent navigations are captured).
@@ -128,16 +130,19 @@ test.describe('2.0.4 night taxi', () => {
     await expect(tid(page, 'help-995')).toHaveCount(0);
   });
 
-  test('4b release build, Android UA: night Grab / CDG buttons navigate to exactly the launcher intents', async ({ page }) => {
+  test('4b release build, Android UA: night Grab = booking intent to the trip destination; CDG = launcher intent', async ({ page }) => {
     const urls = await navTap(page);
     const late = await nightPlan(page);
     expect(await page.evaluate(() => navigator.userAgent)).toMatch(/Android/);
     await late.getByTestId('late-taxi-grab').click();
-    await expect.poll(() => urls.find((u) => u.startsWith('intent:')) ?? '').toBe(L.launcherIntent(L.GRAB_PKG));
+    await expect.poll(() => urls.find((u) => u.startsWith('intent:')) ?? '').toMatch(/^intent:\/\/open\?screenType=BOOKING&dropOffLatitude=1\.32/);
+    const grab = urls.find((u) => u.startsWith('intent:'))!;
+    expect(grab).toMatch(/#Intent;scheme=grab;package=com\.grabtaxi\.passenger;end$/);
+    for (const no of ['browser_fallback_url', 'play.google.com', 'pickUp', HOME.name, HOME.postal, 'Toa Payoh']) expect(grab).not.toContain(no);
     await late.getByTestId('late-taxi-cdg').click();
     await expect.poll(() => urls.filter((u) => u.startsWith('intent:')).at(-1) ?? '').toBe(L.launcherIntent(L.CDG_PKG));
-    for (const u of urls.filter((x) => x.startsWith('intent:')))
-      for (const leak of [TTSH.name, TTSH.postal, 'Tan', String(TTSH.lat), String(TTSH.lng).slice(0, 6), 'dropOff', 'pickUp']) expect(u).not.toContain(leak);
+    const cdg = urls.filter((u) => u.startsWith('intent:')).at(-1)!;
+    for (const leak of [TTSH.name, TTSH.postal, 'Tan', String(TTSH.lat), String(TTSH.lng).slice(0, 6), 'dropOff', 'pickUp']) expect(cdg).not.toContain(leak);
   });
 });
 
@@ -158,39 +163,39 @@ test.describe('2.0.4 taxi link format (pure, shipped taxiLinks.ts)', () => {
   const DEST = { name: 'Tan Tock Seng Hospital', address: '11 Jalan Tan Tock Seng Singapore 308433', lat: TTSH.lat, lng: TTSH.lng };
   const FROM = { lat: HOME.lat, lng: HOME.lng };
 
-  test('4a Android intents: packages, actions, encoded Play fallback, no destination in any fallback', async () => {
+  test('4a Android intents: Grab booking intent (no fallback), CDG launcher with encoded Play fallback', async () => {
     expect(L.GRAB_PKG).toBe('com.grabtaxi.passenger');
     expect(L.CDG_PKG).toBe('com.codigo.comfort');
-    expect(L.GRAB_PREFILL).toBe(false);
-    const grab = L.grabLink('android', { to: DEST, from: FROM }).href;
+    expect(L.GRAB_ANDROID_VARIANT).toBe('booking-intent');
+    const grab = L.grabLink('android', { to: DEST, from: FROM });
+    const nodest = L.grabLink('android', { from: FROM });
     const cdg = L.cdgLink('android');
-    const prefill = L.grabLink('android', { to: DEST, from: FROM, prefill: true }).href;
-    for (const [href, pkg] of [[grab, L.GRAB_PKG], [cdg, L.CDG_PKG], [prefill, L.GRAB_PKG]] as const) {
-      const p = parseIntent(href);
-      expect(p, href).not.toBeNull();
-      expect(p!.kv.package).toBe(pkg);
-      const fb = p!.kv['S.browser_fallback_url'];
-      expect(fb, 'fallback present').toBeTruthy();
-      expect(fb).not.toMatch(/[;#&=?:/ ]/); // fully percent-encoded, cannot break the intent syntax
-      const dec = decodeURIComponent(fb);
-      expect(dec).toBe(`https://play.google.com/store/apps/details?id=${pkg}`);
-      for (const leak of ['Tan', '308433', 'Jalan', String(DEST.lat), String(HOME.lat), 'dropOff', 'pickUp']) expect(dec).not.toContain(leak);
-    }
-    // Launchers (what ships): MAIN + LAUNCHER, no data, no scheme, no destination anywhere.
-    for (const href of [grab, cdg]) {
-      const p = parseIntent(href)!;
-      expect(p.data).toBe('');
-      expect(p.kv.action).toBe('android.intent.action.MAIN');
-      expect(p.kv.category).toBe('android.intent.category.LAUNCHER');
-      expect(p.kv.scheme).toBeUndefined();
-      expect(href).not.toMatch(/Tan|308433|1\.32|1\.33/);
-    }
-    expect(grab).not.toContain('intent://open#'); // the 2.0.3 flash-and-close form
-    // Built-but-off prefill: destination only in the data part, as grab:// with scheme + package.
-    const pp = parseIntent(prefill)!;
-    expect(pp.kv.scheme).toBe('grab');
-    expect(pp.data).toMatch(/^\/\/open\?screenType=BOOKING&dropOffLatitude=1\.321350&dropOffLongitude=103\.846500&dropOffAddress=/);
-    expect(new URLSearchParams(pp.data.split('?')[1]).get('dropOffAddress')).toBe(DEST.address);
+    // Grab with a destination: variant 1, drop-off only (Grab picks up at its own GPS), no fallback.
+    expect(grab.probe).toBe(true);
+    const g = parseIntent(grab.href)!;
+    expect(g, grab.href).not.toBeNull();
+    expect(g.kv).toEqual({ scheme: 'grab', package: L.GRAB_PKG });
+    expect(g.data).toMatch(/^\/\/open\?screenType=BOOKING&dropOffLatitude=1\.321350&dropOffLongitude=103\.846500&dropOffAddress=/);
+    expect(new URLSearchParams(g.data.split('?')[1]).get('dropOffAddress')).toBe(DEST.address);
+    expect(grab.href).not.toContain('pickUp');
+    expect(grab.href).not.toContain('intent://open#'); // the 2.0.3 flash-and-close form
+    // Grab without a destination: the empty booking screen (variant 6), no fallback.
+    expect(nodest).toEqual({ href: 'intent://open?screenType=BOOKING#Intent;scheme=grab;package=com.grabtaxi.passenger;end', probe: true });
+    for (const v of L.GRAB_VARIANTS)
+      for (const h of [L.grabAndroidHref(v, DEST, FROM), L.grabAndroidHref(v)]) {
+        expect(h).not.toContain('browser_fallback_url');
+        expect(h).not.toContain('play.google.com');
+      }
+    // CDG Zig: launcher, MAIN + LAUNCHER, no data, encoded Play Store fallback with no destination.
+    const p = parseIntent(cdg)!;
+    expect(p.kv.package).toBe(L.CDG_PKG);
+    expect(p.data).toBe('');
+    expect(p.kv.action).toBe('android.intent.action.MAIN');
+    expect(p.kv.category).toBe('android.intent.category.LAUNCHER');
+    const fb = p.kv['S.browser_fallback_url'];
+    expect(fb).not.toMatch(/[;#&=?:/ ]/);
+    expect(decodeURIComponent(fb)).toBe(`https://play.google.com/store/apps/details?id=${L.CDG_PKG}`);
+    expect(cdg).not.toMatch(/Tan|308433|1\.32|1\.33/);
   });
 
   test('4c iOS / desktop targets', async () => {

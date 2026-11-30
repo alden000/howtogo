@@ -2646,3 +2646,30 @@ Outside calls: one web search about Grab's passenger deep link, with generic ter
   - 还没设好你的家;
   - coordinates as the "here" headline.
 - On a phone: open /lab/taxi in Android Chrome with Grab installed and tap 1–5. Note which one opens Grab, and whether the drop-off is filled in.
+
+## 2026-11-30 — Developer: 2.0.4-rc.3 (Grab on Android = the booking intent the owner's phone opened), web only
+
+**Owner result (/lab/taxi, Android Chrome, Grab installed).**
+- Variants 1, 2 and 3 (booking intent, booking intent with pick-up, plain `grab://open?screenType=BOOKING…`) open Grab.
+- Variants 4 (scheme-only intent) and 5 (launcher intent) open the Play Store.
+
+**The choice (Director).** Variant 1, `booking-intent`: Grab picks up at its own GPS, drop-off = the trip destination.
+- `GRAB_ANDROID_VARIANT = 'booking-intent'` in `taxiLinks.ts` (the one-line switch).
+- New variant 6, `booking-intent-nodest`: `intent://open?screenType=BOOKING#Intent;scheme=grab;package=com.grabtaxi.passenger;end`.
+  Used when there is no destination (help sheet with no trip); before, the booking variants fell back to the launcher, which the phone sends to the Play Store.
+- With no destination, `booking-scheme` gives `grab://open?screenType=BOOKING`.
+- No Play Store fallback on any Grab link (CDG Zig keeps its launcher intent with the Play Store fallback; unchanged).
+- /lab/taxi shows 6 buttons; 6 = 打开 Grab 叫车页（不填目的地） / Open the Grab booking screen (no destination). "Book with Grab uses now" reads 1.
+- Version 2.0.4-rc.3.
+
+**Tests.**
+- Unit `night-taxi-204.test.ts`: Android Grab with a destination = the variant-1 intent (drop-off only, no pick-up, probed); without one = the nodest intent; no Play Store fallback on any Grab link (every variant, with and without a destination, every OS); the six variants exactly.
+- Unit `driver-card-204.test.ts`: /lab/taxi has six links, 6 = the nodest intent, none with a fallback.
+- Dev-e2e `driver-modes-204.spec.ts`: 6 lab links, link 6 href, current variant 1.
+- QA v20 `night-taxi-204.spec.ts` (updated for QA): 4a = Grab booking intent, no fallback, nodest form, CDG launcher with encoded Play fallback; 4b = the night Grab button navigates to a booking intent to the trip destination (no fallback, no pick-up, no Home data).
+
+**Results.**
+- Typecheck 0. Unit: web 502/502, worker 332/332, scripts 13/13.
+- Docker dev-e2e (driver-modes-204, night-taxi-204, c20-screens, night-203; under the lock): 59/59.
+- v20 night-taxi-204 + night-203 on qa/.out/dist: 13/13.
+- Lock released. No servers or containers of mine left.

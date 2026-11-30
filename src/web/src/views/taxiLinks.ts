@@ -2,9 +2,10 @@
  * 2.0.4 taxi hand-off links (pure; see dev-log 2026-11-30 "Grab and CDG Zig links").
  * - Android: an `intent:` URL naming the package, with `S.browser_fallback_url` = the Play Store page, so a phone
  *   without the app lands on its store page instead of an error.
- * - Grab: one builder (`grabAndroidHref`) for five variants; production uses `GRAB_ANDROID_VARIANT` (rc.2: the rc.1
- *   launcher intent WITHOUT the Play Store fallback; on the owner's phone rc.1 fell back to the Play Store although
- *   Grab is installed). The owner tries all five on the hidden /lab/taxi page; the winner is a one-line switch.
+ * - Grab: one builder (`grabAndroidHref`) for six variants; production uses `GRAB_ANDROID_VARIANT`. rc.3: the owner's
+ *   phone opened Grab with 1, 2 and 3 (4 and 5 went to the Play Store); the Director picked 1 'booking-intent'
+ *   (Grab picks up at its own GPS, drop-off = trip destination). No destination -> 6 'booking-intent-nodest'.
+ *   No Play Store fallback on any Grab link.
  *   Grab publishes no passenger deep link; the booking-screen form is community-reported only.
  * - CDG Zig (Android package `com.codigo.comfort`, checked on the public Play Store listing "CDG Zig – Taxis & Cars"):
  *   a launcher intent, fallback its Play Store page. iOS: its App Store page (it offers Open when installed).
@@ -58,12 +59,13 @@ export const grabBookingIntent = (to: TaxiDest, from: (LatLng & { address?: stri
  *  3 booking-scheme         grab://open?screenType=BOOKING&dropOff… (plain scheme href)
  *  4 scheme-intent          intent://#Intent;scheme=grab;package=…;end (scheme only, no screen)
  *  5 launcher               intent:#Intent;action=MAIN;category=LAUNCHER;package=…;end (rc.1 minus the fallback)
+ *  6 booking-intent-nodest  intent://open?screenType=BOOKING#Intent;scheme=grab;package=…;end (rc.3, no destination)
  */
-export const GRAB_VARIANTS = ['booking-intent', 'booking-intent-pickup', 'booking-scheme', 'scheme-intent', 'launcher'] as const;
+export const GRAB_VARIANTS = ['booking-intent', 'booking-intent-pickup', 'booking-scheme', 'scheme-intent', 'launcher', 'booking-intent-nodest'] as const;
 export type GrabVariant = (typeof GRAB_VARIANTS)[number];
 
 /** THE switch: which variant "Book with Grab" uses on Android. Set it to the one that opened Grab on the owner's phone. */
-export const GRAB_ANDROID_VARIANT: GrabVariant = 'launcher';
+export const GRAB_ANDROID_VARIANT: GrabVariant = 'booking-intent'; // owner 2026-11-30: 1, 2, 3 open Grab; 4, 5 open the Play Store
 
 /** One builder for every Android Grab link (production and /lab/taxi). Variants 1–3 need a destination. */
 export function grabAndroidHref(v: GrabVariant, to: TaxiDest | null = null, from: (LatLng & { address?: string }) | null = null): string {
@@ -72,6 +74,10 @@ export function grabAndroidHref(v: GrabVariant, to: TaxiDest | null = null, from
     if (v === 'booking-intent-pickup') return grabBookingIntent(to, from);
     if (v === 'booking-scheme') return grabBookingUri(to);
   }
+  // No destination (help sheet with no trip), or variant 6: Grab's booking screen with nothing filled in.
+  if (v === 'booking-intent-nodest' || (!to && (v === 'booking-intent' || v === 'booking-intent-pickup')))
+    return `intent://open?screenType=BOOKING#Intent;scheme=grab;package=${GRAB_PKG};end`;
+  if (!to && v === 'booking-scheme') return 'grab://open?screenType=BOOKING';
   if (v === 'scheme-intent') return `intent://#Intent;scheme=grab;package=${GRAB_PKG};end`;
   return `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${GRAB_PKG};end`;
 }

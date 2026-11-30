@@ -6,7 +6,7 @@
  * - Here: 我在这里 · I am here + the address; else the nearest bus stop (近巴士站); else 找不到地址 with small
  *   coordinates; 正在找地址… while looking.
  * - The switch row always names the other modes of the card shown.
- * Plus the hidden /lab/taxi page (5 Grab links, noindex). Fixture data only (fictional Home).
+ * Plus the hidden /lab/taxi page (6 Grab links, noindex). Fixture data only (fictional Home).
  * Re-record (Developer only): qa/scripts/dev-e2e-docker.sh e2e/driver-modes-204.spec.ts --update-snapshots
  */
 import { expect, test, type Page, type Route } from '@playwright/test';
@@ -155,10 +155,10 @@ test.describe('H10 modes (2.0.4-rc.2)', () => {
 });
 
 test.describe('/lab/taxi (hidden Grab link test page)', () => {
-  test('5 numbered real links, each URL shown under its button; noindex; not linked from the app', async ({ page }) => {
+  test('6 numbered real links, each URL shown under its button; noindex; not linked from the app', async ({ page }) => {
     await boot(page, '/lab/taxi');
     await expect(tid(page, 'lab-taxi')).toBeVisible();
-    for (let n = 1; n <= 5; n++) {
+    for (let n = 1; n <= 6; n++) {
       const a = tid(page, `lab-grab-${n}`);
       await expect(a).toHaveJSProperty('tagName', 'A');
       const href = await a.getAttribute('href');
@@ -170,6 +170,8 @@ test.describe('/lab/taxi (hidden Grab link test page)', () => {
       'intent://open?screenType=BOOKING&dropOffLatitude=1.321400&dropOffLongitude=103.845900&dropOffAddress=Tan+Tock+Seng+Hospital#Intent;scheme=grab;package=com.grabtaxi.passenger;end',
     );
     expect(await tid(page, 'lab-grab-3').getAttribute('href')).toMatch(/^grab:\/\/open\?screenType=BOOKING&/);
+    expect(await tid(page, 'lab-grab-6').getAttribute('href')).toBe('intent://open?screenType=BOOKING#Intent;scheme=grab;package=com.grabtaxi.passenger;end');
+    await expect(tid(page, 'lab-current')).toContainText('1'); // rc.3: Book with Grab uses variant 1
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
     await page.goto('/settings');
     await expect(page.locator('a[href*="/lab"]')).toHaveCount(0);
