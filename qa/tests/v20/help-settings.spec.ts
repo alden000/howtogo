@@ -58,7 +58,7 @@ test.describe('M7 §G Help', () => {
         await tid(page, 'help-driver').click();
         await need(page, 'driver-card');
         await aboveFold(page, 'driver-postal');
-        await expect(tid(page, 'driver-card')).toContainText(/请载我到 · Please take me to/);
+        await expect(tid(page, 'driver-card')).toContainText(/请载我回家 · Please take me home/); // 2.0.4-rc.2 strict modes: no trip → the Home card
         await minHeight(page, 'driver-close', 64);
         const fs = await tid(page, 'driver-postal').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
         if (w === 390) {

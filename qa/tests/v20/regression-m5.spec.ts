@@ -62,6 +62,9 @@ test('reg M5 expired API cache entries are never served offline and are deleted;
     await put('/api/search?q=fresh', 60_000);
     await put('/api/route?a=old', 11 * 60_000);
   });
+  // QA (2.0.5): h20's api20 stubs /api at context level since QA-100, and a context route answers the SW's own
+  // fetch even offline, so an expired entry looked "served". Drop the stub: only the SW cache may answer now.
+  await context.unroute('**/api/**');
   await context.setOffline(true);
   const got = await page.evaluate(async () => {
     const f = async (u: string) => {

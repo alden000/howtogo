@@ -1,7 +1,7 @@
 // Static check of the built manifest + service worker against the M1 allow-list.
 import { fileURLToPath } from 'node:url';
 import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname, sep } from 'node:path';
 const dist = process.argv[2] ?? fileURLToPath(new URL('../.out/dist', import.meta.url));
 const fails = [], warns = [];
 const m = JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8'));
@@ -43,11 +43,22 @@ for (const mm of sw.matchAll(/addEventListener\(\s*["'`](\w+)["'`]/g)) if (!OK_E
 for (const api of ['sync', 'periodicSync', 'pushManager', 'showNotification', 'backgroundFetch', 'onpush', 'onsync'])
   if (new RegExp(`\\b${api}\\b`).test(sw)) fails.push(`SW uses ${api} (not allow-listed)`);
 // App bundle: permission-bearing APIs used by the app (informational allow-list).
-const appApis = { geolocation: 'M1', speechSynthesis: 'M2 guide', SpeechRecognition: 'H2 mic', wakeLock: 'M2 guide', vibrate: 'M2 guide', Notification: 'M2 guide', 'navigator.share': 'Report/Share', 'pushManager': 'NOT ALLOWED', 'periodicSync': 'NOT ALLOWED', 'bluetooth': 'NOT ALLOWED', 'getUserMedia': 'NOT ALLOWED (mic via SpeechRecognition only)' };
+const appApis = { geolocation: 'M1', speechSynthesis: 'M2 guide', SpeechRecognition: 'H2 mic', wakeLock: 'M2 guide', vibrate: 'M2 guide', Notification: 'M2 guide', 'navigator.share': 'Report/Share', 'pushManager': 'NOT ALLOWED', 'periodicSync': 'NOT ALLOWED', 'bluetooth': 'NOT ALLOWED', 'getUserMedia': '2.0.5 opt-in voice (platform/cloudVoice.ts, ?voice=whisper; QA-103)' };
 const { readdirSync } = await import('node:fs');
 const js = readdirSync(join(dist, 'assets')).filter((f) => f.endsWith('.js') && !/maplibre/i.test(f)).map((f) => readFileSync(join(dist, 'assets', f), 'utf8')).join('\n');
 const used = Object.entries(appApis).filter(([k]) => js.includes(k));
 for (const [k, why] of used) if (why.startsWith('NOT')) fails.push(`app bundle uses ${k}`);
+// QA-103 (2.0.5): getUserMedia is allowed only in src/web/src/platform/cloudVoice.ts (the opt-in recorder).
+{
+  const { readdirSync: rd, statSync } = await import('node:fs');
+  const src = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'web', 'src');
+  const walk = (d) => rd(d).flatMap((f) => { const q = join(d, f); return statSync(q).isDirectory() ? walk(q) : [q]; });
+  const files = walk(src).map((f) => f.split(sep).join('/')).filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.tsx?$/.test(f));
+  if (!files.length) fails.push('getUserMedia check: no source files found');
+  for (const f of files)
+    if (!f.endsWith('/platform/cloudVoice.ts') && /\bgetUserMedia\b/.test(readFileSync(f, 'utf8'))) fails.push('getUserMedia outside platform/cloudVoice.ts: ' + f);
+  if (process.env.QA_DEBUG) console.log('getUserMedia check:', files.length, 'files');
+}
 console.log(`static-pwa: precache ${list.length} files; app APIs: ${used.map(([k]) => k).join(', ') || 'none'}`);
 for (const w of warns) console.log('  warn: ' + w);
 if (fails.length) { console.log(`static-pwa FAIL (${fails.length})`); for (const f of fails) console.log('  ' + f); process.exit(1); }
