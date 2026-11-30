@@ -125,12 +125,23 @@ export interface SpeechAlternative {
 export interface Heard {
   text: string;
   alternatives: SpeechAlternative[];
+  /** 2.0.5 cloud voice: the whole sentence as said (shown small: 你说：…); `text` is then the place query. */
+  said?: string;
 }
 
 /** 1.1 (6g.4): the words so far, while listening, when the engine gives them. */
 export interface ListenOptions {
   onPartial?: (text: string) => void;
+  /** 2.0.5 cloud voice: microphone level 0..1 while recording (~15 a second), for the live meter. */
+  onLevel?: (level: number) => void;
+  /**
+   * 2.0.5 cloud voice: `speaking` = speech heard (the recorder now ends by itself), `thinking` = the clip is being
+   * turned into text, `again` = the server could not help, the browser's own recognizer listens instead.
+   */
+  onStage?: (stage: VoiceStage) => void;
 }
+
+export type VoiceStage = 'speaking' | 'thinking' | 'again';
 
 /** Speech-to-text for the search mic (H2). Absent when the platform cannot do it (the mic is hidden). */
 export interface RecognitionApi {

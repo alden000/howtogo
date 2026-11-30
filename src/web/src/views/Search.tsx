@@ -64,7 +64,7 @@ export function Search() {
     if (!confirm || !cand) return;
     titleRef.current?.focus();
     const name = cand.zh && lang === 'zh' ? cand.zh : cand.en;
-    const heard = v.heard ? a('heard_sr', { text: v.heard }) + (lang === 'zh' ? '。' : '. ') : '';
+    const heard = v.heard ? a('heard_sr', { text: v.said || v.heard }) + (lang === 'zh' ? '。' : '. ') : '';
     announce(`${heard}${a('sr_confirm', { name })}${v.total - position > 0 ? (lang === 'zh' ? '' : ' ') + a('sr_more', { n: v.total - position }) : ''}`);
   }, [confirm, cand?.index, cand?.en]);
   useEffect(() => {
@@ -131,21 +131,31 @@ export function Search() {
         <TopBar lang={lang} onBack={s.back} />
         {listening ? (
           <main class="scroll a-listen" data-testid="search-listening" data-reduced={reduced() ? '1' : undefined}>
-            <span class="a-ring" aria-hidden="true">
-              <Icon name="mic" />
+            <span class={v.voiceStage === 'think' ? 'a-ring think' : 'a-ring'} aria-hidden="true">
+              <Icon name={v.voiceStage === 'think' ? 'search' : 'mic'} />
             </span>
-            {reduced() && <p class="a-static">{a('listening_static')}</p>}
-            <h1 class="a-title">{a('listening')}</h1>
-            <p class="a-sub">{a('listen_sub')}</p>
+            {reduced() && v.voiceStage === 'listen' && <p class="a-static">{a('listening_static')}</p>}
+            {/* 2.0.5: the recorded-clip path (meter) says 正在听… / 正在想… / 请再说一次; Web Speech keeps 我在听… */}
+            <h1 class="a-title" data-testid="voice-stage" data-stage={v.meter ? 'listen' : v.voiceStage === 'listen' ? 'web' : v.voiceStage}>
+              {a(v.voiceStage === 'think' ? 'v_think' : v.voiceStage === 'again' ? 'v_again' : v.meter ? 'v_listen' : 'listening')}
+            </h1>
+            <p class="a-sub">{a(v.voiceStage === 'think' ? 'v_think_sub' : v.voiceStage === 'again' ? 'v_again_sub' : v.meter ? 'v_listen_sub' : 'listen_sub')}</p>
+            {v.meter && v.voiceStage === 'listen' && (
+              <span class="a-meter" data-testid="voice-meter" aria-hidden="true">
+                <span style={{ transform: `scaleX(${Math.max(0.04, Math.min(1, v.level)).toFixed(2)})` }} />
+              </span>
+            )}
             {v.partial && (
               <p class="a-partial kp" data-testid="search-partial">
                 “{v.partial}”
               </p>
             )}
             <span class="spacer" />
-            <button type="button" ref={stopRef} class="bt sec" data-testid="search-stop" onClick={s.stopListening}>
-              {a('stop')}
-            </button>
+            {v.voiceStage !== 'think' && (
+              <button type="button" ref={stopRef} class="bt sec" data-testid="search-stop" onClick={s.stopListening}>
+                {a('stop')}
+              </button>
+            )}
             <button type="button" class="bt quiet" data-testid="search-type-instead" onClick={typeNow}>
               {a('type_instead')}
             </button>
@@ -175,7 +185,7 @@ export function Search() {
     const heard = v.heard && (
       <div class="a-heard" data-testid="search-heard">
         <Icon name="mic" />
-        <span class="t kp">{a('heard', { text: v.heard })}</span>
+        <span class="t kp">{a('heard', { text: v.said || v.heard })}</span>
         <button type="button" class="bt quiet inline a-change" data-testid="search-change" onClick={typeNow}>
           {a('change')}
         </button>

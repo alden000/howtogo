@@ -68,6 +68,8 @@ async function boot(page: Page, o: Boot = {}) {
         for (const [k, v] of Object.entries(s)) localStorage.setItem('howtogo.' + k, v);
       }
       const w = window as unknown as Record<string, unknown>;
+      // 2.0.5: no MediaRecorder → the Web Speech path these tests script (the recorded-clip path: e2e/voice-205.spec.ts).
+      Object.defineProperty(window, 'MediaRecorder', { configurable: true, value: undefined });
       if (!stt) {
         Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: undefined });
         Object.defineProperty(window, 'webkitSpeechRecognition', { configurable: true, value: undefined });

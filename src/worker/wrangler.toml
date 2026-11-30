@@ -46,6 +46,14 @@ FIXTURE_MODE = "1"
 # 1.1 smart search: max Claude query rewrites per Singapore day (cost guard; "0" = AI off). Needs the
 # ANTHROPIC_API_KEY secret; fixture mode never calls Claude.
 AI_DAILY_CAP = "300"
+# 2.0.5 voice: max /api/voice clips (Whisper runs) per Singapore day; "0" = voice answers 429 (the app falls back
+# to the browser's own speech recognition). Uses the AI binding below; fixture mode answers a canned transcript.
+VOICE_DAILY_CAP = "500"
+
+# 2.0.5 voice: Workers AI (Whisper, @cf/openai/whisper-large-v3-turbo) on the owner's account. No secret: the
+# binding is the account itself. Always remote (also under `wrangler dev`, which then needs `wrangler login`).
+[ai]
+binding = "AI"
 
 [[kv_namespaces]]
 binding = "TOKEN_KV"
@@ -113,6 +121,11 @@ CANONICAL_ORIGIN = "https://howtogo.wwweeeiii.com"
 SHARE_TTL_HOURS = "4"
 FIXTURE_MODE = "0"
 AI_DAILY_CAP = "300"
+VOICE_DAILY_CAP = "500"
+
+# 2.0.5 voice (same note as the top level). Bindings are not inherited by environments.
+[env.production.ai]
+binding = "AI"
 
 [[env.production.kv_namespaces]]
 binding = "TOKEN_KV"

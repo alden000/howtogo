@@ -196,4 +196,13 @@ export interface Api {
   /** Caregiver setup box: ciphertext only (API.md). */
   setupCreate(ct: string): Promise<SetupCreated>;
   setupGet(code: string): Promise<{ ct: string; expiresAt: string }>;
+  /** 2.0.5 multilingual voice: POST the recorded clip to `/api/voice` (Whisper + Claude). Absent in mock mode. */
+  voice?(audio: Blob, signal?: AbortSignal): Promise<VoiceAnswer>;
+}
+
+/** 2.0.5 `/api/voice` answer: what was said (Simplified), Whisper's language, and the place search texts (best first). */
+export interface VoiceAnswer {
+  said: string;
+  lang: string;
+  queries: string[];
 }

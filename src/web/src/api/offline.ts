@@ -47,5 +47,6 @@ export function offlineAware(api: Api, isOnline: () => boolean = () => online.va
     shareGet: guard(api.shareGet),
     shareDelete: guard(api.shareDelete),
     shareLive: api.shareLive,
+    ...(api.voice ? { voice: guard(api.voice) } : {}),
   };
 }

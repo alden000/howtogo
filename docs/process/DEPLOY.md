@@ -62,6 +62,23 @@ OneMap token uses a few writes too). Raise it only on a paid plan.
 To turn the AI off quickly: `npx.cmd wrangler secret delete ANTHROPIC_API_KEY --env production`, or set
 `AI_DAILY_CAP = "0"` and redeploy.
 
+### 2b. Voice search (2.0.5): Workers AI binding, no new secret
+`POST /api/voice` runs Whisper (`@cf/openai/whisper-large-v3-turbo`) on **Workers AI** through the `[ai] binding = "AI"`
+in `wrangler.toml` (top level = preview, and `[env.production.ai]`). Nothing to create or paste: the binding is the
+owner's Cloudflare account itself, billed per audio minute (about US$0.0005/min; Workers AI includes a free daily
+allowance). Then Claude (the same `ANTHROPIC_API_KEY`, `AI_DAILY_CAP` and KV cache as smart search) picks the place
+out of the words; without the key the transcript itself is searched.
+- Guards: per-IP 10 clips/min; `VOICE_DAILY_CAP` (`[vars]`, `"500"` in both environments, `"0"` = voice answers 429
+  and the app uses the phone's own recognizer) counts clips per Singapore day in KV (1 KV write per clip, plus the
+  Claude cache/cap writes when the key is set: keep `AI_DAILY_CAP + VOICE_DAILY_CAP` in mind on the Free plan's 1,000
+  KV writes/day).
+- The preview Worker has `FIXTURE_MODE = "1"`, so its `/api/voice` answers a canned sample (no Whisper); `/api/health`
+  shows `"voice":"fixture"`. Production shows `"voice":"on"`.
+- `wrangler dev` (local) reaches the real Workers AI through wrangler's remote binding proxy (needs `wrangler login`;
+  it may bill). The worker tests never do (`remoteBindings: false` in `vitest.config.ts`).
+- Audio is never stored or logged; transcripts are not logged either. To turn voice off quickly: set
+  `VOICE_DAILY_CAP = "0"` and redeploy (the app falls back to the browser's Web Speech).
+
 > **Set the secrets BEFORE the first `npm run deploy:prod`.** The production Worker deployed on 2026-11-18 came from
 > the old single-Worker config (`FIXTURE_MODE="1"`). The new production config is live-only. If the secrets are
 > missing, every route search answers 503 until they are set. That is correct behaviour (no fake data), but it

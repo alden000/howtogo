@@ -6,6 +6,9 @@ declare const process: { env: Record<string, string | undefined> };
 export default defineConfig({
   plugins: [
     cloudflareTest({
+      // 2.0.5: the [ai] binding (Whisper) is always remote; tests never open a remote session (hermetic, no login):
+      // the voice tests pass their own fake `AI`.
+      remoteBindings: false,
       // The embedded-assets variant of wrangler.toml (no [assets]: the embedded build is served by src/static.ts),
       // top level = the preview Worker's bindings.
       wrangler: { configPath: "./wrangler.embed.toml" },

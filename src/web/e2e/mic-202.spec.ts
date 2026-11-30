@@ -17,6 +17,8 @@ async function boot(page: Page, o: { refuse?: boolean; permission?: 'denied' | '
   await page.route('**/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results: [], lines: [], stations: [] }) }));
   await page.addInitScript((o) => {
     const w = window as unknown as Record<string, unknown>;
+    // 2.0.5: no MediaRecorder → the Web Speech path these tests script (the recorded-clip path: e2e/voice-205.spec.ts).
+    Object.defineProperty(window, 'MediaRecorder', { configurable: true, value: undefined });
     w.__starts = 0;
     class FakeSR {
       lang = '';

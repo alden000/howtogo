@@ -2,6 +2,7 @@ import type { Env } from "./env";
 import { handleAlerts, handleBusArrival, handleLifts, handleRevGeocode, handleRoute, handleSearch } from "./api";
 import { fixtureMode } from "./fixtures";
 import { aiEnabled } from "./ai";
+import { handleVoice } from "./voice";
 import { ANDROID_PATH, handleAndroid } from "./android";
 import { HttpError, UpstreamError, errorResponse, finalize, json, originAllowed, preflight } from "./http";
 import { checkRateLimit } from "./ratelimit";
@@ -37,6 +38,8 @@ export function health(env: Env) {
     lta: ltaSource(env),
     // 1.1: Claude rewrite layer (key set, cap > 0, not fixture mode). Never the key itself.
     ai: !fx && aiEnabled(env) ? "on" : "off",
+    // 2.0.5: Whisper voice ("fixture" = canned answer: fixture mode or no AI binding).
+    voice: fx || !env.AI ? "fixture" : "on",
     version: APP_VERSION,
   };
 }
@@ -58,6 +61,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const share = /^\/api\/share\/([^/]+)(?:\/([^/]+))?$/.exec(path);
   if (share) return handleShareById(request, env, share[1]!, share[2]);
   if (path === "/api/telemetry") return handleTelemetry(request, env);
+  // 2.0.5: multilingual voice (own per-IP limit and daily cap, src/voice.ts).
+  if (path === "/api/voice") return handleVoice(request, env, ctx);
   if (path === "/api/stats") return handleStats(request, url, env);
   if (path === "/api/setup") {
     if (method === "POST") return handleCreateSetup(request, env);

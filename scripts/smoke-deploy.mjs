@@ -7,7 +7,8 @@
 //   hashed assets     every /assets/* referenced by index.html: 200 + `public, max-age=31536000, immutable`
 //   /sw.js            200 JavaScript, no-cache, precache list injected
 //   manifest          200, valid JSON, name/start_url/scope/display, 192 + 512 icons reachable, no-cache
-//   /api/health       {ai, ok, fixtureMode, onemap, lta, stops, version}; version matches; no-store; stops = 2.0.1 shape
+//   /api/health       {ai, ok, fixtureMode, onemap, lta, stops, version, voice}; version matches; no-store; stops = 2.0.1 shape
+//   /api/voice        2.0.5: POST a 0.5 s silent WAV → 200 {said, lang, queries} or a clean 4xx (never 5xx)
 //   /api/stops        bad codes → 400 invalid_codes; live only: the shape for two fixed stops (SKIP in fixture mode)
 //                     (--expect-live: fixtureMode must be false and onemap "ok" — production)
 //   /t/<random>       200 family page with noindex + no-referrer (the page itself shows "not found");
@@ -47,6 +48,25 @@ const check = (name, ok, note = "") => {
   results.push({ name, ok: !!ok, note });
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${note ? ` — ${note}` : ""}`);
 };
+/** A mono 16-bit 8 kHz WAV of `s` seconds of silence (synthetic; no recording involved). */
+function silentWav(s) {
+  const n = Math.round(8000 * s) * 2;
+  const b = Buffer.alloc(44 + n);
+  b.write("RIFF", 0);
+  b.writeUInt32LE(36 + n, 4);
+  b.write("WAVEfmt ", 8);
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20);
+  b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(8000, 24);
+  b.writeUInt32LE(16000, 28);
+  b.writeUInt16LE(2, 32);
+  b.writeUInt16LE(16, 34);
+  b.write("data", 36);
+  b.writeUInt32LE(n, 40);
+  return b;
+}
+
 async function get(path, init = {}) {
   try {
     return await fetch(base + path, { redirect: "manual", ...init, headers: { "User-Agent": UA, ...(init.headers ?? {}) } });
@@ -136,7 +156,7 @@ const keys = Object.keys(health).sort().join(",");
 // 1.1: + ai on|off. 2.0 (AC 80) / 2.0.1: + stops = {source: proxy|fixture|none, age (s)|null, asOf, sourceLastUpdated, count, building}.
 // QA-95: the fixture index is accepted only in fixture mode (preview), never with --expect-live (scripts/smoke-stops.mjs).
 const stopsShapeOk = stopsOk(health.stops, { fixtureMode: health.fixtureMode === true, expectLive: flag("--expect-live") });
-check("/api/health shape {ai, fixtureMode, lta, ok, onemap, stops, version}", hr.status === 200 && keys === "ai,fixtureMode,lta,ok,onemap,stops,version" && (health.ai === "on" || health.ai === "off") && stopsShapeOk, `status ${hr.status}, keys ${keys || "-"}, stops ${stopsInfo(health.stops)}`);
+check("/api/health shape {ai, fixtureMode, lta, ok, onemap, stops, version, voice}", hr.status === 200 && keys === "ai,fixtureMode,lta,ok,onemap,stops,version,voice" && (health.ai === "on" || health.ai === "off") && (health.voice === "on" || health.voice === "fixture") && stopsShapeOk, `status ${hr.status}, keys ${keys || "-"}, stops ${stopsInfo(health.stops)}`);
 check(`/api/health version = ${expected}`, health.version === expected, `got ${health.version ?? "-"}`);
 check("/api/health no-store", /no-store/.test(cc(hr)), cc(hr));
 check("/api/health exposes no token expiry", !/expir|token/i.test(JSON.stringify(health)));
@@ -162,6 +182,17 @@ if (health.fixtureMode !== false) {
   const shape = sr.status === 200 && Array.isArray(sb.stops) && sb.stops.every(card) && (sb.asOf === null ? sb.stops.length === 0 : typeof sb.asOf === "string");
   check(`/api/stops?codes=${STOP_CODES.join(",")} shape {asOf, stops[{code, name, road?, services?}]}`, shape, `status ${sr.status}, ${Array.isArray(sb.stops) ? sb.stops.length : "-"} stops${sb.asOf === null ? ", no index yet" : ""}`);
 }
+
+// 6b. 2.0.5 voice: a tiny silent clip (no speech, so Whisper hears nothing and Claude is never asked). One clip of
+// the daily VOICE_DAILY_CAP. 200 with the answer shape, or a clean 4xx (429 rate limit / cap) — never a 5xx.
+const vr = await get("/api/voice", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: silentWav(0.5) });
+let vb = {};
+try {
+  vb = await vr.json();
+} catch {}
+const voiceShape = vr.status === 200 && typeof vb.said === "string" && typeof vb.lang === "string" && Array.isArray(vb.queries);
+const voiceClean4xx = vr.status >= 400 && vr.status < 500 && typeof vb?.error?.code === "string";
+check("/api/voice silent clip → 200 {said, lang, queries} or a clean 4xx, never 5xx", voiceShape || voiceClean4xx, `status ${vr.status}${vb?.error?.code ? " " + vb.error.code : ""}`);
 
 // 7. family page and share API
 const id = rand(12);

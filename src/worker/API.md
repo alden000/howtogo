@@ -28,6 +28,17 @@ All responses are JSON (`application/json; charset=utf-8`) unless noted.
 
 **2.0 (AC 80), 2.0.1:** `/api/health` also carries `"stops": {"source":"proxy","age":3600,"asOf":"<ISO>","sourceLastUpdated":"<ISO>","count":5100,"building":false}`: `source` = `proxy` (the `LTA_PROXY` binding), `fixture` (fixture mode, the synthetic index) or `none` (no binding); `age` = seconds since this Worker built the index (`null` with `asOf`/`sourceLastUpdated` `null` and `count` 0 before the first build); `sourceLastUpdated` = the proxy's `lastUpdated` it was built from; `building` = a build is in progress. Reading health never starts a build. No key material.
 
+**2.0.5:** `"voice":"on"|"fixture"`: `on` = the Workers AI binding is there and fixture mode is off (`POST /api/voice` runs Whisper); `fixture` = the canned answer (fixture mode, or no `AI` binding).
+
+## POST /api/voice   (2.0.5, multilingual voice search)
+Body: the recorded clip (`Content-Type: audio/*`, e.g. `audio/webm;codecs=opus` or `audio/mp4` from MediaRecorder; `audio/wav` works too), ≤ 512 KB (~15 s).
+`200 {"said":"我要去 Toa Payoh 巴刹","lang":"zh","queries":["Toa Payoh market","Toa Payoh"]}`, `Cache-Control: no-store`.
+- Whisper (`@cf/openai/whisper-large-v3-turbo`, Workers AI, **no language forced**, `vad_filter`) → Traditional → Simplified (`src/t2s.ts`) → Whisper's subtitle-credit hallucinations dropped → Claude (`aiVoice`: the place(s) the person wants, 1–3 `queries`, and a tidied `said`; KV cache keyed on the hashed normalised transcript, 30 days; the smart-search per-client limit and `AI_DAILY_CAP`).
+- Claude off, over its cap or failing → still 200 with `queries: [said]`. Nothing heard → `{"said":"","lang":"…","queries":[]}`.
+- Errors: `413 too_large` (declared or streamed size), `415 unsupported_type`, `400 too_short` (< 200 bytes), `405`, `429 rate_limited` (10 clips/min per IP, `Retry-After`), `429 voice_cap` (`VOICE_DAILY_CAP` clips per Singapore day, default 500), `502 voice_failed` / `504 voice_timeout` (Whisper, 10 s). The app falls back to the browser's Web Speech on 429/5xx/offline.
+- Fixture mode or no `AI` binding: the canned `{"said":"我要去 Toa Payoh 巴刹","lang":"zh","queries":["Toa Payoh"]}` (no Whisper, no Claude, no cap).
+- Privacy: the audio is only in memory for the Whisper call, never stored or logged; the transcript is never logged (log lines: `voice <reason>`).
+
 ## GET /api/search?q=[&alt=…&alt=…][&step=1]
 OneMap elastic search (token sent when available). `q` 1–100 chars. Each OneMap lookup is cached 24 h per lower-cased, whitespace-collapsed term (`Cache-Control: private, max-age=86400`; `X-Cache` = the lookup for `q` itself).
 ```json
@@ -235,6 +246,7 @@ With `FIXTURE_MODE=1` (`npm run dev:fixtures -w @howtogo/worker`, i.e. `wrangler
 - `/api/search`: the 9 fixture places, matched on name, address, postal code or Chinese alias (e.g. `陈笃生`, `樟宜`).
 - `/api/revgeocode`: `200 {"name":"","address":"","postal":"","sample":true}` for any valid point (QA-59 ruling: sample mode never names a real position; the app shows "我的位置 / My location" and a sample-mode note). The coordinates are not used.
 - `/api/bus-arrival`: the BusArrival v3 fixture for any stop, times moved so buses arrive in the next minutes.
+- `/api/voice` (2.0.5): the canned `{"said":"我要去 Toa Payoh 巴刹","lang":"zh","queries":["Toa Payoh"]}` for any audio clip (size/type/rate rules still apply).
 - `/api/alerts`: `normal`. `/api/lifts`: SYNTHETIC outages at Bishan NS17 (Exit A), Buona Vista CC22 and Serangoon NE12.
 - **Scenarios (M3 AC 39):** add `?fixture=<name>` (ignored outside fixture mode; unknown name → `400 invalid_fixture`):
   `/api/bus-arrival`: `live` (default; includes `monitored:false` and an `LSD` bus) · `empty` (every service, no times) · `not_configured` (503).
@@ -243,4 +255,4 @@ With `FIXTURE_MODE=1` (`npm run dev:fixtures -w @howtogo/worker`, i.e. `wrangler
 Never set `FIXTURE_MODE` in the production `wrangler.toml`. Without it and without credentials, route/revgeocode answer `503 not_configured`.
 
 ## Privacy
-No coordinates, tokens, credentials, IPs, share ids, setup codes, ciphertext, phone numbers or names are logged. Logs carry only an event name, the upstream path and the status (checked by `test/logs.test.ts`, M1 AC 18 and M4 AC 49). Share state lives only in its Durable Object and is deleted at end or expiry; the setup ciphertext lives only in its SetupBox and is deleted on first read or at 24 h.
+No coordinates, tokens, credentials, IPs, share ids, setup codes, ciphertext, phone numbers or names are logged. Logs carry only an event name, the upstream path and the status (checked by `test/logs.test.ts`, M1 AC 18 and M4 AC 49). Voice clips (2.0.5) are held in memory for one Whisper call and never stored or logged; transcripts are not logged. Share state lives only in its Durable Object and is deleted at end or expiry; the setup ciphertext lives only in its SetupBox and is deleted on first read or at 24 h.

@@ -6,7 +6,7 @@
 import type { LatLng } from '@howtogo/shared';
 import { log } from '../log';
 import { ApiError } from './errors';
-import type { Api, LiveConnection, LiveEvent, RouteParams, SearchResult, SearchResults, ShareState } from './types';
+import type { Api, LiveConnection, LiveEvent, RouteParams, SearchResult, SearchResults, ShareState, VoiceAnswer } from './types';
 
 /** 1.2 search cache-key version (`&v=`): bump when the Worker's search answer changes shape, casing or order. */
 /** 1.2.1: v3 so a 1.2.0 answer cached for 24 h does not hide the new dialect aliases (坡底, 四马路 …). */
@@ -181,6 +181,19 @@ export function createHttpApi(opts: HttpApiOptions): Api {
     },
     shareLive(id, onEvent) {
       return connectLive(id, onEvent);
+    },
+    async voice(audio, signal) {
+      // 2.0.5: Whisper + Claude can take a few seconds; the clip itself is never stored (privacy page).
+      const r = await request<Partial<VoiceAnswer>>('voice', '/api/voice', {
+        method: 'POST',
+        headers: { 'Content-Type': audio.type || 'audio/webm' },
+        body: audio,
+        timeout: 20_000,
+        signal: signal ?? null,
+      });
+      const said = typeof r?.said === 'string' ? r.said.trim() : '';
+      const queries = Array.isArray(r?.queries) ? r.queries.filter((q): q is string => typeof q === 'string' && !!q.trim()).map((q) => q.trim()) : [];
+      return { said, lang: typeof r?.lang === 'string' ? r.lang : '', queries: queries.length || !said ? queries : [said] };
     },
   };
 

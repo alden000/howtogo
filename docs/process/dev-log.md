@@ -2673,3 +2673,95 @@ Outside calls: one web search about Grab's passenger deep link, with generic ter
 - Docker dev-e2e (driver-modes-204, night-taxi-204, c20-screens, night-203; under the lock): 59/59.
 - v20 night-taxi-204 + night-203 on qa/.out/dist: 13/13.
 - Lock released. No servers or containers of mine left.
+
+## 2026-12-01 — Developer: 2.0.5-rc.1 (multilingual voice: record → Whisper → Claude), web + Worker only
+
+**Scope (Director "2.0.5 scope").** Web Speech hears one language, so English said in a Chinese profile came out as Chinese characters. The mic now records a clip and the Worker works out what was said (any language or a mix) and which place is meant. No APK (standing rule).
+
+**Worker: `POST /api/voice`** (`src/voice.ts`, docs: `src/worker/API.md`).
+- Body = the MediaRecorder clip (`audio/*`, webm/opus or mp4/aac; wav works), ≤ 512 KB: `413 too_large` (declared or while streaming), `415`, `400 too_short`, `405`.
+- Whisper `@cf/openai/whisper-large-v3-turbo` on Workers AI (`[ai] binding = "AI"`, top level = preview and `[env.production.ai]`; embed config regenerated). Base64 `audio`, `task: transcribe`, `vad_filter`, **no language**, 10 s timeout → `502 voice_failed` / `504 voice_timeout`, never 500.
+- Traditional → Simplified: `src/t2s.ts`, a compact 1,033-pair one-character table (no dependency). Whisper's subtitle-credit hallucinations ("中文字幕志愿者 李宗盛", "thanks for watching") are stripped.
+- Claude: `aiVoice()` in `ai.ts` with a voice prompt (zh / en / mixed / Singlish, fillers) and structured output `{ queries: string[1..3], said }` (`callClaudeVoice`, `claude.ts`). It reuses the KV cache (`ai:voice:v1:<hash of the normalised transcript>`, 30 days), the smart-search per-client limit and `AI_DAILY_CAP`. That gate is now one `gate()` shared with `aiRewrite` (behaviour unchanged, the existing smart-search tests pass).
+- Answer `{ said, lang, queries }`. If Claude is off, over its cap or failing → `queries: [said]`. Nothing heard → `queries: []`.
+- Guards: per-IP `LIMITS.voice` 10/min (429 + Retry-After); `VOICE_DAILY_CAP` var (`"500"` in both envs) as a KV day counter (`voice:cap:<SG day>`; KV down = fail closed), `429 voice_cap`.
+- Privacy: audio only in memory for the one call; it is never stored or logged, and neither is the transcript (log lines are `voice <reason>`).
+- Fixture mode or no `AI` binding → canned `{ said: "我要去 Toa Payoh 巴刹", lang: "zh", queries: ["Toa Payoh"] }`. So the preview Worker (FIXTURE_MODE "1") answers the sample. Preview is a real deploy, so it could bind AI, but fixture mode wins there by design (hermetic, like every other endpoint).
+- `/api/health` gains `voice: "on" | "fixture"`.
+- Worker tests: `vitest.config.ts` sets `remoteBindings: false`. Without it, the `[ai]` binding made every test run open a remote session with the owner's login.
+
+**Web.**
+- `platform/cloudVoice.ts` (entry chunk): a `RecognitionApi` that records. `getUserMedia` runs synchronously in the tap (the 2.0.2 rule). MediaRecorder (webm/opus, 32 kbit/s) plus an AnalyserNode RMS level (~15/s).
+- `vadStep` (pure): stops ~1.2 s after speech, 12 s hard stop, 8 s with no speech → nothing sent. It uses a 300 ms room calibration, a noise floor (×2.5, capped at 0.06) and 200 ms of loud time to count as speech.
+- Upload → `heardOf`: query 1 is searched like typed text, and queries 2–3 ride along as `alt=` (the 1.1 alternatives path). `said` → 你说：“…”.
+- Fallback to the Web Speech recognizer: offline; MediaRecorder / AudioContext missing (it is never installed then); or on upload failure 429 / 5xx / timeout / network. On a failure, Web Speech listens at once ("请再说一次") and keeps taking over for a cooldown: 1 h after `voice_cap`, Retry-After (≥ 60 s) after `rate_limited`, 2 min after 5xx/network. A refused mic gives the same `not-allowed` → the existing "how to allow" sheet.
+- Wired in `main.tsx` only for live web: not mock/demo (no `api.voice`), not the Android app (Web Speech there until an APK round).
+- Controller (`search/controller.ts`): `voiceStage` listen/think/again, `level`, `meter` and `said` view fields. The 8 s silence timer stands down once the recorder reports a level. `voiceStart.ts` sessions relay level and stage (`attach`), so Home's tap session reaches Search.
+- Search H2-listen: the meter while recording. 停止 is hidden while thinking. The voice confirm 你说 row shows `said` when there is one.
+
+**Visible changes (strings, zh / en).**
+- `v_listen` 正在听… / Listening…
+- `v_listen_sub` 华语、英语一起说也可以。说完停一下就好。/ English, Chinese or both is fine. Just pause when you are done.
+- `v_think` 正在想… / Thinking…
+- `v_think_sub` 马上就好。/ Almost there.
+- `v_again` 请再说一次 / Please say it again
+- `v_again_sub` 再说一次地方的名字。/ Say the name of the place once more.
+- A live level bar under the title while recording (the Web Speech path keeps 我在听… and no bar).
+- 你说：“我要去 Toa Payoh 巴刹” (the whole sentence) on the voice confirm, instead of the query.
+- Privacy (notice 3, 2026-12-01):
+  - new `pv_2f`: **说话找地方：**声音在我们的服务器上变成文字，不保存。/ **Voice:** your clip becomes text on our server, never kept.
+  - `pv_3e` Claude also reads voice searches (text only).
+  - `pv_3f` the phone's speech service is used only when our server can't help.
+  - To stay inside AC 22 (en ≤ 400 words, zh ≤ 600 chars), small trims elsewhere: 2a, 2b, 2e, 1b, 5a.
+- No other docs list processors (no store listing in docs).
+
+**CSP / Permissions-Policy.** Pages already send `microphone=(self)` and `connect-src 'self'`. `/api/voice` is same-origin and no blob or worklet fetch is used. The SW ignores non-GET. Nothing new is blocked; no header change.
+
+**Tests.**
+- Worker `test/voice.test.ts` (20):
+  - t2s table integrity and conversions; cleanTranscript (and hallucinations); shapeVoice; base64.
+  - fixture and no-binding canned answer; 413 declared/streamed; 415/400/405; 10/min rate limit.
+  - the full Whisper → Simplified → Claude path (no `language` sent; Claude gets only the transcript; no transcript in logs); KV cache hit.
+  - Claude over cap / failing → `[said]`; silence; VOICE_DAILY_CAP 429; Whisper error 502 with nothing logged; health.
+  - `pages.test` health keys += voice.
+- Web `test/voice-205.test.ts` (18):
+  - VAD stop decision (1.2 s, short pause, click, 12 s, noisy room); heardOf; cooldown rules; canRecord; client POST.
+  - recorder: gUM in the call, upload, empty after 8 s, refused mic, 429 cap → Web Speech now and next tap, offline, 413.
+  - controller 正在听 → 正在想 → search q + alt + said; Home session relay.
+  - Version tests → 2.0.5-rc.1, privacy notice 3.
+- Dev-e2e `e2e/voice-205.spec.ts`: faked mic / MediaRecorder / AudioContext, stubbed `/api/voice`.
+  - mic (gUM inside the tap) → 正在听… + meter → quiet → 正在想… → confirm with 你说：“我要去 Toa Payoh 巴刹”; search `q=Toa Payoh market&alt=Toa Payoh`.
+  - 429 voice_cap → Web Speech → results, and the next tap goes straight to Web Speech.
+- The Web Speech specs (`mic-202`, `a20-screens`, and QA's `qa/tests/v20/h20.ts` `stt()`) now hide `MediaRecorder` so they keep testing that path. **QA:** h20 changed by one line. I could not run the v20 suite here (`@axe-core/playwright` is not installed in this worktree's qa/).
+- Smoke: `smoke-deploy` posts a 0.5 s synthetic silent WAV to `/api/voice` and expects 200 `{said, lang, queries}` or a clean 4xx (never 5xx). The health shape now includes `voice ∈ {on, fixture}`. Each smoke run uses 1 clip of the day's cap.
+
+**Real check (Whisper).**
+- `wrangler dev --remote` was not needed. Plain `wrangler dev` (local, `--var FIXTURE_MODE:0`) reaches the real Workers AI through wrangler's remote AI binding (owner's login). No ANTHROPIC key locally, so Claude was off (`queries = [said]`).
+- Clips: synthetic Windows TTS (Zira en, Huihui zh, and an SSML mix), 16 kHz WAV.
+- Whisper latency (local → Cloudflare round trip, whole request):
+  - en 1.0–1.9 s warm (3.9 s first): "Eh, I want to go to Tantok Seng Hospital Law."
+  - zh 1.4–2.9 s: "我要去红帽桥地铁站" (宏茂桥 misheard).
+  - mixed 2.0–2.2 s: "我要去 Toa Pail 巴沙", lang "zh". Mixed speech is kept, not translated.
+  - silent clip 2.1 s → `said ""`.
+  - VOICE_DAILY_CAP 20 → 429 `voice_cap` worked.
+- Tried an `initial_prompt` with Singapore place names: some names got better (Toa Payoh, 巴刹), but it produced "中文字幕志愿者 李宗盛" tails and 7–10 s / timed-out zh answers. Dropped it; fixing mishearings is Claude's job (红帽桥 → 宏茂桥). The tail filter stays.
+- Server killed and port checked free.
+
+**Sizes.**
+- Web home entry 95.0 → 96.6 KB gzip (budget 100); app js 229.5 → 231.8 KB.
+- Worker bundle (wrangler dry-run) 2514.2 → 2538.0 KiB, gzip 445.7 → 455.5 KiB (+23.8 / +9.8 KiB). The t2s table source is 8.6 KB.
+
+**Results.**
+- Typecheck 0. Unit: web 520/520, worker 352/352, scripts 13/13.
+- Release build ok within budgets.
+- Docker dev-e2e full suite under the lock: 242/242 (6.1 min). Lock released. No servers or containers of mine left.
+
+**DEPLOY.md** §2b: the AI binding (no new secret; billed per audio minute), VOICE_DAILY_CAP and KV writes, preview = fixture, how to turn voice off (`VOICE_DAILY_CAP = "0"`).
+
+**Open risks / next.**
+- (1) Claude's voice prompt is untested against the real API (no key here). The first preview/production check should say 3–4 mixed sentences, and QA's AI eval (qa/evals) could add voice transcripts.
+- (2) The preview is in fixture mode, so the owner can only hear the real Whisper on production, or on preview with `FIXTURE_MODE` off.
+- (3) Only WAV went through the real Whisper here (no ffmpeg/browser recorder on this host). The webm/opus (Chrome/Android) and mp4/aac (iOS Safari) that MediaRecorder sends are untested on real Workers AI. If Whisper rejects one, the app falls back to Web Speech (502 → cooldown), so check it on the first real phone.
+- (4) Real-world latency: upload + Whisper + Claude (~1–2 s more) ≈ 3–5 s on a phone.
+- (5) The Android app keeps Web Speech until an APK round.
+- (6) Each clip adds KV writes (cap counter, plus Claude cache/cap). On Workers Free, AI_DAILY_CAP + VOICE_DAILY_CAP + other writes must stay under 1,000/day.

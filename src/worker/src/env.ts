@@ -55,4 +55,8 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   /** 1.1: global cap on Claude rewrite calls per Singapore day (default 300). "0" turns the AI layer off. */
   AI_DAILY_CAP?: string;
+  /** 2.0.5 voice: Workers AI binding (wrangler.toml `[ai]`), Whisper speech-to-text. Absent → canned voice answer. */
+  AI?: Ai;
+  /** 2.0.5: global cap on /api/voice clips (Whisper runs) per Singapore day (default 500). "0" turns voice off (429). */
+  VOICE_DAILY_CAP?: string;
 }

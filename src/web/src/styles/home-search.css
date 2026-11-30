@@ -64,6 +64,10 @@
 :root.rm .a-ring{animation:none}
 @media (prefers-reduced-motion:reduce){.a-ring{animation:none}}
 .a-static{margin:0;font-size:.9rem;font-weight:600;color:var(--c-ink-2)}
+.a-meter{display:block;width:180px;height:10px;border-radius:5px;background:var(--c-surface-2);overflow:hidden;flex:none}
+.a-meter>span{display:block;height:100%;background:var(--c-primary);transform-origin:left center;transition:transform 80ms linear}
+:root.rm .a-meter>span{transition:none}
+.a-ring.think{animation-duration:1.2s}
 .a-partial{margin:0;font-size:1.15rem;font-weight:600;color:var(--c-ink)}
 .a-state .state,.a-voice .state,.a-list2 .state{padding:var(--s-4) 0}
 .a-voice .state .opts .bt,.a-list2 .state .opts .bt,.a-state .state .opts .bt{flex:none}

@@ -11,7 +11,7 @@
  * Tiny on purpose: Home (the entry chunk) imports it.
  */
 import { signal } from '@preact/signals';
-import type { Heard, RecognitionApi } from '../platform/types';
+import type { Heard, ListenOptions, RecognitionApi, VoiceStage } from '../platform/types';
 
 export type MicPermission = 'granted' | 'denied' | 'prompt' | 'unknown';
 
@@ -46,6 +46,8 @@ export interface VoiceSession {
   heard: Promise<Heard>;
   /** The adopter's partial-words callback (the last words so far are replayed at once). */
   onPartial(cb: (text: string) => void): void;
+  /** 2.0.5: all the adopter's callbacks (words, level, stage); what already happened is replayed at once. */
+  attach(o: ListenOptions): void;
 }
 
 let pending: VoiceSession | null = null;
@@ -58,22 +60,39 @@ export const speechLang = (lang: 'zh' | 'en'): 'zh-CN' | 'en-SG' => (lang === 'e
  */
 export function startVoice(mic: RecognitionApi, lang: 'zh' | 'en'): VoiceSession | null {
   if (micPermission.peek() === 'denied') return null;
-  let cb: ((t: string) => void) | null = null;
+  let cb: ListenOptions = {};
   let last = '';
+  let level: number | null = null;
+  const stages: VoiceStage[] = [];
   const tag = speechLang(lang);
-  const onPartial = (t: string) => {
-    last = t;
-    cb?.(t);
+  const relay: ListenOptions = {
+    onPartial(t) {
+      last = t;
+      cb.onPartial?.(t);
+    },
+    onLevel(l) {
+      level = l;
+      cb.onLevel?.(l);
+    },
+    onStage(st) {
+      stages.push(st);
+      cb.onStage?.(st);
+    },
   };
-  const heard = mic.listenAll ? mic.listenAll(tag, { onPartial }) : mic.listen(tag).then((text) => ({ text, alternatives: [] }));
+  const heard = mic.listenAll ? mic.listenAll(tag, relay) : mic.listen(tag).then((text) => ({ text, alternatives: [] }));
   // The adopter handles the outcome; never an unhandled rejection if nobody adopts it.
   heard.catch(() => undefined);
   const s: VoiceSession = {
     lang: tag,
     heard,
     onPartial(f) {
-      cb = f;
-      if (last) f(last);
+      s.attach({ onPartial: f });
+    },
+    attach(o) {
+      cb = o;
+      if (level !== null) o.onLevel?.(level);
+      stages.forEach((st) => o.onStage?.(st));
+      if (last) o.onPartial?.(last);
     },
   };
   pending = s;

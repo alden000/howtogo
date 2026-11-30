@@ -21,7 +21,8 @@ import { render } from 'preact';
 import { effect, untracked } from '@preact/signals';
 import { App, preloadFirstView, Search } from './app';
 import { createHttpApi } from './api/client';
-import { offlineAware, watchOnline } from './api/offline';
+import { offlineAware, online, watchOnline } from './api/offline';
+import { canRecord, makeCloudRecognition } from './platform/cloudVoice';
 import type { Api } from './api/types';
 import { ServicesContext, type Services } from './context';
 import { log } from './log';
@@ -142,6 +143,12 @@ async function boot() {
     if (q.get('m6') !== null) session.set('mode.m6', q.get('m6')!);
     const spec = session.get('mode.m6');
     if (spec) platform = (await import('./platform/m6fake')).createM6Fake(platform, spec);
+  }
+  // 2.0.5 multilingual voice: where the browser can record, the mic records a clip for /api/voice (Whisper + Claude,
+  // any language or a mix); the Web Speech recognizer stays as the fallback (offline, server resting). Live web only:
+  // mock/demo have no /api/voice, and the Android app keeps Web Speech until an APK round.
+  if (!mock && !nativeApp && api.voice && canRecord()) {
+    platform.recognition = makeCloudRecognition({ post: api.voice, fallback: platform.recognition, online: () => online.value });
   }
   // M5 AC 17d: migrate stored data to this build's schema BEFORE anything reads it.
   const mig = runMigrations(local);

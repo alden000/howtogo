@@ -22,6 +22,8 @@ export const LIMITS = {
   telemetry: { max: 12, windowMs: 3_600_000 },
   /** 1.1: Claude query rewrites per client (cache hits are free and not counted). */
   aiRewrite: { max: 20, windowMs: 3_600_000 },
+  /** 2.0.5: POST /api/voice clips per client (each one is a Whisper run). */
+  voice: { max: 10, windowMs: 60_000 },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 /** Upper bound on tracked clients per isolate, so memory stays small under abuse. */

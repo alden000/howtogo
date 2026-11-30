@@ -169,6 +169,8 @@ export async function boot20(page: Page, o: Boot20 = {}) {
 export async function stt(page: Page, mode: 'ok' | 'none' | 'denied') {
   await page.addInitScript((m) => {
     const w = window as unknown as Record<string, unknown>;
+    // 2.0.5: no MediaRecorder → the Web Speech path these tests script (the recorded-clip path: e2e/voice-205.spec.ts).
+    Object.defineProperty(window, 'MediaRecorder', { configurable: true, value: undefined });
     if (m === 'none') {
       delete w.SpeechRecognition;
       delete w.webkitSpeechRecognition;

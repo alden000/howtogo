@@ -27,7 +27,7 @@ import {
   type SearchView,
 } from '@howtogo/shared/search-flow';
 import type { Api, SearchResult, SearchResults } from '../api/types';
-import type { RecognitionApi } from '../platform/types';
+import type { ListenOptions, RecognitionApi } from '../platform/types';
 import type { VoiceSession } from './voiceStart';
 import type { RecentTrip, SavedPlaces } from '../state/store';
 import type { SearchMode } from '../router/flow';
@@ -68,11 +68,22 @@ export interface SearchScreenView extends SearchView {
   savedRows: PlaceRow[];
   /** The text currently in the field (typed). */
   field: string;
+  /**
+   * 2.0.5 cloud voice while listening: `listen` (recording: 正在听… + level meter), `think` (the clip is being turned
+   * into text: 正在想…), `again` (the server could not help; the browser's recognizer listens: 请再说一次).
+   */
+  voiceStage: VoiceStage;
+  /** 2.0.5: recording level 0..1 (cloud voice only; `meter` false → no meter, e.g. Web Speech). */
+  level: number;
+  meter: boolean;
+  /** 2.0.5: the whole sentence as said (cloud voice), shown small as 你说：…; '' otherwise. */
+  said: string;
   /** No result (Director ruling): 再说一次 / 打字找 / 输入邮区编号 / 问家人; empty otherwise. 说 is left out without a mic. */
   noneActions: NoneAction[];
 }
 
 export type NoneAction = 'say_again' | 'type' | 'postal' | 'ask_family';
+export type VoiceStage = 'listen' | 'think' | 'again';
 
 export interface SearchControllerDeps {
   api: Pick<Api, 'search'>;
@@ -185,12 +196,18 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
   const assistLine = signal(false);
   const partial = signal('');
   const field = signal('');
+  const voiceStage = signal<VoiceStage>('listen');
+  const level = signal(0);
+  const meter = signal(false);
+  const said = signal('');
   let alternatives: { text: string; list: string[] } | null = null;
   let ctrl: AbortController | null = null;
   let debounce: unknown = null;
   let silence: unknown = null;
   const timers = new Set<unknown>();
   let userStopped = false;
+  /** 2.0.5: the query the last cloud `said` belongs to (a typed change or another listen clears it). */
+  let heardQuery = '';
   let disposed = false;
 
   const dispatch = (e: SearchEvent) => {
@@ -300,6 +317,10 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
       recentRows: showRecents ? recentRows(d.recents()) : [],
       savedRows: s.offline ? savedRows(d.places()) : [],
       field: field.value,
+      voiceStage: voiceStage.value,
+      level: level.value,
+      meter: meter.value,
+      said: s.mode === 'voice' && said.value && s.query === heardQuery ? said.value : '',
       noneActions: s.phase === 'none' ? ((s.micAvailable ? ['say_again', 'type', 'postal', 'ask_family'] : ['type', 'postal', 'ask_family']) as NoneAction[]) : [],
     };
   });
@@ -312,6 +333,10 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
       if (state.peek().phase === 'listening') return c.stopListening();
       cancel();
       partial.value = '';
+      said.value = '';
+      voiceStage.value = 'listen';
+      level.value = 0;
+      meter.value = false;
       dispatch({ type: 'listen' });
       if (state.peek().phase !== 'listening' || !mic) return;
       const pre = d.adopt?.() ?? null;
@@ -325,12 +350,31 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
           partial.value = t;
           armSilence();
         };
+        // 2.0.5 cloud voice: the recorder times itself (VAD, 12 s max), so the 8 s timer stands down once it reports
+        // a level; it comes back only when the browser's recognizer takes over (`again`).
+        const events: ListenOptions = {
+          onPartial,
+          onLevel(l) {
+            if (!meter.peek()) clearSilence();
+            meter.value = true;
+            level.value = l;
+          },
+          onStage(st) {
+            if (st === 'speaking') return;
+            voiceStage.value = st === 'thinking' ? 'think' : 'again';
+            level.value = 0;
+            if (st === 'again') {
+              meter.value = false;
+              armSilence();
+            } else clearSilence();
+          },
+        };
         // 2.0.2: start() must run inside the tap (Chrome's mic prompt needs it): no `await` before this call.
-        if (pre) pre.onPartial(onPartial);
+        if (pre) pre.attach(events);
         const got = pre
           ? await pre.heard
           : mic.listenAll
-            ? await mic.listenAll(speechLang, { onPartial })
+            ? await mic.listenAll(speechLang, events)
             : { text: await mic.listen(speechLang), alternatives: [] };
         clearSilence();
         if (disposed || state.peek().phase !== 'listening') return;
@@ -340,6 +384,8 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
           return dispatch(userStopped ? { type: 'reset' } : { type: 'voice_error', kind: 'no_speech' });
         }
         alternatives = { text, list: got.alternatives.map((a) => a.transcript).filter((x) => x && x !== text) };
+        said.value = got.said ?? '';
+        heardQuery = text;
         field.value = text;
         d.rememberMode?.('voice');
         dispatch({ type: 'heard', text });
