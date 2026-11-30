@@ -466,3 +466,15 @@ Rulings for 2.0.4:
 - The help sheet gets a top-level taxi row.
 - 995 moves into More help, keeping its confirm step.
 - Grab deep link fixed (destination prefilled if the app accepts it, else a clean launch); CDG Zig opens the app if installed.
+
+## 2026-11-30 — 2.0.4 preview phone check (owner)
+- Grab: the button opens the Play Store page although Grab is installed. The launcher intent did not resolve from the Chrome custom tab, so Chrome used the fallback.
+- CDG Zig: Play Store page; correct, because Zig is not installed on the owner phone.
+- Driver card: the "我的家" view with no home saved (preview origin) shows "请载我到 · 我现在的位置 / Singapore"; asking a driver to take you to where you already are is wrong. The "我在这里" view falls back to raw coordinates.
+
+Rulings for 2.0.4-rc.2:
+1. A hidden Grab link test page on the preview with 4–5 variants; the owner taps each once and we ship the one that opens Grab (destination prefilled if any variant does).
+2. Driver card modes are strict:
+   - Destination: 请载我到 + trip destination.
+   - Home: 请载我回家 + home address. If no home is saved: a calm "还没设好家" state with a set-home action, never the current location.
+   - Here: 我在这里 + a real address; fallback is the nearest bus-stop description and road from the stop index, then a "找不到地址" note with small coordinates.
