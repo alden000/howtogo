@@ -482,3 +482,14 @@ Rulings for 2.0.4-rc.2:
 ## 2026-11-30 — 2.0.4 released
 - The owner phone-tested the Grab test page: variants 1–3 open Grab, 4–5 open the Play Store. Shipped variant 1 (booking intent with drop-off); variant 6 (booking screen, no destination) is used when there is no trip, also owner-checked. Night taxi flow and the strict driver-card modes were also owner-checked on the preview.
 - Production version de0c5122; smoke:deploy 35/35, smoke:live 11/11. /lab/taxi stays as a hidden noindex page for future link checks.
+
+## 2026-12-01 — 2.0.5 scope: multilingual voice (owner: "go ahead with whisper, followed by processing using claude api")
+- Problem: Web Speech listens in one language (the app language), so English said in a Chinese profile comes out as Chinese characters.
+- Ruling:
+  - Record speech with MediaRecorder and POST it to /api/voice.
+  - The Worker runs Whisper on Workers AI (owner Cloudflare account, AI binding) with no language forced, then converts Traditional to Simplified.
+  - The transcript then always goes through Claude (the existing assist: claude-opus-5-5, low effort, structured output, KV cache, AI_DAILY_CAP) to pull out the intended place(s) from mixed or filler speech. The result goes into the normal search.
+  - Audio is never stored or logged. Daily voice cap and per-IP rate limit.
+  - Fallback to Web Speech when offline, on error or over the cap.
+  - Privacy page line added.
+- No APK build (standing rule).
