@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../src/api/errors';
 import { createHttpApi } from '../src/api/client';
 import type { VoiceAnswer } from '../src/api/types';
-import { VAD, canRecord, cooldownFor, heardOf, makeCloudRecognition, rmsOf, vadInit, vadStep, type VadState } from '../src/platform/cloudVoice';
+import { VAD, VOICE_OPT_IN_KEY, voiceOptIn, canRecord, cooldownFor, heardOf, makeCloudRecognition, rmsOf, vadInit, vadStep, type VadState } from '../src/platform/cloudVoice';
 import type { Heard, ListenOptions, RecognitionApi } from '../src/platform/types';
 import { createSearchController } from '../src/search/controller';
 import { resetMicPermission, startVoice } from '../src/search/voiceStart';
@@ -54,6 +54,20 @@ describe('VAD stop decision (pure)', () => {
   it('rmsOf', () => {
     expect(rmsOf(new Float32Array([0.5, -0.5, 0.5, -0.5]))).toBeCloseTo(0.5);
     expect(rmsOf(new Float32Array())).toBe(0);
+  });
+});
+
+describe('2.0.5-rc.2 opt-in flag', () => {
+  it('?voice=whisper turns it on and is remembered; ?voice=web turns it off; Search voice=1 is ignored', () => {
+    const m = new Map<string, string>();
+    const kv = { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v), remove: (k: string) => void m.delete(k) };
+    expect(voiceOptIn(new URLSearchParams(''), kv)).toBe(false);
+    expect(voiceOptIn(new URLSearchParams('voice=whisper'), kv)).toBe(true);
+    expect(m.get(VOICE_OPT_IN_KEY)).toBe('1');
+    expect(voiceOptIn(new URLSearchParams(''), kv)).toBe(true);
+    expect(voiceOptIn(new URLSearchParams('voice=1'), kv)).toBe(true);
+    expect(voiceOptIn(new URLSearchParams('voice=web'), kv)).toBe(false);
+    expect(voiceOptIn(new URLSearchParams(''), kv)).toBe(false);
   });
 });
 

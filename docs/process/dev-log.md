@@ -2765,3 +2765,20 @@ Outside calls: one web search about Grab's passenger deep link, with generic ter
 - (4) Real-world latency: upload + Whisper + Claude (~1–2 s more) ≈ 3–5 s on a phone.
 - (5) The Android app keeps Web Speech until an APK round.
 - (6) Each clip adds KV writes (cap counter, plus Claude cache/cap). On Workers Free, AI_DAILY_CAP + VOICE_DAILY_CAP + other writes must stay under 1,000/day.
+
+## 2026-12-01 — Developer: 2.0.5-rc.2 (voice opt-in for the production hear-test), web only
+
+**Director:** the preview is in fixture mode, so the new voice path ships to production behind an opt-in.
+- `?voice=whisper` turns on the MediaRecorder → /api/voice path. It is stored on the phone as localStorage `howtogo.voice.whisper` (documented in STORAGE_KEYS).
+- `?voice=web` turns it off. Search's own `voice=1` is ignored.
+- Without the flag, production keeps today's Web Speech path unchanged.
+- `voiceOptIn()` is in `platform/cloudVoice.ts` and is checked in `main.tsx`. The Worker is unchanged: /api/voice in production runs real Whisper + Claude.
+- Version 2.0.5-rc.2.
+- Tests:
+  - unit `voice-205.test.ts`: the flag on, remembered, Search's `voice=1` ignored, off.
+  - dev-e2e `voice-205.spec.ts`: no flag → Web Speech, nothing recorded; `?voice=whisper` → recording, survives a reload; `?voice=web` → Web Speech again. The two existing voice specs now boot with `?voice=whisper`.
+- Results:
+  - Typecheck 0; web unit 521/521.
+  - Docker dev-e2e voice-205 + mic-202 + a20-screens: 53/53.
+  - On the Windows host those three specs pass apart from the a20 screenshots (Linux baselines, as usual).
+- **Owner hear-test:** open `https://<production>/?voice=whisper` once on the phone, then use the mic as usual. Undo with `?voice=web`.

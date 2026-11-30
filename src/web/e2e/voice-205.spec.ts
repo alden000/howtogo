@@ -14,7 +14,7 @@ interface Boot {
   voice: (r: Route) => Promise<void>;
 }
 
-async function boot(page: Page, o: Boot) {
+async function boot(page: Page, o: Boot, path = '/?voice=whisper') {
   await hermetic(page);
   await onboarded(page, { lang: 'zh', name: '林阿姨' });
   const searches: string[] = [];
@@ -104,7 +104,7 @@ async function boot(page: Page, o: Boot) {
     Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: FakeSR });
     Object.defineProperty(window, 'webkitSpeechRecognition', { configurable: true, value: FakeSR });
   });
-  await page.goto('/');
+  await page.goto(path);
   await expect(page.getByTestId('home-voice')).toBeVisible();
   return searches;
 }
@@ -169,4 +169,32 @@ test('server resting (429 voice_cap) → 请再说一次 with the browser recogn
   expect(await w<number>(page, '__gum')).toBe(1);
   expect(await w<number>(page, '__srStarts')).toBe(2);
   expect(calls).toBe(1);
+});
+
+test('2.0.5-rc.2 opt-in: no flag → Web Speech (nothing recorded); ?voice=whisper on, remembered; ?voice=web off again', async ({ page }) => {
+  let calls = 0;
+  const ok = async (r: Route) => {
+    calls++;
+    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ said: 'Bishan MRT', lang: 'en', queries: ['Bishan MRT'] }) });
+  };
+  await boot(page, { voice: ok }, '/');
+  await page.getByTestId('home-voice').click();
+  await expect(page.getByTestId('confirm-title')).toBeVisible();
+  expect(await w<number>(page, '__gum')).toBe(0);
+  expect(await w<number>(page, '__srStarts')).toBe(1);
+  // On: the clip path, and it stays on after a plain reload.
+  await page.goto('/?voice=whisper');
+  await page.goto('/');
+  await page.getByTestId('home-voice').click();
+  await expect(page.getByTestId('voice-meter')).toBeVisible();
+  expect(await w<number>(page, '__gum')).toBe(1);
+  expect(await w<number>(page, '__srStarts')).toBe(0);
+  // Off again.
+  await page.goto('/?voice=web');
+  await page.goto('/');
+  await page.getByTestId('home-voice').click();
+  await expect(page.getByTestId('confirm-title')).toBeVisible();
+  expect(await w<number>(page, '__gum')).toBe(0);
+  expect(await w<number>(page, '__srStarts')).toBe(1);
+  expect(calls).toBe(0);
 });

@@ -89,6 +89,21 @@ export function canRecord(g: typeof globalThis = globalThis): boolean {
   return typeof w.MediaRecorder === 'function' && !!w.navigator?.mediaDevices?.getUserMedia && !!(w.AudioContext || w.webkitAudioContext);
 }
 
+/** localStorage key (prefixed `howtogo.`) of the 2.0.5-rc.2 opt-in. */
+export const VOICE_OPT_IN_KEY = 'voice.whisper';
+
+/**
+ * 2.0.5-rc.2 (Director): the recorded-clip path is opt-in while the owner hear-tests it on production.
+ * `?voice=whisper` turns it on (remembered on this phone), `?voice=web` turns it off; otherwise the stored choice.
+ * Off = today's Web Speech path, unchanged. (`voice=1` is Search's own route flag and is ignored here.)
+ */
+export function voiceOptIn(q: URLSearchParams, kv: { get(k: string): string | null; set(k: string, v: string): void; remove(k: string): void }): boolean {
+  const v = q.get('voice');
+  if (v === 'whisper') kv.set(VOICE_OPT_IN_KEY, '1');
+  else if (v === 'web') kv.remove(VOICE_OPT_IN_KEY);
+  return kv.get(VOICE_OPT_IN_KEY) === '1';
+}
+
 const MIMES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
 
 export interface CloudVoiceDeps {

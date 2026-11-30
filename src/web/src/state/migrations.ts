@@ -19,6 +19,7 @@ export const CURRENT_SCHEMA = 2;
 /** localStorage keys (all prefixed `howtogo.`). Values never leave the phone except the share/setup flows. */
 export const STORAGE_KEYS = {
   local: [
+    'voice.whisper', // 2.0.5-rc.2: opt-in to recorded-clip voice (?voice=whisper on, ?voice=web off)
     'schema', // storage schema number (this file)
     'settings', // language, text size, theme, voice, motion, name, haptics, battery saver, error counts
     'places', // saved places: home + others (name, address, coordinates)

@@ -22,7 +22,7 @@ import { effect, untracked } from '@preact/signals';
 import { App, preloadFirstView, Search } from './app';
 import { createHttpApi } from './api/client';
 import { offlineAware, online, watchOnline } from './api/offline';
-import { canRecord, makeCloudRecognition } from './platform/cloudVoice';
+import { canRecord, makeCloudRecognition, voiceOptIn } from './platform/cloudVoice';
 import type { Api } from './api/types';
 import { ServicesContext, type Services } from './context';
 import { log } from './log';
@@ -147,7 +147,8 @@ async function boot() {
   // 2.0.5 multilingual voice: where the browser can record, the mic records a clip for /api/voice (Whisper + Claude,
   // any language or a mix); the Web Speech recognizer stays as the fallback (offline, server resting). Live web only:
   // mock/demo have no /api/voice, and the Android app keeps Web Speech until an APK round.
-  if (!mock && !nativeApp && api.voice && canRecord()) {
+  // 2.0.5-rc.2: opt-in only (`?voice=whisper` on, `?voice=web` off) while the owner hear-tests it.
+  if (voiceOptIn(q, local) && !mock && !nativeApp && api.voice && canRecord()) {
     platform.recognition = makeCloudRecognition({ post: api.voice, fallback: platform.recognition, online: () => online.value });
   }
   // M5 AC 17d: migrate stored data to this build's schema BEFORE anything reads it.
