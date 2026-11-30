@@ -6,14 +6,14 @@
  * scan one byte window at a time with a single global regex and keep compact TSV text, split into GROUPS
  * sections by the stop code's first digit ("\f" between sections) so the index can be assembled one group
  * per step:
- *   stops part:  "code<TAB>Description<TAB>RoadName<LF>" …
+ *   stops part:  "code<TAB>Description<TAB>RoadName[<TAB>lat,lng]<LF>" …
  *   routes part: "code<TAB>svc,svc<LF>" …                      (distinct within the window)
- *   index:       '{"v":2,…}<LF>' + "code<TAB>Description<TAB>RoadName<TAB>svc,svc<LF>" …  (natural order)
+ *   index:       '{"v":2,"geo":1,…}<LF>' + "code<TAB>Description<TAB>RoadName<TAB>svc,svc[<TAB>lat,lng]<LF>" …  (natural order)
  * The index is read with indexOf (no parse on the request path).
  */
 
-/** [name, road, services] */
-export type StopRow = [string, string, string[]];
+/** [name, road, services, (2.0.4) [lat, lng] when the index has coordinates] */
+export type StopRow = [string, string, string[], [number, number]?];
 
 /** Index groups by the stop code's first digit (Singapore codes spread over 0–9). One index step per group. */
 export const GROUPS = ["01", "23", "45", "67", "89"] as const;
@@ -30,6 +30,15 @@ const RECORD = /\{([^{}]*)\}/g;
 const F_CODE = /"BusStopCode"\s*:\s*"?(\d{1,5})"?/;
 const F_DESC = new RegExp(String.raw`"Description"\s*:\s*` + STR);
 const F_ROAD = new RegExp(String.raw`"RoadName"\s*:\s*` + STR);
+/** 2.0.4: BusStops coordinates (driver card "near bus stop" fallback). */
+const F_LAT = /"Latitude"\s*:\s*"?(-?\d{1,3}(?:\.\d+)?)/;
+const F_LNG = /"Longitude"\s*:\s*"?(-?\d{1,3}(?:\.\d+)?)/;
+/** "lat,lng" (6 dp) when both are inside Singapore's box, else "". */
+const geoOf = (rec: string) => {
+  const lat = Number(F_LAT.exec(rec)?.[1]);
+  const lng = Number(F_LNG.exec(rec)?.[1]);
+  return lat > 1.1 && lat < 1.5 && lng > 103.5 && lng < 104.2 ? `${lat.toFixed(6)},${lng.toFixed(6)}` : "";
+};
 /** BusRoutes record, either field order, in ONE pass. */
 const ROUTE_RE =
   /\{[^{}]*?(?:"ServiceNo"\s*:\s*"([^"\\]{1,8})"[^{}]*?"BusStopCode"\s*:\s*"?(\d{1,5})|"BusStopCode"\s*:\s*"?(\d{1,5})"?[^{}]*?"ServiceNo"\s*:\s*"([^"\\]{1,8})")[^{}]*\}/g;
@@ -59,7 +68,8 @@ export function scanStopsPart(text: string): { part: string; n: number } {
     const code = c[1]!.padStart(5, "0");
     const name = clean(d[1]!);
     if (!CODE.test(code) || !name) continue;
-    out[GROUP_OF[code[0]!]!] += `${code}\t${name}\t${clean(F_ROAD.exec(rec)?.[1] ?? "")}\n`;
+    const geo = geoOf(rec);
+    out[GROUP_OF[code[0]!]!] += `${code}\t${name}\t${clean(F_ROAD.exec(rec)?.[1] ?? "")}${geo ? `\t${geo}` : ""}\n`;
     n++;
   }
   return { part: out.join(SEP), n };
@@ -128,7 +138,10 @@ export function buildIndexGroup(
       withServices++;
       list = raw.includes(",") ? [...new Set(raw.split(","))].sort(compare).join(",") : raw;
     }
-    lines += `${line}\t${list}\n`;
+    // 2.0.4: a stops-part line may end with "\tlat,lng"; in the index it goes after the services.
+    const f = line.split("\t");
+    const geo = f[3] ?? "";
+    lines += `${f.slice(0, 3).join("\t")}\t${list}${geo ? `\t${geo}` : ""}\n`;
   }
   return { lines, count: stops.size, withServices };
 }
@@ -156,6 +169,47 @@ export function indexRow(text: string, code: string): StopRow | undefined {
   const end = text.indexOf("\n", at + 1);
   const f = text.slice(at + 1, end < 0 ? undefined : end).split("\t");
   return [f[1] ?? "", f[2] ?? "", f[3] ? f[3].split(",") : []];
+}
+
+/** Metres between two points (equirectangular; exact enough within a few km). */
+export function metres(aLat: number, aLng: number, bLat: number, bLng: number): number {
+  const k = Math.PI / 180;
+  const x = (bLng - aLng) * k * Math.cos(((aLat + bLat) / 2) * k);
+  const y = (bLat - aLat) * k;
+  return Math.sqrt(x * x + y * y) * 6_371_000;
+}
+
+export interface NearStop {
+  code: string;
+  name: string;
+  road: string;
+  m: number;
+}
+
+/** 2.0.4: the nearest stop with coordinates within `maxM` of the point, from an index text (one line scan). */
+export function nearestInText(text: string, lat: number, lng: number, maxM: number): NearStop | null {
+  let best: NearStop | null = null;
+  let at = text.indexOf("\n") + 1;
+  while (at > 0 && at < text.length) {
+    const nl = text.indexOf("\n", at);
+    const end = nl < 0 ? text.length : nl;
+    const lastTab = text.lastIndexOf("\t", end - 1);
+    const comma = lastTab > at ? text.indexOf(",", lastTab) : -1;
+    if (comma > lastTab && comma < end) {
+      const sLat = Number(text.slice(lastTab + 1, comma));
+      const sLng = Number(text.slice(comma + 1, end));
+      // A services field ("8,13") parses to small numbers; only real coordinates pass the box.
+      if (sLat > 1.1 && sLat < 1.5 && sLng > 103.5 && sLng < 104.2 && Math.abs(sLat - lat) < 0.01) {
+        const m = metres(lat, lng, sLat, sLng);
+        if (m <= maxM && (!best || m < best.m)) {
+          const f = text.slice(at, end).split("\t");
+          best = { code: f[0] ?? "", name: f[1] ?? "", road: f[2] ?? "", m: Math.round(m) };
+        }
+      }
+    }
+    at = end + 1;
+  }
+  return best;
 }
 
 /**

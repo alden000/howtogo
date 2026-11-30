@@ -26,8 +26,8 @@
  * card omits services — never invented) and the lock is held FAIL_BACKOFF_S.
  *
  * KV (`TOKEN_KV`):
- *   stops:v2                  '{"v":2,"asOf","sourceLastUpdated","count"}\n' + "code\tname\troad\tsvc,svc\n" …
- *   stops:v2:meta             {v, asOf, sourceLastUpdated, count}
+ *   stops:v2                  '{"v":2,"geo":1,"asOf","sourceLastUpdated"}\n' + "code\tname\troad\tsvc,svc[\tlat,lng]\n" … (2.0.4: lat,lng)
+ *   stops:v2:meta             {v, asOf, sourceLastUpdated, count, geo} (no `geo` → rebuilt; the old index is served meanwhile)
  *   stops:v2:build            build state (TTL 1 day)
  *   stops:v2:part:<id>:<s|r|g><n>  parts and finished groups of build <id> (TTL 1 day, left to expire)
  *   stops:v2:lock             lock / failure back-off (TTL)
@@ -37,9 +37,9 @@
 import type { Env } from "./env";
 import { HttpError, json } from "./http";
 import { compareService } from "@howtogo/shared/signs";
-import { GROUPS, buildIndexGroup, indexHeader, indexRow, joinIndex, readWindow, scanRoutesPart, scanStopsPart, startsAtBoundary, type StopRow } from "./stops-scan";
+import { GROUPS, buildIndexGroup, indexHeader, indexRow, joinIndex, metres, nearestInText, readWindow, scanRoutesPart, scanStopsPart, startsAtBoundary, type NearStop, type StopRow } from "./stops-scan";
 
-export type { StopRow };
+export type { NearStop, StopRow };
 export const INDEX_VERSION = 2;
 export const STOPS_KEY = "stops:v2";
 export const STOPS_META_KEY = "stops:v2:meta";
@@ -73,6 +73,8 @@ export interface StopIndex {
 export interface StopLookup {
   asOf: string;
   row(code: string): StopRow | undefined;
+  /** 2.0.4: the nearest stop within `maxM` metres (null when none, or the index has no coordinates). */
+  near(lat: number, lng: number, maxM: number): NearStop | null;
 }
 export interface StopMeta {
   v: number;
@@ -81,6 +83,8 @@ export interface StopMeta {
   /** The proxy's `lastUpdated` the index was built from. */
   sourceLastUpdated: string;
   count: number;
+  /** 2.0.4: the index lines carry stop coordinates (an index without them is rebuilt). */
+  geo?: boolean;
 }
 type Stage = "stops" | "routes" | "index";
 interface Build {
@@ -101,14 +105,26 @@ interface Build {
   startedAt: string;
 }
 
-export const recordLookup = (ix: StopIndex): StopLookup => ({ asOf: ix.asOf, row: (c) => ix.stops[c] });
+export const recordLookup = (ix: StopIndex): StopLookup => ({
+  asOf: ix.asOf,
+  row: (c) => ix.stops[c],
+  near: (lat, lng, maxM) => {
+    let best: NearStop | null = null;
+    for (const [code, row] of Object.entries(ix.stops)) {
+      if (!row[3]) continue;
+      const m = metres(lat, lng, row[3][0], row[3][1]);
+      if (m <= maxM && (!best || m < best.m)) best = { code, name: row[0], road: row[1], m: Math.round(m) };
+    }
+    return best;
+  },
+});
 
 /** A published index text → lookup (null when it is not a v2 index). */
 export function textLookup(text: string | null): StopLookup | null {
   if (!text) return null;
   const h = indexHeader(text);
   if (!h || h.v !== INDEX_VERSION || typeof h.asOf !== "string") return null;
-  return { asOf: h.asOf, row: (c) => indexRow(text, c) };
+  return { asOf: h.asOf, row: (c) => indexRow(text, c), near: (lat, lng, maxM) => nearestInText(text, lat, lng, maxM) };
 }
 
 // ---------- proxy ----------
@@ -147,7 +163,7 @@ async function proxyLastUpdated(env: Env): Promise<string | null> {
 export type StepOutcome = "no_proxy" | "fresh" | "busy" | "unavailable" | "stops" | "routes" | "index" | "restart" | "built" | "error";
 
 export function isStale(meta: StopMeta | null, lastUpdated: string | null, now: number): boolean {
-  if (!meta || meta.v !== INDEX_VERSION) return true;
+  if (!meta || meta.v !== INDEX_VERSION || !meta.geo) return true;
   if (now - Date.parse(meta.asOf) >= MAX_AGE_MS) return true;
   return !!lastUpdated && Date.parse(lastUpdated) > Date.parse(meta.sourceLastUpdated);
 }
@@ -212,10 +228,10 @@ async function indexStep(env: Env, build: Build, now: number): Promise<StepOutco
   }
   const groups = [...(await readParts(env, build, "g", g)), lines];
   const asOf = new Date(now).toISOString();
-  const text = joinIndex({ v: INDEX_VERSION, asOf, sourceLastUpdated: build.source }, groups);
+  const text = joinIndex({ v: INDEX_VERSION, geo: 1, asOf, sourceLastUpdated: build.source }, groups);
   const real = countLines(text);
   await env.TOKEN_KV.put(STOPS_KEY, text);
-  await env.TOKEN_KV.put(STOPS_META_KEY, JSON.stringify({ v: INDEX_VERSION, asOf, sourceLastUpdated: build.source, count: real } satisfies StopMeta));
+  await env.TOKEN_KV.put(STOPS_META_KEY, JSON.stringify({ v: INDEX_VERSION, asOf, sourceLastUpdated: build.source, count: real, geo: true } satisfies StopMeta));
   await env.TOKEN_KV.delete(STOPS_BUILD_KEY);
   memo = { at: now, index: textLookup(text) };
   console.log("stops_index_built", real);
@@ -388,4 +404,17 @@ export async function handleStops(url: URL, env: Env, fixture: boolean, ctx?: Pi
   if (ctx) maybeRefreshStops(env, ctx);
   // No index yet (first build running, or the proxy unavailable): short cache so the PWA picks it up soon.
   return json(lookupStops(index, codes), 200, { "Cache-Control": `private, max-age=${index ? 86_400 : 300}` });
+}
+
+/** 2.0.4: driver card "I am here" fallback radius (metres). */
+export const NEAR_STOP_M = 150;
+
+/** 2.0.4: the nearest bus stop within NEAR_STOP_M from the index (fixture index in fixture mode); null when none. */
+export async function nearStop(env: Env, lat: number, lng: number, fixture: boolean): Promise<NearStop | null> {
+  if (fixture) {
+    const { FIXTURE_STOP_INDEX } = await import("../fixtures/stops");
+    return recordLookup(FIXTURE_STOP_INDEX).near(lat, lng, NEAR_STOP_M);
+  }
+  const index = await loadStopIndex(env).catch(() => null);
+  return index?.near(lat, lng, NEAR_STOP_M) ?? null;
 }

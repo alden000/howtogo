@@ -30,6 +30,8 @@ const settings = () => import('./views/Settings');
 const About = lazyView(() => settings().then((m) => m.About));
 // M5 UI-1: L1 Privacy page, L5 battery saver sheet.
 const Privacy = lazyView(() => import('./views/Privacy').then((m) => m.Privacy));
+// 2.0.4-rc.2: hidden /lab/taxi Grab link test page.
+const LabTaxi = lazyView(() => import('./views/labTaxi').then((m) => m.LabTaxi));
 const BatterySheet = lazyView(() => settings().then((m) => m.BatterySheet));
 const ClearSheet = lazyView(() => settings().then((m) => m.ClearSheet));
 const HomeSheet = lazyView(() => settings().then((m) => m.HomeSheet));
@@ -192,6 +194,9 @@ export function App() {
       break;
     case 'privacy':
       view = <Privacy />;
+      break;
+    case 'lab_taxi':
+      view = <LabTaxi />;
       break;
     case 'welcome':
     // 2.0 F1 pages 2–4 (/welcome/size|name|home): the first-run round renders one page per path.

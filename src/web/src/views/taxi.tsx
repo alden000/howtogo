@@ -13,6 +13,8 @@ import { Button } from '../ui/button';
 import { useC20 } from '../i18n/other20';
 import { openExternal } from './shareUtil';
 import { cdgLink, grabLink, taxiOs } from './taxiLinks';
+import { tripDestination } from './driverTarget';
+import { here } from '../state/location';
 
 /** Android `intent:` URLs must be a top-level navigation (window.open would open a blank tab). */
 const go = (href: string) => {
@@ -23,7 +25,7 @@ const go = (href: string) => {
 };
 
 export function TaxiButtons({ prefix = 'taxi' }: { prefix?: string }) {
-  const { platform } = useServices();
+  const { platform, store, router } = useServices();
   const t = useT();
   const [noGrab, setNoGrab] = useState(false);
   const offline = !online.value;
@@ -35,7 +37,10 @@ export function TaxiButtons({ prefix = 'taxi' }: { prefix?: string }) {
   const grab = () => {
     if (!online.peek()) return offTap();
     log('taxi:grab');
-    const l = grabLink(os());
+    // 2.0.4-rc.2: the trip destination rides along for a booking variant (taxiLinks.ts GRAB_ANDROID_VARIANT).
+    const to = tripDestination({ trip: store.trip.peek(), planTo: store.plan.peek().to, route: router.route.value.name });
+    const h = here.peek();
+    const l = grabLink(os(), { to, from: h ? { lat: h.lat, lng: h.lng } : null });
     const t0 = Date.now();
     go(l.href);
     if (l.probe)

@@ -27,3 +27,7 @@
   Cache-Control: no-cache
 /version.json
   Cache-Control: no-cache
+
+# 2.0.4-rc.2: the hidden Grab link test page stays out of search results.
+/lab/*
+  X-Robots-Tag: noindex, nofollow

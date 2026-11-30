@@ -15,6 +15,7 @@ import {
   STOPS_META_KEY,
   STOPS_PART_PREFIX,
   lookupStops,
+  isStale,
   recordLookup,
   refreshStep,
   resetStopIndexMemo,
@@ -91,8 +92,8 @@ describe("stop index from LTA_PROXY (2.0.1, on demand)", () => {
     expect(steps.filter((s) => s === "stops").length).toBeGreaterThan(1);
     expect(steps.filter((s) => s === "routes").length).toBeGreaterThan(1);
     expect(steps.slice(-5)).toEqual(["index", "index", "index", "index", "built"]); // one step per code group, the last publishes
-    expect(await readIndex()).toEqual({ header: { v: 2, asOf: new Date(NOW).toISOString(), sourceLastUpdated: SRC }, stops: EXPECTED_SMALL });
-    expect(await env.TOKEN_KV.get(STOPS_META_KEY, "json")).toEqual({ v: 2, asOf: new Date(NOW).toISOString(), sourceLastUpdated: SRC, count: 4 });
+    expect(await readIndex()).toEqual({ header: { v: 2, geo: 1, asOf: new Date(NOW).toISOString(), sourceLastUpdated: SRC }, stops: EXPECTED_SMALL });
+    expect(await env.TOKEN_KV.get(STOPS_META_KEY, "json")).toEqual({ v: 2, asOf: new Date(NOW).toISOString(), sourceLastUpdated: SRC, count: 4, geo: true });
     for (const k of [STOPS_BUILD_KEY, STOPS_LOCK_KEY]) expect(await env.TOKEN_KV.get(k), k).toBeNull();
     // The request path reads the TSV with indexOf.
     expect(lookupStops(textLookup(await env.TOKEN_KV.get(STOPS_KEY)), ["52009", "01012"]).stops).toEqual([
@@ -273,6 +274,25 @@ describe("GET /api/stops", () => {
       expect(res.status, q).toBe(400);
       expect(((await res.json()) as { error: { code: string } }).error.code).toBe("invalid_codes");
     }
+  });
+
+  it("2.0.4: the index carries stop coordinates; near() finds the nearest stop within the radius, never a services field", async () => {
+    const { fetcher } = fakeProxy(smallDatasets(SRC));
+    await buildAll(withProxy(fetcher), NOW, TINY);
+    const ix = textLookup(await env.TOKEN_KV.get(STOPS_KEY))!;
+    expect(ix.row("52009")).toEqual(["Toa Payoh Int", "Lor 6 Toa Payoh", ["8", "139", "410W"]]);
+    expect(ix.near(1.3301, 103.85, 150)).toEqual({ code: "52009", name: "Toa Payoh Int", road: "Lor 6 Toa Payoh", m: 11 });
+    expect(ix.near(1.3401, 103.86, 150)).toBeNull();
+    // An index without coordinates (2.0.1–2.0.4-rc.1) still serves rows, finds no stop, and counts as stale.
+    expect(textLookup('{"v":2,"asOf":"2026-11-27T23:00:00.000Z"}\n52009\tToa Payoh Int\tLor 6 Toa Payoh\t8,139\n')!.near(1.33, 103.85, 150)).toBeNull();
+    expect(isStale({ v: 2, asOf: new Date(NOW).toISOString(), sourceLastUpdated: SRC, count: 4 }, SRC, NOW)).toBe(true);
+  });
+
+  it("2.0.4: /api/revgeocode with no address answers the nearest stop (fixture index in fixture mode)", async () => {
+    const res = await get("/api/revgeocode?lat=1.33270&lng=103.84750", { ...env, FIXTURE_MODE: "1" } as E);
+    expect(await res.json()).toEqual({ name: "", address: "", postal: "", sample: true, stop: { code: "52009", name: "Toa Payoh Int", road: "Lor 6 Toa Payoh", m: 9 } });
+    const far = await get("/api/revgeocode?lat=1.4386&lng=103.8039", { ...env, FIXTURE_MODE: "1" } as E);
+    expect(await far.json()).toEqual({ name: "", address: "", postal: "", sample: true });
   });
 
   it("fixture mode answers from the synthetic fixture index", async () => {

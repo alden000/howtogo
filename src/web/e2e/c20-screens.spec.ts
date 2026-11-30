@@ -129,7 +129,8 @@ test.describe('H10 Show the driver', () => {
         await boot(page, '/settings', { size });
         await openHelp(page);
         await tid(page, 'help-driver').click();
-        await expect(tid(page, 'driver-card')).toContainText('请载我到 · Please take me to');
+        // 2.0.4-rc.2: no trip → Home mode, 请载我回家 (never 请载我到 + Home).
+        await expect(tid(page, 'driver-lead')).toHaveText('请载我回家 · Please take me home');
         await expect(tid(page, 'driver-postal')).toHaveText('310079');
         const r = await tid(page, 'driver-postal').boundingBox();
         expect(r!.y + r!.height).toBeLessThanOrEqual(w === 360 ? 740 : 844);
@@ -153,11 +154,11 @@ test.describe('H10 Show the driver', () => {
     await expect(tid(page, 'driver-addr')).toContainText('Toa Payoh Central, Singapore');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('howtogo.places')!).home.postal)).toBe('310177');
   });
-  test('no Home: 还没设好你的家 + 设好你的家; here card from the switch row', async ({ page }) => {
+  test('no Home: 还没设好家的地址 + 设好你的家; here card from the switch row', async ({ page }) => {
     await boot(page, '/settings', { home: null });
     await openHelp(page);
     await tid(page, 'help-driver').click();
-    await expect(tid(page, 'driver-nohome')).toContainText('还没设好你的家');
+    await expect(tid(page, 'driver-nohome')).toContainText('还没设好家的地址');
     await shot(page, 'v2-H10-nohome-light-100-zh');
     await tid(page, 'driver-switch-here').click();
     await expect(tid(page, 'driver-card')).toContainText('我在这里 · I am here');

@@ -35,7 +35,7 @@ const zh = {
   d_home: '我的家',
   d_here: '我在哪里',
   d_rotate: '转过来，字会更大',
-  d_nohome: '还没设好你的家',
+  d_nohome: '还没设好家的地址',
   d_sethome: '设好你的家',
   d_title: '给司机看',
   // P1 Share
@@ -159,7 +159,7 @@ const en: typeof zh = {
   d_home: 'My home',
   d_here: 'Where I am',
   d_rotate: 'Turn the phone for bigger text',
-  d_nohome: "Your Home isn't set yet",
+  d_nohome: "Home isn't set yet",
   d_sethome: 'Set your Home',
   d_title: 'Show the driver',
   s_send: 'Send to {fam} by WhatsApp',

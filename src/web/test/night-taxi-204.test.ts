@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { destination as offset, type Place } from '@howtogo/shared';
 import { chooseDriverTab, NEAR_HOME_M, tripDestination } from '../src/views/driverTarget';
-import { CDG_IOS, CDG_PKG, CDG_WEB, cdgLink, GRAB_PKG, GRAB_PREFILL, GRAB_WEB, grabBookingIntent, grabBookingUri, grabLink, launcherIntent, playUrl, taxiOs } from '../src/views/taxiLinks';
+import { CDG_IOS, CDG_PKG, CDG_WEB, cdgLink, GRAB_ANDROID_VARIANT, GRAB_PKG, GRAB_VARIANTS, GRAB_WEB, grabAndroidHref, grabBookingUri, grabLink, launcherIntent, playUrl, taxiOs } from '../src/views/taxiLinks';
 
 const HOME: Place = { name: 'Blk 79 Toa Payoh Lor 4', lat: 1.3355, lng: 103.8505, address: '79 Lorong 4 Toa Payoh Singapore 310079', postal: '310079' };
 const BEO: Place = { name: 'The Beo Crescent', lat: 1.2889, lng: 103.8287 };
@@ -66,33 +66,34 @@ describe('taxi links (2.0.4)', () => {
       'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.example.app;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.example.app;end',
     );
   });
-  it('Grab on Android = a clean launcher intent, never the bare grab://open that closed the app', () => {
+  it('rc.2 Grab on Android = GRAB_ANDROID_VARIANT (launcher), NO Play Store fallback, probed for the no-Grab note', () => {
     const l = grabLink('android', { to: BEO });
-    expect(GRAB_PREFILL).toBe(false);
-    expect(l).toEqual({ href: launcherIntent(GRAB_PKG), probe: false });
-    expect(l.href).toContain('package=com.grabtaxi.passenger;');
+    expect(GRAB_ANDROID_VARIANT).toBe('launcher');
+    expect(l).toEqual({ href: 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.grabtaxi.passenger;end', probe: true });
+    expect(l.href).not.toContain('browser_fallback_url');
+    expect(l.href).not.toContain('play.google.com');
     expect(l.href).not.toContain('intent://open#');
-    expect(l.href).not.toContain('scheme=grab');
-    expect(decodeURIComponent(l.href)).toContain(playUrl(GRAB_PKG));
+    expect(grabLink('android', { to: BEO }).href).toBe(grabAndroidHref(GRAB_ANDROID_VARIANT, BEO));
   });
   it('Grab on iOS = grab:// with the not-installed probe; elsewhere the Grab page', () => {
     expect(grabLink('ios')).toEqual({ href: 'grab://', probe: true });
     expect(grabLink('other')).toEqual({ href: GRAB_WEB, probe: false });
   });
-  it('Grab booking form (off until a device test): drop-off and pick-up prefilled', () => {
+  it('the five /lab/taxi variants, exactly (Woodlands → TTSH), none with a fallback', () => {
+    const TO = { name: 'Tan Tock Seng Hospital', lat: 1.3214, lng: 103.8459 };
+    const FROM = { lat: 1.4386, lng: 103.8039, address: 'Woodlands' };
+    const drop = 'screenType=BOOKING&dropOffLatitude=1.321400&dropOffLongitude=103.845900&dropOffAddress=Tan+Tock+Seng+Hospital';
+    expect(GRAB_VARIANTS.map((v) => grabAndroidHref(v, TO, FROM))).toEqual([
+      `intent://open?${drop}#Intent;scheme=grab;package=com.grabtaxi.passenger;end`,
+      `intent://open?${drop}&pickUpLatitude=1.438600&pickUpLongitude=103.803900&pickUpAddress=Woodlands#Intent;scheme=grab;package=com.grabtaxi.passenger;end`,
+      `grab://open?${drop}`,
+      'intent://#Intent;scheme=grab;package=com.grabtaxi.passenger;end',
+      'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.grabtaxi.passenger;end',
+    ]);
+    // Without a destination the booking variants fall back to the launcher, never an empty booking screen.
+    expect(grabAndroidHref('booking-intent', null)).toBe(grabAndroidHref('launcher'));
     const u = new URL(grabBookingUri({ ...BEO, address: '1 Beo Crescent' }, HOME));
-    expect(u.protocol).toBe('grab:');
-    const q = new URLSearchParams(u.search);
-    expect(q.get('screenType')).toBe('BOOKING');
-    expect(q.get('dropOffLatitude')).toBe('1.288900');
-    expect(q.get('dropOffLongitude')).toBe('103.828700');
-    expect(q.get('dropOffAddress')).toBe('1 Beo Crescent');
-    expect(q.get('pickUpLatitude')).toBe('1.335500');
-    const i = grabBookingIntent(BEO);
-    expect(i).toMatch(/^intent:\/\/open\?screenType=BOOKING&dropOffLatitude=1\.288900&dropOffLongitude=103\.828700&dropOffAddress=The\+Beo\+Crescent#Intent;scheme=grab;package=com\.grabtaxi\.passenger;S\.browser_fallback_url=https%3A%2F%2Fplay\.google\.com%2F.*;end$/);
-    expect(i).not.toContain('pickUp');
-    expect(grabLink('android', { to: BEO, prefill: true }).href).toBe(i);
-    expect(grabLink('android', { to: null, prefill: true }).href).toBe(launcherIntent(GRAB_PKG));
+    expect(new URLSearchParams(u.search).get('pickUpLatitude')).toBe('1.335500');
   });
   it('CDG Zig: launcher intent for com.codigo.comfort with Play Store fallback (not the website); App Store on iOS', () => {
     expect(CDG_PKG).toBe('com.codigo.comfort');

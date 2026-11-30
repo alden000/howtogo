@@ -18,6 +18,7 @@ export type RouteName =
   | 'settings_sub'
   | 'about'
   | 'privacy'
+  | 'lab_taxi'
   | 'welcome'
   /** 2.0 F1 first run pages 2–4: params.step = size | name | home (page 1 = /welcome). */
   | 'welcome_step'
@@ -60,6 +61,8 @@ const TABLE: { name: RouteName; re: RegExp; keys: string[] }[] = [
   { name: 'settings_sub', re: /^\/settings\/(me|places|family|size|lang|colour|sound|route|more)\/?$/, keys: ['sub'] },
   { name: 'about', re: /^\/about\/?$/, keys: [] },
   { name: 'privacy', re: /^\/privacy\/?$/, keys: [] },
+  // 2.0.4-rc.2: hidden Grab link test page (not linked, noindex).
+  { name: 'lab_taxi', re: /^\/lab\/taxi\/?$/, keys: [] },
   { name: 'welcome', re: /^\/welcome\/?$/, keys: [] },
   { name: 'welcome_step', re: /^\/welcome\/(size|name|home)\/?$/, keys: ['step'] },
   { name: 'family', re: /^\/family\/?$/, keys: [] },
@@ -92,7 +95,7 @@ export function matchRoute(url: string): RouteMatch {
 }
 
 /** Public standalone pages: Back from them leaves the app (no seeded Home entry). L1 /privacy is linked from V and W. */
-export const STANDALONE: ReadonlySet<RouteName> = new Set(['viewer', 'setup', 'privacy']);
+export const STANDALONE: ReadonlySet<RouteName> = new Set(['viewer', 'setup', 'privacy', 'lab_taxi']);
 
 /** Screens that are the root of the in-app stack (no Home seeded underneath). F1 first run is a root. */
 export const ROOTS: ReadonlySet<RouteName> = new Set(['home', 'welcome']);

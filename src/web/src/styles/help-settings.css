@@ -65,6 +65,9 @@
 .driver .dname{font-size:var(--fs-name,64px);font-weight:600;margin-bottom:10px}
 .driver .daddr{font-size:var(--fs-addr,34px);margin-bottom:14px}
 .driver .dpostal{margin-bottom:14px}
+.driver .dname.dsoft{font-size:min(var(--fs-name,64px),44px)}
+.driver .dpre{font-size:24px;font-weight:600;margin-bottom:6px}
+.driver .dcoords{font-size:18px;color:#5A524A;margin-bottom:14px;font-variant-numeric:tabular-nums}
 .driver .dpostal span{display:inline-block;font-size:var(--fs-postal,64px);font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums;background:var(--sg-sun);color:var(--sg-ink);border-radius:var(--r-sign);padding:2px 16px;max-width:100%}
 .driver .dzh{font-size:var(--fs-zh,32px);font-weight:600}
 .c-dnone{padding:80px 0 24px;display:flex;flex-direction:column;gap:16px;font-size:28px;font-weight:600}
@@ -90,3 +93,10 @@
 main.scroll>.topbar{margin:0 calc(var(--s-5) * -1)}
 .c-ftitle{margin:0 0 var(--s-3)}
 .c-pv .pv>h1{margin:0 0 var(--s-3)}
+/* 2.0.4-rc.2 /lab/taxi: Grab link test page (hidden) */
+.c-lab{padding:16px}
+.c-lab-trip{font-size:20px;font-weight:600;margin:8px 0}
+.c-lab-list{list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:20px}
+.c-lab-bt{justify-content:flex-start;gap:16px;text-decoration:none;text-align:left}
+.c-lab-n{font-size:32px;font-weight:600;min-width:1.2em}
+.c-lab-url{margin:6px 4px 0;font-size:12px;line-height:1.35;color:var(--c-ink-2);word-break:break-all;font-family:ui-monospace,monospace}

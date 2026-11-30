@@ -20,6 +20,7 @@ import { v2t } from '../i18n/v20ui';
 import { useC20 } from '../i18n/other20';
 import type { DriverTab } from '../router/flow';
 import { chooseDriverTab, tripDestination } from './driverTarget';
+import { driverCard, SR_LEAD, usableHome, whereAmILines } from './driverCard';
 import { stepGroup, vehicleIcon } from './guideModel';
 import type { FakePlatform } from '../platform';
 
@@ -140,7 +141,6 @@ const digits = (s: string) => s.split('').join(' ');
  */
 export function DriverSheet() {
   const { router, store, platform, api } = useServices();
-  const t = useT();
   const c = useC20();
   const lang = store.settings.value.lang;
   const trip = store.trip.value;
@@ -151,12 +151,18 @@ export function DriverSheet() {
   // 2.0.4: the trip destination (running trip, else the plan on H3/H4/guidance) whenever there is one; see driverTarget.ts.
   const dest = tripDestination({ trip, planTo: store.plan.value.to, route: router.route.value.name });
   const [tab, setTab] = useState<DriverTab>(() => chooseDriverTab({ requested: data.tab, dest, home: home ?? null, here: here.peek() }));
-  const tabs = (['dest', 'home', 'here'] as DriverTab[]).filter((x) => x !== tab && (x !== 'dest' || dest));
+  const [finding, setFinding] = useState(false);
   const [hint] = useState(() => !rotateShown && (rotateShown = true));
   useEffect(() => {
     log(`state:driver-${tab}`);
-    // QA-38 (AC 36): always a fresh fix + address for "here".
-    if (tab === 'here') void locate(platform, api);
+    // QA-38 (AC 36): always a fresh fix + address for "here" (2.0.4-rc.2: 正在找地址… meanwhile).
+    if (tab !== 'here' || offline) return;
+    let live = true;
+    setFinding(true);
+    void locate(platform, api).finally(() => live && setFinding(false));
+    return () => {
+      live = false;
+    };
   }, [tab]);
   useEffect(() => {
     void platform.wakeLock.acquire();
@@ -167,25 +173,20 @@ export function DriverSheet() {
       if (!store.trip.peek()) void platform.wakeLock.release();
     };
   }, []);
-  let p: Place | null = null;
-  if (tab === 'dest') p = dest;
-  else if (tab === 'home') p = home ?? null;
-  else {
-    const h = last ?? here.value;
-    p = h ? { name: h.label ?? '', lat: h.lat, lng: h.lng, ...(h.address ? { address: h.address } : {}), ...(h.postal ? { postal: h.postal } : {}) } : null;
-  }
+  // 1.2 back-fill (QA-72): a destination / Home without a postal code gets its address once.
+  const target: Place | null = tab === 'dest' ? dest : tab === 'home' ? usableHome(home) : null;
   const [filled, setFilled] = useState<{ key: string; address: string; postal: string } | null>(null);
-  const fillKey = p && tab !== 'here' && !hasPostal(p) ? `${p.lat},${p.lng}` : '';
+  const fillKey = target && !hasPostal(target) ? `${target.lat},${target.lng}` : '';
   useEffect(() => {
-    if (!fillKey || offline || !p) return;
-    const target = p;
+    if (!fillKey || offline || !target) return;
+    const p = target;
     let live = true;
-    void backfillAddress(api, target).then((r) => {
+    void backfillAddress(api, p).then((r) => {
       if (!r) return;
       if (live) setFilled({ key: fillKey, ...r });
       const cur = store.places.peek();
-      if (cur.home && samePoint(cur.home, target) && !hasPostal(cur.home)) store.setHome({ ...cur.home, ...r });
-      const i = cur.others.findIndex((o) => samePoint(o, target) && !hasPostal(o));
+      if (cur.home && samePoint(cur.home, p) && !hasPostal(cur.home)) store.setHome({ ...cur.home, ...r });
+      const i = cur.others.findIndex((o) => samePoint(o, p) && !hasPostal(o));
       if (i >= 0) store.places.value = { ...store.places.peek(), others: store.places.peek().others.map((o, k) => (k === i ? { ...o, ...r } : o)) };
       log('driver:backfill');
     });
@@ -193,33 +194,33 @@ export function DriverSheet() {
       live = false;
     };
   }, [fillKey, offline]);
-  if (p && tab !== 'here' && filled && filled.key === `${p.lat},${p.lng}` && !hasPostal(p)) p = { ...p, ...filled };
-  // QA-59: sample mode has no address for the real position → "My location" (never an invented place name).
-  const sampleHere = tab === 'here' && !last && !!here.value?.sample && !here.value.label;
-  let name = '';
-  let addr = '';
-  if (tab === 'here' && p) {
-    const w = sampleHere ? { lines: ['My location'], near: null } : whereAmILines(p);
-    name = w.near ?? w.lines[0] ?? '';
-    addr = w.near ? (w.lines[0] ?? '') : '';
-    if (!name && !addr) name = `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
-  } else if (p) {
-    name = p.name;
-    const street = streetLine(p.address);
-    addr = street && street.toLowerCase() !== p.name.toLowerCase() ? street : '';
-  }
-  if (p && (addr || tab !== 'here')) addr = addr ? `${addr}, Singapore` : 'Singapore';
-  const postal = p ? (postalOf(p) ?? '') : '';
-  const zhName = tab !== 'here' ? (p?.zh ?? '') : '';
-  const lead = tab === 'here' ? '我在这里 · I am here' : '请载我到 · Please take me to';
-  const srLead = tab === 'here' ? (lang === 'en' ? 'I am here' : '我在这里') : lang === 'en' ? 'Please take me to' : '请载我到';
-  const sr = [srLead, name, addr, postal ? `${lang === 'en' ? 'postal code' : '邮区'} ${digits(postal)}` : '', zhName].filter(Boolean).join('，');
+  const withFill = (p: Place | null | undefined) => (p && filled && filled.key === `${p.lat},${p.lng}` && !hasPostal(p) ? { ...p, ...filled } : (p ?? null));
+  // 2.0.4-rc.2: the mode, its lead and its lines come from one pure function (driverCard.ts, unit-tested).
+  const card = driverCard({ mode: tab, dest: withFill(dest), home: withFill(usableHome(home)), here: last ?? here.value, finding: finding && !last });
+  const mode = card.mode;
+  const sr =
+    card.kind === 'nohome'
+      ? c('d_nohome')
+      : [
+          SR_LEAD[mode][lang === 'en' ? 'en' : 'zh'],
+          card.kind === 'card' && card.pre ? (lang === 'en' ? 'near bus stop' : '近巴士站') : '',
+          card.kind === 'finding' || card.kind === 'notfound' ? (lang === 'en' ? card.addr : card.name) : card.name,
+          card.kind === 'card' ? card.addr : '',
+          card.kind === 'card' && card.postal ? `${lang === 'en' ? 'postal code' : '邮区'} ${digits(card.postal)}` : '',
+          card.kind === 'card' ? card.zh : '',
+        ]
+          .filter(Boolean)
+          .join('，');
+  const name = card.kind === 'nohome' ? '' : card.name;
+  const addr = card.kind === 'nohome' ? '' : card.addr;
+  const postal = card.kind === 'card' ? card.postal : '';
+  const zhName = card.kind === 'card' ? card.zh : '';
 
   // Fit loop (§3.8): px only, so the card is identical at every app text size (AC 51, AC 74).
-  const card = useRef<HTMLDivElement>(null);
+  const cardEl = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const el = card.current;
+    const el = cardEl.current;
     if (!el) return;
     const fit = () => {
       const avail = innerHeight - (row.current?.offsetHeight ?? 0) - 24;
@@ -233,16 +234,15 @@ export function DriverSheet() {
     void document.fonts?.ready.then(fit);
     addEventListener('resize', fit);
     return () => removeEventListener('resize', fit);
-  }, [tab, name, addr, postal, zhName]);
+  }, [mode, card.kind, name, addr, postal, zhName]);
 
-  const noHome = tab === 'home' && !home;
   const label = (x: DriverTab) => c(x === 'dest' ? 'd_dest' : x === 'home' ? 'd_home' : 'd_here');
   return (
-    <div class="c-driverwrap" role="dialog" aria-modal="true" aria-label={c('d_title')} data-testid="sheet-driver">
+    <div class="c-driverwrap" role="dialog" aria-modal="true" aria-label={c('d_title')} data-testid="sheet-driver" data-mode={mode}>
       <button type="button" class="c-dclose" data-testid="driver-close" aria-label={v2t(lang, 'close')} onClick={() => router.closeSheet()}>
         <Icon name="close" />
       </button>
-      {noHome ? (
+      {card.kind === 'nohome' ? (
         <div class="c-dnone" data-testid="driver-nohome">
           <p>{c('d_nohome')}</p>
           <Button variant="hero" testid="driver-sethome" onClick={() => router.navigate('/search?mode=home')}>
@@ -250,12 +250,19 @@ export function DriverSheet() {
           </Button>
         </div>
       ) : (
-        <div class="driver" ref={card} data-testid="driver-card" lang="en">
+        <div class="driver" ref={cardEl} data-testid="driver-card" data-kind={card.kind} lang="en">
           <h1 class="sr">{sr}</h1>
           <div aria-hidden="true">
-            <p class="dlead">{lead}</p>
+            <p class="dlead" data-testid="driver-lead">
+              {card.lead}
+            </p>
+            {card.kind === 'card' && card.pre && (
+              <p class="dpre" data-testid="driver-pre">
+                {card.pre}
+              </p>
+            )}
             {name && (
-              <p class="dname" data-fit data-testid="driver-name">
+              <p class={card.kind === 'card' ? 'dname' : 'dname dsoft'} data-fit data-testid="driver-name">
                 {name}
               </p>
             )}
@@ -274,19 +281,23 @@ export function DriverSheet() {
                 {zhName}
               </p>
             )}
-            {!p && <p class="daddr">{t('loading')}</p>}
+            {card.kind === 'notfound' && card.coords && (
+              <p class="c-cap dcoords" data-testid="driver-coords">
+                {card.coords}
+              </p>
+            )}
           </div>
         </div>
       )}
       <div class="c-dbelow">
         <div class="c-dswitch" ref={row}>
-          {tabs.map((x) => (
+          {card.switches.map((x) => (
             <Button variant="sec" testid={`driver-switch-${x}`} onClick={() => setTab(x)}>
               {label(x)}
             </Button>
           ))}
         </div>
-        {tab === 'here' && last && (
+        {mode === 'here' && last && (
           <p class="c-cap" data-testid="here-at">
             {c('w_at', { time: clock(last.at, lang) })}
           </p>
@@ -303,19 +314,7 @@ export function DriverSheet() {
   );
 }
 
-/**
- * QA-38 (M4 AC 36) "Where I am": the reverse-geocoded street address in huge type (without the trailing
- * "Singapore 123456", which the postal chip shows), then "附近：<building>" when the building name is not
- * already the address. No address → the place name alone.
- */
-export function whereAmILines(p: { name: string; address?: string }): { lines: string[]; near: string | null } {
-  const name = p.name.trim();
-  const street = (p.address ?? '').replace(/\s*Singapore\s*\d{6}$/i, '').trim();
-  if (!street) return { lines: name ? [name] : [], near: null };
-  // OneMap addresses end with the building name ("51 Bishan Street 13 Bishan Community Club"): show it once, as "near".
-  const bare = name && street.toLowerCase().endsWith(` ${name.toLowerCase()}`) ? street.slice(0, -name.length - 1).trim() : street;
-  return { lines: [bare], near: name && name.toLowerCase() !== bare.toLowerCase() ? name : null };
-}
+export { whereAmILines };
 
 /** G7 voice help (6c.11): how to add a Chinese voice; the device's platform first. */
 export function VoiceHelpSheet() {

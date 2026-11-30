@@ -2515,3 +2515,134 @@ Branch `dev/2.0.4` (worktree howtogo-203), from released 2.0.3 + the director-lo
 - `night-203.spec.ts` expects `routes-taxi` → Help: now the taxi block (`late-taxi-grab`/`-cdg`, `routes-driver` = 给司机看地址 / Show the driver).
 - `help-settings.spec.ts` (995 last in H9), `offline-perf.spec.ts` (`help-995` in H9), `parity.spec.ts` (995 reach: now Help → 更多帮忙 → 打 995, 3 taps) and `screens.ts` (H9 fold) expect 995 in the main sheet.
 - `routes-guide.spec.ts`: the no-routes panel still has `routes-taxi` (unchanged).
+
+
+## 2026-11-30 — Developer: 2.0.4-rc.2 (Grab link test page, strict driver card modes, near-bus-stop fallback), web only
+Branch `dev/2.0.4` (worktree howtogo-203), on rc.1 a7f7680 + QA 377bee4. It follows the Director's "2.0.4 preview phone check" (e43aab9, read from the main checkout). Nothing deployed or pushed.
+
+Outside calls: one web search about Grab's passenger deep link, with generic terms only. No owner address, email, domain or URL was sent anywhere. The owner's screenshots (qa/.out/owner-204b/) were viewed only. Fixtures use the fictional Home (Blk 79 Toa Payoh) and the public sample trip below.
+
+### 1. Grab link test page `/lab/taxi` (`views/labTaxi.tsx`)
+- Hidden:
+  - not linked from the UI (an e2e test checks this);
+  - `<meta name="robots" content="noindex, nofollow">`, plus `X-Robots-Tag: noindex, nofollow` for `/lab/*` in `_headers`;
+  - a standalone route (`lab_taxi`), lazy chunk, fine in production.
+- Fixed sample trip: Woodlands 1.4386,103.8039 → Tan Tock Seng Hospital 1.3214,103.8459.
+- Five big numbered buttons, each a real `<a href>` (no location.href), with its URL in small monospace text under it. A line under them says which number Book with Grab uses now.
+- **The 5 variants, exactly as shipped** (none has `S.browser_fallback_url`):
+  1. `intent://open?screenType=BOOKING&dropOffLatitude=1.321400&dropOffLongitude=103.845900&dropOffAddress=Tan+Tock+Seng+Hospital#Intent;scheme=grab;package=com.grabtaxi.passenger;end`
+  2. `intent://open?screenType=BOOKING&dropOffLatitude=1.321400&dropOffLongitude=103.845900&dropOffAddress=Tan+Tock+Seng+Hospital&pickUpLatitude=1.438600&pickUpLongitude=103.803900&pickUpAddress=Woodlands#Intent;scheme=grab;package=com.grabtaxi.passenger;end`
+  3. `grab://open?screenType=BOOKING&dropOffLatitude=1.321400&dropOffLongitude=103.845900&dropOffAddress=Tan+Tock+Seng+Hospital`
+  4. `intent://#Intent;scheme=grab;package=com.grabtaxi.passenger;end`
+  5. `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.grabtaxi.passenger;end`
+- Research:
+  - Grab still publishes no passenger deep link.
+  - `screenType` is a real Grab parameter: grab.com's own pages use `grab://open?screenType=…` links.
+  - The `BOOKING` + `dropOff…`/`pickUp…` form is community-reported only (a 2024 forum post).
+- Likely cause of rc.1 → Play Store: Chrome treats `intent:` links as browsable, and Grab's launcher activity is probably not. The intent then did not resolve, and Chrome used the fallback.
+  - Variant 5 is rc.1 without the fallback.
+  - If Chrome itself opens the Play Store for an unresolved `package=` intent, the owner will see that on variant 5.
+- **One builder, one switch** (`views/taxiLinks.ts`):
+  - `grabAndroidHref(variant, to, from)` builds all five.
+  - `GRAB_ANDROID_VARIANT` (now `'launcher'`) is the one line to change when the owner picks.
+  - `grabLink('android')` uses it and passes the trip destination (`tripDestination`) and her position, so a booking variant gets them.
+  - Variants 1–3 with no destination fall back to the launcher.
+- Until the owner picks:
+  - rc.1 behaviour, minus the Play Store fallback for Grab;
+  - Android now probes too: if the page is still visible 1.5 s after the tap, the existing note 好像没有 Grab。可以用下面的方法。 shows.
+  - CDG Zig is unchanged. The Play Store page is right there, because Zig is not on the owner's phone.
+  - `GRAB_PREFILL` is gone.
+
+### 2. Driver card modes, strict (`views/driverCard.ts`, pure; `DriverSheet` renders it)
+- `driverCard({ mode, dest, home, here, finding })` returns `card | nohome | finding | notfound`, with the lead, the lines and `switches`.
+  - `switches` are the other modes of the card shown; dest only when there is a trip destination.
+  - The tab choice stays `chooseDriverTab` (rc.1).
+- **Destination:** 请载我到 · Please take me to + the trip destination (lines unchanged).
+- **Home:** 请载我回家 · Please take me home + the saved Home (name, street, postal code).
+  - No Home → the calm state 还没设好家的地址 / "Home isn't set yet", with 设好你的家, which opens the existing set-home search.
+  - A Home that is only "我现在的位置 / Where I am now / 我的位置 / My location", with no address or postal code, counts as not set. This is what the preview saved for the owner ("use where I am" in sample mode).
+  - Such a Home with an address is named by its street.
+  - Never the current location as Home; never 请载我到 + 我现在的位置.
+- **Here:** 我在这里 · I am here + the reverse-geocoded address.
+  - No address → the nearest bus stop: a small line 近巴士站 · Near bus stop, then “Blk 693B” (46971), then the road.
+  - Neither → 找不到地址 / Address not found, with the coordinates at 18 px under it, never as the headline.
+  - While the fresh fix and address are being looked up: 正在找地址… / Finding the address….
+  - The QA-59 sample-mode "My location" headline is gone from the card. Sample mode now shows the stop or 找不到地址.
+- Bus stop source (Worker):
+  - `/api/revgeocode` with no OneMap address now answers `{name:"",address:"",postal:"",stop:{code,name,road,m}}` for the nearest stop within 150 m. With no stop that close it is still 404.
+  - Stop index lines gain `lat,lng` after the services, with `"geo":1` in the header and `geo:true` in meta.
+  - An old index without coordinates is still served for `/api/stops` but counts as stale, so the next on-demand build (the usual ~16 steps) adds them. Until then the fallback finds no stop.
+  - Fixture mode: the 4 fixture stops got approximate coordinates. The demo mock API does the same from its mock stops.
+  - API.md updated.
+
+### 3. Preview realism
+- Fixture-mode revgeocode never names a position, so on the preview "Here" always falls back.
+- The fixture stop index has only 4 stops: Toa Payoh Int, Tan Tock Seng Hosp, Blk 215 Ang Mo Kio Ave 1, Ang Mo Kio Int.
+- The fallback works with it: in a worker test, a point about 9 m from Toa Payoh Int gets that stop.
+- **The preview has too few stops for the owner's real position.** In Woodlands no fixture stop is within 150 m, so the preview shows 找不到地址 with the small coordinates.
+- To see the bus-stop card on the preview, stand near one of the 4 stops (or fake a location there). Production uses the full LTA index.
+
+### Visible changes
+- H10 Home mode (zh/en card text): lead **请载我回家 · Please take me home** (was 请载我到 · Please take me to).
+- H10 no Home:
+  - zh **还没设好家的地址** (was 还没设好你的家);
+  - en **Home isn't set yet** (was "Your Home isn't set yet");
+  - a Home saved as 我现在的位置 with no address now shows this state, not "请载我到 · 我现在的位置 / Singapore".
+- H10 Here (was: raw coordinates as the headline, or "My location"):
+  - no address: **近巴士站 · Near bus stop** + **“<stop name>” (<code>)** + road;
+  - no address and no stop: **找不到地址 / Address not found**, with small coordinates;
+  - while looking: **正在找地址… / Finding the address…**.
+- Book with Grab on Android no longer goes to the Play Store. If Grab does not open, 好像没有 Grab。可以用下面的方法。 shows under the button.
+- New hidden page /lab/taxi (zh/en):
+  - **Grab 链接测试 / Grab link test** and the sample trip;
+  - **每个按钮按一次。记下哪一个号码能打开 Grab，还有终点有没有填好。**;
+  - buttons 1–5, and **“用 Grab 叫车”现在用：5**.
+- About: 版本 2.0.4-rc.2.
+
+### Tests
+- Unit `test/driver-card-204.test.ts` (33):
+  - each mode × Home set / unset / "我现在的位置" placeholder × here with address / stop / none;
+  - finding; no fix;
+  - never 请载我到 + 我现在的位置, in any combination;
+  - the switch row never names the mode shown;
+  - the /lab/taxi trip and its 5 links.
+- Unit `test/night-taxi-204.test.ts`:
+  - Grab Android = `GRAB_ANDROID_VARIANT` launcher, no fallback, probed;
+  - the 5 variant strings, exactly;
+  - booking variants with no destination → launcher.
+- Worker `test/stops.test.ts`:
+  - the header and meta carry `geo`;
+  - `near()` finds the nearest stop within 150 m and never parses a services field;
+  - an index without coordinates still serves rows, finds no stop, and is stale;
+  - `/api/revgeocode` in fixture mode adds the fixture stop near Toa Payoh Int, and nothing in Woodlands.
+- Dev-e2e `driver-modes-204.spec.ts` (new, 7):
+  - Destination → Home → Here: leads and switch rows;
+  - no Home: calm state; set-home → /search?mode=home;
+  - the owner's preview case (en);
+  - 正在找地址… then the address;
+  - the bus-stop card;
+  - 找不到地址 with small coordinates;
+  - /lab/taxi: 5 real links, URLs shown, noindex, no link to /lab in the app.
+- `c20-screens.spec.ts` H10: the new Home lead and no-Home copy.
+- Baselines (Docker):
+  - re-recorded `v2-H10-home-{light,dark}-{100,200}-zh`, `v2-H10-home-light-360-200-zh`, `v2-H10-nohome-light-100-zh`;
+  - new `v2-H10-here-stop-light-100-zh`, `v2-H10-here-none-light-100-zh`.
+
+**Results.**
+- Typecheck 0 (shared, web app + SW, worker).
+- Unit: shared 486/486, web 500/500, worker 332/332, scripts 13/13.
+- Build budgets OK: home 95.6/100, app 232.2/250, viewer 56.8/60, css 17.8/30 KB.
+- Docker dev-e2e, full suite (under the lock, 10:54–11:00): 239/240.
+  - The one failure: b20 `v2-G1-walk-light-100-zh`, the pocket view caught while fading in, with 2 workers. This round does not touch it.
+  - It passed alone ×2, and the whole b20 file then passed 25/25.
+- Lock released. No servers or containers of mine left.
+
+### For QA
+- `qa/tests/v20/night-taxi-204.spec.ts` 4a expects `GRAB_PREFILL`, the `prefill` option and a Play Store fallback on the Grab launcher.
+  - Now: `GRAB_ANDROID_VARIANT` / `grabAndroidHref`, and Grab on Android has no fallback (`probe: true`).
+  - CDG is unchanged.
+- Any spec that expects the rc.1 copy needs the rc.2 copy:
+  - 请载我到 on the no-trip driver card;
+  - 还没设好你的家;
+  - coordinates as the "here" headline.
+- On a phone: open /lab/taxi in Android Chrome with Grab installed and tap 1–5. Note which one opens Grab, and whether the drop-off is filled in.
