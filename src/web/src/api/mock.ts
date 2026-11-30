@@ -97,7 +97,15 @@ export function createMockApi(opts: MockApiOptions = {}): Api {
         r(v);
       }, latency),
     );
-  const fail = (endpoint: string, status: number, code: string, retryAfterS?: number): Promise<never> =>
+  /** 2.0.4-rc.2: approximate coordinates of the mock stop index (api/mockStops.ts; worker fixtures/stops.ts). */
+const MOCK_STOPS_GEO = [
+  { code: '52009', name: 'Toa Payoh Int', road: 'Lor 6 Toa Payoh', lat: 1.33264, lng: 103.84745 },
+  { code: '50111', name: 'Tan Tock Seng Hosp', road: 'Jln Tan Tock Seng', lat: 1.32096, lng: 103.84583 },
+  { code: '54261', name: 'Blk 215', road: 'Ang Mo Kio Ave 1', lat: 1.3672, lng: 103.8411 },
+  { code: '54009', name: 'Ang Mo Kio Int', road: 'Ang Mo Kio Ave 6', lat: 1.3696, lng: 103.8481 },
+];
+
+const fail = (endpoint: string, status: number, code: string, retryAfterS?: number): Promise<never> =>
     new Promise((_, rej) =>
       setTimeout(() => {
         log(`api:${endpoint} ${status}`);
@@ -128,7 +136,12 @@ export function createMockApi(opts: MockApiOptions = {}): Api {
     },
     revgeocode(p) {
       const near = MOCK_PLACES.map((m) => ({ m, d: haversine(p, m) })).sort((a, b) => a.d - b.d)[0];
-      if (!near || near.d > 300) return fail('revgeocode', 404, 'not_found');
+      if (!near || near.d > 300) {
+        // 2.0.4-rc.2: no place → the nearest mock stop within 150 m (as the Worker does from its stop index).
+        const stop = MOCK_STOPS_GEO.map((s) => ({ s, d: haversine(p, s) })).sort((a, b) => a.d - b.d)[0];
+        if (stop && stop.d <= 150) return wait({ name: '', address: '', postal: '', stop: { code: stop.s.code, name: stop.s.name, road: stop.s.road, m: Math.round(stop.d) } }, 'revgeocode');
+        return fail('revgeocode', 404, 'not_found');
+      }
       return wait({ name: near.m.name, address: near.m.address, postal: near.m.postal }, 'revgeocode');
     },
     nearbyBlocks(p) {

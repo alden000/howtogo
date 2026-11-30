@@ -1,7 +1,8 @@
 /**
  * 2.0 H9m More help (STYLE-GUIDE v2.0 H9m; lazy, not on Home: M7 AC 66). Every other 1.x Help row lives here
  * (AC 50): find my way again (trip) / take me home, let family see where I am (only while nothing is shared),
- * call someone else (2+ contacts), see the whole trip (trip), send my location, and the taxi hand-off (6e.6).
+ * call someone else (2+ contacts), see the whole trip (trip), send my location, and (2.0.4) 打 995 last.
+ * The taxi hand-off moved to the help sheet's 叫车 row and the night screen (taxi.tsx).
  * ‹ 返回 and Back → H9 (the sheet is its own history entry over H9).
  */
 import { useState } from 'preact/hooks';
@@ -13,7 +14,7 @@ import { isApiError } from '../api/errors';
 import { family, type Contact } from '../state/family';
 import { helpShare } from '../state/helpShare';
 import { here } from '../state/location';
-import { announce, Icon, NeedsNet, Sheet } from '../ui/kit';
+import { announce, NeedsNet, Sheet } from '../ui/kit';
 import { HelpButton, HelpButtons } from '../ui/helpButtons';
 import { Button } from '../ui/button';
 import { v2t } from '../i18n/v20ui';
@@ -78,8 +79,9 @@ export function MoreHelpSheet() {
         {contacts.length > 1 && <HelpButton kind="plain" icon="family" testid="help-call-other" label={c('mh_call_other')} onClick={() => router.navigate('/family')} />}
         {trip && <HelpButton kind="plain" icon="route" testid="help-allsteps" label={c('mh_allsteps')} onClick={() => router.replaceSheet('all-steps')} />}
         {first && <SendMyLocation first={first} />}
+        {/* 2.0.4: 995 lives here, last, not in the main help sheet; it still opens its confirm sheet. */}
+        <HelpButton kind="e995" testid="help-995" label={c('mh_995')} onClick={() => router.openSheet('confirm-995')} />
       </HelpButtons>
-      <TaxiButtons />
       <div class="c-gap">
         <Button variant="sec" icon="back" testid="morehelp-back" onClick={() => router.closeSheet()}>
           {v2t(lang, 'back')}
@@ -182,49 +184,5 @@ export function SendMyLocation({ first, place, testid = 'send-my-location', jade
     </Button>
   ) : (
     <HelpButton kind="plain" icon="msg" testid={testid} label={t('hp_sendloc', { fam: first.name })} onClick={() => void send()} />
-  );
-}
-
-const GRAB_ANDROID = 'intent://open#Intent;scheme=grab;package=com.grabtaxi.passenger;S.browser_fallback_url=https%3A%2F%2Fwww.grab.com%2Fsg%2Ftransport%2F;end';
-const CDG_ZIG = 'https://www.cdgtaxi.com.sg/';
-
-/** 6e.6 taxi hand-off: Grab (app if installed), CDG Zig; offline the buttons say 需要网络 and stay put. */
-export function TaxiButtons() {
-  const { platform } = useServices();
-  const t = useT();
-  const [noGrab, setNoGrab] = useState(false);
-  const offline = !online.value;
-  const offTap = () => {
-    void platform.vibrate('tick');
-    announce(t('need_net_sr'));
-  };
-  const grab = () => {
-    if (!online.peek()) return offTap();
-    log('taxi:grab');
-    if (/Android/i.test(navigator.userAgent)) return void (location.href = GRAB_ANDROID);
-    const t0 = Date.now();
-    location.href = 'grab://';
-    setTimeout(() => {
-      if (document.visibilityState === 'visible' && Date.now() - t0 < 3000) setNoGrab(true);
-    }, 1500);
-  };
-  return (
-    <div class="c-stack c-taxi" data-testid="taxi">
-      <Button variant="sec" icon="car" testid="taxi-grab" why={offline ? t('need_net') : undefined} onClick={grab}>
-        {t('tx_grab')}
-      </Button>
-      {noGrab && (
-        <p class="c-cap" role="status" data-testid="taxi-nograb">
-          {t('tx_nograb')}
-        </p>
-      )}
-      <Button variant="sec" icon="car" testid="taxi-cdg" why={offline ? t('need_net') : undefined} onClick={() => openExternal(CDG_ZIG)}>
-        {t('tx_cdg')}
-      </Button>
-      <p class="c-cap c-ic">
-        <Icon name="info" />
-        <span>{t('tx_note')}</span>
-      </p>
-    </div>
   );
 }

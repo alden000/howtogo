@@ -14,6 +14,10 @@ const zh = {
   mh_home: '带我回家',
   mh_call_other: '打给别的家人',
   mh_allsteps: '看全程',
+  // 2.0.4: 995 moved here from the main help sheet (last row, keeps its confirm sheet)
+  mh_995: '打 995',
+  // 2.0.4 taxi block (night screen, help sheet 叫车 row)
+  tx_driver: '给司机看地址',
   // H10w Where am I
   w_title: '你在这里',
   w_acc: '大概在这附近，相差 {m} 米以内',
@@ -31,7 +35,7 @@ const zh = {
   d_home: '我的家',
   d_here: '我在哪里',
   d_rotate: '转过来，字会更大',
-  d_nohome: '还没设好你的家',
+  d_nohome: '还没设好家的地址',
   d_sethome: '设好你的家',
   d_title: '给司机看',
   // P1 Share
@@ -138,6 +142,8 @@ const en: typeof zh = {
   mh_home: 'Take me home',
   mh_call_other: 'Call someone else',
   mh_allsteps: 'See the whole trip',
+  mh_995: 'Call 995',
+  tx_driver: 'Show the driver',
   w_title: 'You are here',
   w_acc: 'Around here, within {m} m',
   w_driver: 'Show the driver',
@@ -153,7 +159,7 @@ const en: typeof zh = {
   d_home: 'My home',
   d_here: 'Where I am',
   d_rotate: 'Turn the phone for bigger text',
-  d_nohome: "Your Home isn't set yet",
+  d_nohome: "Home isn't set yet",
   d_sethome: 'Set your Home',
   d_title: 'Show the driver',
   s_send: 'Send to {fam} by WhatsApp',

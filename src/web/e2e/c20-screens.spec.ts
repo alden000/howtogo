@@ -53,27 +53,35 @@ const noHScroll = async (page: Page) => expect(await page.evaluate(() => documen
 const h = (page: Page, id: string) => tid(page, id).first().evaluate((e) => e.getBoundingClientRect().height);
 
 test.describe('H9 Help', () => {
-  test('three big buttons, call 96 first, 995 last; More help keeps the 1.x rows; 995 confirm equal buttons', async ({ page }) => {
+  test('big buttons, call 96 first, 叫车 row; More help keeps the 1.x rows and 995 (last); 995 confirm equal buttons', async ({ page }) => {
     await boot(page, '/settings', { contacts: [...CONTACTS, { name: '志明', relation: 'son', phone: '+6598765432' }] });
     await openHelp(page);
     await expect(tid(page, 'sheet-help')).toContainText('别担心，我来帮你');
     await expect(tid(page, 'help-call')).toHaveText('打给美玲');
     await expect(tid(page, 'help-call')).toHaveAttribute('aria-label', '打给美玲，女儿，一按就打');
     expect(await h(page, 'help-call')).toBeGreaterThanOrEqual(95.5); // sub-pixel: the sheet slides to a fractional y
-    for (const id of ['help-driver', 'help-where']) expect(await h(page, id)).toBeGreaterThanOrEqual(80);
+    for (const id of ['help-driver', 'help-taxi', 'help-where']) expect(await h(page, id)).toBeGreaterThanOrEqual(79.5); // sub-pixel, as above
     const ids = await tid(page, 'sheet-help').locator('[data-testid^=help-]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
-    expect(ids).toEqual(['help-call', 'help-driver', 'help-where', 'help-more', 'help-995']);
+    expect(ids).toEqual(['help-call', 'help-driver', 'help-taxi', 'help-where', 'help-more']);
+    // 2.0.4: 叫车 opens Show the driver + Grab + CDG Zig inline (no navigation); no trip → the home card.
+    await expect(tid(page, 'htaxi-grab')).toHaveCount(0);
+    await tid(page, 'help-taxi').click();
+    await expect(tid(page, 'help-taxi')).toHaveAttribute('aria-expanded', 'true');
+    for (const id of ['htaxi-driver', 'htaxi-grab', 'htaxi-cdg']) await expect(tid(page, id)).toBeVisible();
+    await tid(page, 'help-taxi').click();
+    await expect(tid(page, 'htaxi-grab')).toHaveCount(0);
     await tid(page, 'help-more').click();
     await expect(tid(page, 'sheet-morehelp')).toBeVisible();
-    for (const id of ['help-home', 'help-share-loc', 'help-call-other', 'send-my-location', 'taxi', 'taxi-grab', 'taxi-cdg']) await expect(tid(page, id)).toBeVisible();
-    await page.goBack();
-    await expect(tid(page, 'sheet-help')).toBeVisible();
+    for (const id of ['help-home', 'help-share-loc', 'help-call-other', 'send-my-location', 'help-995']) await expect(tid(page, id)).toBeVisible();
+    await expect(tid(page, 'taxi')).toHaveCount(0);
+    const more = await tid(page, 'sheet-morehelp').locator('[data-testid^=help-],[data-testid=send-my-location]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
+    expect(more.at(-1)).toBe('help-995');
     await tid(page, 'help-995').click();
     const [a, b] = [await h(page, 'call-995'), await h(page, 'no-995')];
-    expect(a).toBe(b);
-    expect(a).toBeGreaterThanOrEqual(80);
+    expect(Math.abs(a - b)).toBeLessThan(0.5);
+    expect(a).toBeGreaterThanOrEqual(79.5); // sub-pixel: the 995 sheet slides in over More help
     await page.goBack();
-    await expect(tid(page, 'sheet-help')).toBeVisible();
+    await expect(tid(page, 'sheet-morehelp')).toBeVisible();
   });
 
   for (const theme of ['light', 'dark'] as const)
@@ -83,13 +91,13 @@ test.describe('H9 Help', () => {
         await openHelp(page);
         await shot(page, `v2-H9-home-${theme}-${size}-zh`);
       });
-  test('v2-H9-home-light-200-zh-360 (all four fit without scrolling inside the sheet)', async ({ page }) => {
+  test('v2-H9-home-light-200-zh-360 (all rows fit without scrolling inside the sheet)', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await boot(page, '/settings', { size: 200, contacts: CONTACTS });
     await openHelp(page);
     // Measure once the sheet has finished sliding in (it opens at its top since the integration round).
     await page.locator('.sheet').evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((x) => x.finished)));
-    const b = await tid(page, 'help-995').boundingBox();
+    const b = await tid(page, 'help-more').boundingBox();
     expect(b!.y + b!.height).toBeLessThanOrEqual(740);
     await shot(page, 'v2-H9-home-light-360-200-zh');
   });
@@ -100,7 +108,6 @@ test.describe('H9 Help', () => {
     await shot(page, 'v2-H9-nocontacts-light-100-zh');
     await tid(page, 'help-more').click();
     await shot(page, 'v2-H9m-home-light-100-zh');
-    await page.goBack();
     await tid(page, 'help-995').click();
     await shot(page, 'v2-H9-995-light-100-zh');
   });
@@ -122,7 +129,8 @@ test.describe('H10 Show the driver', () => {
         await boot(page, '/settings', { size });
         await openHelp(page);
         await tid(page, 'help-driver').click();
-        await expect(tid(page, 'driver-card')).toContainText('请载我到 · Please take me to');
+        // 2.0.4-rc.2: no trip → Home mode, 请载我回家 (never 请载我到 + Home).
+        await expect(tid(page, 'driver-lead')).toHaveText('请载我回家 · Please take me home');
         await expect(tid(page, 'driver-postal')).toHaveText('310079');
         const r = await tid(page, 'driver-postal').boundingBox();
         expect(r!.y + r!.height).toBeLessThanOrEqual(w === 360 ? 740 : 844);
@@ -146,11 +154,11 @@ test.describe('H10 Show the driver', () => {
     await expect(tid(page, 'driver-addr')).toContainText('Toa Payoh Central, Singapore');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('howtogo.places')!).home.postal)).toBe('310177');
   });
-  test('no Home: 还没设好你的家 + 设好你的家; here card from the switch row', async ({ page }) => {
+  test('no Home: 还没设好家的地址 + 设好你的家; here card from the switch row', async ({ page }) => {
     await boot(page, '/settings', { home: null });
     await openHelp(page);
     await tid(page, 'help-driver').click();
-    await expect(tid(page, 'driver-nohome')).toContainText('还没设好你的家');
+    await expect(tid(page, 'driver-nohome')).toContainText('还没设好家的地址');
     await shot(page, 'v2-H10-nohome-light-100-zh');
     await tid(page, 'driver-switch-here').click();
     await expect(tid(page, 'driver-card')).toContainText('我在这里 · I am here');

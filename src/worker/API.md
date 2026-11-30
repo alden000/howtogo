@@ -79,7 +79,9 @@ OneMap revgeocode (`buffer=50&addressType=All`); the location is rounded to 5 dp
 ```json
 {"name":"Bishan Community Club","address":"51 Bishan Street 13 Bishan Community Club Singapore 579799","postal":"579799"}
 ```
-1.2 (QA-73): prefers the nearest entry with a BLOCK and a 6-digit POSTAL (then any postal, then a building name, then a road); when that entry has no building name, the nearest estate/building-only entry is returned as `estate` (a secondary line), e.g. `{"name":"676A Woodlands Drive 71","address":"676A Woodlands Drive 71 Singapore 731676","postal":"731676","estate":"Admiralty Grove"}`. Cache key `revgeo:v2:`. `404 not_found` when nothing is within 50 m.
+1.2 (QA-73): prefers the nearest entry with a BLOCK and a 6-digit POSTAL (then any postal, then a building name, then a road); when that entry has no building name, the nearest estate/building-only entry is returned as `estate` (a secondary line), e.g. `{"name":"676A Woodlands Drive 71","address":"676A Woodlands Drive 71 Singapore 731676","postal":"731676","estate":"Admiralty Grove"}`. Cache key `revgeo:v2:`. `404 not_found` when nothing is within 50 m **and** no bus stop is within 150 m.
+
+2.0.4-rc.2 (driver card "I am here" fallback): when OneMap has no address, the nearest bus stop with coordinates within 150 m of the point, from the stop index (see `/api/stops`; the index lines now end with `lat,lng`, header `"geo":1`; an index without them is still served and rebuilt), is returned instead: `200 {"name":"","address":"","postal":"","stop":{"code":"46971","name":"Blk 693B","road":"Woodlands Ave 6","m":40}}` (`max-age=300`). Fixture mode adds `stop` from the synthetic fixture index (4 stops, approximate coordinates: Toa Payoh Int, Tan Tock Seng Hosp, Blk 215 Ang Mo Kio Ave 1, Ang Mo Kio Int).
 
 `&blocks=1` (1.2, QA-72/73 "Which block?"): `200 {"blocks":[{name,address,postal,lat,lng}…]}` — the distinct addressable blocks (BLOCK + 6-digit POSTAL) within 150 m, nearest first, ≤ 8 (cached 1 h under `blocks:v1:`). Fixture mode: `{"blocks":[],"sample":true}`. Fixture mode: empty strings plus `"sample":true` (see Fixture mode).
 

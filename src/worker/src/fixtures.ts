@@ -11,6 +11,7 @@ import { HttpError, json, rawJson } from "./http";
 import { normaliseBusArrival, normaliseLifts, normaliseTrainAlerts, type Place } from "./normalise";
 import type { RouteParams } from "./api";
 import { withPlate } from "@howtogo/shared/plate";
+import type { NearStop } from "./stops-scan";
 
 export function fixtureMode(env: Env): boolean {
   return env.FIXTURE_MODE === "1";
@@ -85,8 +86,9 @@ export function fixtureSearch(q: string): Response {
  * sample place showed e.g. "Ang Mo Kio" anywhere in Singapore. Same 200 shape as live, with empty strings and
  * `sample: true`; the app then says "my location" plus a short sample-mode note. Coordinates are not used.
  */
-export function fixtureRevGeocode(_lat: number, _lng: number): Response {
-  return json({ name: "", address: "", postal: "", sample: true }, 200, HEADERS);
+export function fixtureRevGeocode(_lat: number, _lng: number, stop: NearStop | null = null): Response {
+  // 2.0.4: the nearest fixture-index bus stop (≤ 150 m) rides along, for the driver card's "I am here" fallback.
+  return json({ name: "", address: "", postal: "", sample: true, ...(stop ? { stop } : {}) }, 200, HEADERS);
 }
 
 const TIME_KEYS = new Set(["startTime", "endTime", "arrival", "departure", "date"]);

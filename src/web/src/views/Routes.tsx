@@ -35,6 +35,7 @@ import { RouteTimeline } from '../ui/timeline';
 export { hm } from './b20';
 import { ArrivalLine } from './transit';
 import { shareOnStart } from './share';
+import { TaxiBlock } from './taxi';
 
 /** OQ6: least-walk asks OneMap for ≤ 500 m walks first, widening to 1000 m if nothing is found. */
 const WALK_STEPS = [500, 1000];
@@ -302,8 +303,8 @@ function BestWay() {
         )}
         {phase === 'late' && (
           <StatePanel id="routes-late" icon="clock" title={rt(lang, 'r_late_t')} body={rt(lang, 'r_late_b')}>
-            <Button variant="sec" testid="routes-taxi" icon="car" onClick={() => router.openSheet('help')}>{rt(lang, 'r_taxi')}</Button>
-            <Button variant="sec" testid="routes-driver" onClick={() => router.openSheet('driver', { tab: 'dest' })}>{rt(lang, 'r_driver')}</Button>
+            {/* 2.0.4 (owner, 03:24): the taxi block for THIS destination, inline: driver card + Grab + CDG Zig. */}
+            <TaxiBlock prefix="late-taxi" driverTestid="routes-driver" />
           </StatePanel>
         )}
         {phase === 'close' && (

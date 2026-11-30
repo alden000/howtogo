@@ -80,8 +80,9 @@ const ROWS: Row[] = [
   { feature: 'Show the driver (dest / home / here)', max: 2, reach: async (t, p) => (await t.tap('bar-help'), await t.tap('help-driver'), void (await need(p, 'driver-card'))) },
   { feature: 'Where am I', max: 2, reach: async (t, p) => (await t.tap('bar-help'), await t.tap('help-where'), void (await need(p, 'where-screen'))) },
   { feature: 'Re-route', max: 3, inTrip: true, reach: async (t, p) => (await t.tap('bar-help'), await t.tap('help-more'), void (await need(p, 'help-reroute'))) },
-  { feature: 'Taxi Grab/CDG', max: 3, reach: async (t, p) => (await t.tap('bar-help'), await t.tap('help-more'), void (await need(p, 'taxi'))) },
-  { feature: '995', max: 2, reach: async (t, p) => (await t.tap('bar-help'), await t.tap('help-995'), void (await need(p, 'call-995'))) },
+  // 2.0.4: Grab/CDG sit under the main sheet's 叫车 row; 打 995 at the bottom of More help (confirm kept).
+  { feature: 'Taxi Grab/CDG', max: 2, reach: async (t, p) => (await t.tap('bar-help'), await t.tap('help-taxi'), void (await need(p, 'htaxi-grab'))) },
+  { feature: '995', max: 3, reach: async (t, p) => (await t.tap('bar-help'), await t.tap('help-more'), await t.tap('help-995'), void (await need(p, 'call-995'))) },
   { feature: 'Text size', max: 2, reach: async (t, p) => (await t.tap('nav-settings'), await t.tap('setting-row-size'), void (await need(p, 'size-bigger'))) },
   { feature: 'Language', max: 2, reach: async (t, p) => (await t.tap('nav-settings'), await t.tap('setting-row-lang'), void (await need(p, 'settings-lang'))) },
   { feature: 'Theme, motion, voice, haptics, battery saver, error counts', max: 3, reach: async (t, p) => {

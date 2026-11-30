@@ -18,6 +18,7 @@ import {
 import { ltaBusArrival, ltaGet, ltaSource } from "./lta";
 import { normaliseBusArrival, normaliseLifts, normaliseNearbyBlocks, normaliseRevGeocode, normaliseSearch, normaliseTrainAlerts } from "./normalise";
 import { oneMapGet } from "./onemap";
+import { nearStop } from "./stops";
 import { aiEnabled, aiRewrite } from "./ai";
 import { expandAliases, type AliasDisplay } from "@howtogo/shared/alias";
 import { collapseTenants, rankPlaces } from "@howtogo/shared/rank-places";
@@ -373,7 +374,7 @@ export async function handleRevGeocode(url: URL, env: Env, ctx?: Ctx): Promise<R
   if (!inSingapore(lat, lng)) bad("out_of_bounds", "The location must be in Singapore.");
   // QA-72/73 "Which block?": `blocks=1` lists the addressable blocks within ~150 m (nearest first).
   if (url.searchParams.get("blocks") === "1") return nearbyBlocks(env, lat, lng, ctx);
-  if (fixtureMode(env)) return fixtureRevGeocode(lat, lng);
+  if (fixtureMode(env)) return fixtureRevGeocode(lat, lng, await nearStop(env, lat, lng, true));
   // AC 17: keyed on coordinates rounded to 5 dp (~1 m).
   const loc = `${round(lat, 5)},${round(lng, 5)}`;
   const { body, hit } = await cached(
@@ -388,7 +389,12 @@ export async function handleRevGeocode(url: URL, env: Env, ctx?: Ctx): Promise<R
     ctx,
   );
   const value = JSON.parse(body) as ReturnType<typeof normaliseRevGeocode>;
-  if (!value) throw new HttpError(404, "not_found", "No address was found near this spot.");
+  if (!value) {
+    // 2.0.4 driver card "I am here": no address → the nearest bus stop (≤ 150 m) from the stop index, else 404.
+    const stop = await nearStop(env, lat, lng, false);
+    if (stop) return json({ name: "", address: "", postal: "", stop }, 200, cacheHeaders(300, hit));
+    throw new HttpError(404, "not_found", "No address was found near this spot.");
+  }
   return json(value, 200, cacheHeaders(TTL.revgeocode, hit));
 }
 

@@ -56,6 +56,8 @@ export interface RevGeocodeResult {
   sample?: boolean;
   /** QA-73 (1.2): an estate/building name near the point, shown as a secondary line. */
   estate?: string;
+  /** 2.0.4-rc.2: no address here → the nearest bus stop (≤ 150 m) from the stop index. */
+  stop?: { code: string; name: string; road?: string; m?: number };
 }
 
 export interface BusArrivalNext {
