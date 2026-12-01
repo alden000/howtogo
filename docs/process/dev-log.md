@@ -2782,3 +2782,39 @@ Outside calls: one web search about Grab's passenger deep link, with generic ter
   - Docker dev-e2e voice-205 + mic-202 + a20-screens: 53/53.
   - On the Windows host those three specs pass apart from the a20 screenshots (Linux baselines, as usual).
 - **Owner hear-test:** open `https://<production>/?voice=whisper` once on the phone, then use the mic as usual. Undo with `?voice=web`.
+
+## 2026-12-01 — Developer: 2.0.6-voice.1 (voice banner shows what they asked for, not Whisper's raw words), web + Worker only
+
+**Why (owner test of `?voice=whisper`).** Claude understood the request, but Whisper's raw words for "Tiong Bahru Market" were "or else you don't borrow Market", and the banner showed them as 你说：“…”. The card also repeated "Found by 'Tiong Bahru Market'". Screenshot: `qa/.out/owner-206v/`. Temporary label 2.0.6-voice.1, to merge into 2.0.6 (the mini map is in another worktree; this diff keeps to the voice files).
+
+**Worker (`/api/voice`).**
+- Claude's voice output gains `heard` (`VoiceSchema`, ≤ 120 chars): one short, clean line in the user's language saying what they asked for, mishearings fixed ("去 Tiong Bahru Market" / "Tiong Bahru Market"; "我要去陈笃生医院" → "陈笃生医院"). `queries` and `said` are unchanged.
+- Answer `{ said, heard, lang, queries }`. Claude skipped (off, over `AI_DAILY_CAP`, error) → `heard = said`. Claude ok with an empty `heard` → the first query. Nothing heard → `heard: ""`. Fixture: `heard: "Toa Payoh 巴刹"`.
+- Cache key `ai:voice:v1` → `ai:voice:v2` (`VOICE_CACHE_PREFIX`), so v1 entries without `heard` are never reused. They expire on their own (30 days).
+- `API.md` and the `smoke-deploy` voice shape (now `heard` too) are updated.
+
+**Web.**
+- `api.voice` reads `heard` (falls back to `said`). `heardOf` hands the controller `asked` (= `heard`). The old `Heard.said` / view `said` are renamed `asked`, so the raw transcript never leaves the API client.
+- Banner: 你要找：“…” · 改 / You asked for: “…” · Change, from `asked` (the Web Speech path still shows its heard text). Change works as before (typing, with the query in the field).
+- "Found by “…”" (`guess_v`) is hidden by voice when the guess equals `asked` or the first voice query (`search/voiceGuess.ts`, same loose compare as the alias line). Typed searches keep "Showing places for …" as before.
+
+**Visible changes (strings, zh / en).**
+- `heard` 你说：“{text}” → **你要找：“{text}”** / You said: “{text}” → **You asked for: “{text}”**
+- `heard_sr` (screen reader) 你说：{text} → **你要找：{text}** / You said: {text} → **You asked for: {text}**
+- `change` (zh) 改一改 → **改** (en stays **Change**). The button keeps its 56 px minimum target (`.bt`).
+- No raw transcript is shown anywhere. The "Found by …" line is gone when it only repeats the banner.
+
+**Tests.**
+- Worker `test/voice.test.ts` 20 → 23: shape with `heard`, empty `heard` → first query, fallback `heard = said` (over cap, timeout, Claude failing), the Tiong Bahru mishearing, v1 cache entry not reused (v2 key), cache hit keeps `heard`.
+- Web `voice-205.test.ts`: heardOf `asked`, client passes `heard` (trimmed) and falls back to `said`, controller view has `asked` and no transcript, Home session relay, `voiceGuessRepeats` cases. `smart-search-ui` copy test, `fixa` version test.
+- Dev-e2e `voice-205.spec.ts`: 你要找：“Toa Payoh 巴刹” and 改, no 我要去 on screen; new Tiong Bahru spec (no "don't borrow", no `search-guess-line`, 改 → typing keeps the query, a typed search still shows its line).
+- Baseline re-recorded in Docker: `v2-H2-voice-answer-light-360-200-zh.png` (the only a20 shot with the banner text).
+- **QA:** `qa/tests/v20` changed by one string each (`home-search.spec.ts`, `voice-205.spec.ts`: 你说 → 你要找) plus `SELECTORS.md`. Not run here.
+
+**Results.**
+- Typecheck 0. Unit: web 523/523 (two `runtime-m2` 5 s timeouts under host load in the full run; the file passes alone, 35/35), worker 355/355, shared 486/486, scripts 13/13.
+- Docker dev-e2e (targeted, no lock needed): voice-205 4/4, a20-screens + mic-202 50/50 after the one baseline update. The full suite was not run (the heavy lock was held by the 2.0.6 mini-map round).
+- No servers or containers of mine left.
+
+**Open / next.**
+- `heard` is untested against the real Claude API (no key here). On the first production check, say "Tiong Bahru Market" and a mixed zh/en sentence and check the banner.

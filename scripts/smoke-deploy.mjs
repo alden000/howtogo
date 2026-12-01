@@ -8,7 +8,7 @@
 //   /sw.js            200 JavaScript, no-cache, precache list injected
 //   manifest          200, valid JSON, name/start_url/scope/display, 192 + 512 icons reachable, no-cache
 //   /api/health       {ai, ok, fixtureMode, onemap, lta, stops, version, voice}; version matches; no-store; stops = 2.0.1 shape
-//   /api/voice        2.0.5: POST a 0.5 s silent WAV → 200 {said, lang, queries} or a clean 4xx (never 5xx)
+//   /api/voice        2.0.5: POST a 0.5 s silent WAV → 200 {said, heard (2.0.6), lang, queries} or a clean 4xx (never 5xx)
 //   /api/stops        bad codes → 400 invalid_codes; live only: the shape for two fixed stops (SKIP in fixture mode)
 //                     (--expect-live: fixtureMode must be false and onemap "ok" — production)
 //   /t/<random>       200 family page with noindex + no-referrer (the page itself shows "not found");
@@ -190,9 +190,9 @@ let vb = {};
 try {
   vb = await vr.json();
 } catch {}
-const voiceShape = vr.status === 200 && typeof vb.said === "string" && typeof vb.lang === "string" && Array.isArray(vb.queries);
+const voiceShape = vr.status === 200 && typeof vb.said === "string" && typeof vb.heard === "string" && typeof vb.lang === "string" && Array.isArray(vb.queries);
 const voiceClean4xx = vr.status >= 400 && vr.status < 500 && typeof vb?.error?.code === "string";
-check("/api/voice silent clip → 200 {said, lang, queries} or a clean 4xx, never 5xx", voiceShape || voiceClean4xx, `status ${vr.status}${vb?.error?.code ? " " + vb.error.code : ""}`);
+check("/api/voice silent clip → 200 {said, heard, lang, queries} or a clean 4xx, never 5xx", voiceShape || voiceClean4xx, `status ${vr.status}${vb?.error?.code ? " " + vb.error.code : ""}`);
 
 // 7. family page and share API
 const id = rand(12);

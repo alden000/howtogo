@@ -2,17 +2,17 @@
  * 2.0.5 multilingual voice search: `POST /api/voice` (body = the MediaRecorder clip, webm/opus or mp4/aac).
  *
  *   clip ─► Whisper (Workers AI, no language forced) ─► Traditional → Simplified ─► Claude (aiVoice: KV cache,
- *   AI_DAILY_CAP) ─► { said, lang, queries }
+ *   AI_DAILY_CAP) ─► { said, heard, lang, queries }
  *
  * Privacy: the audio is only held in memory for the Whisper call. It is never stored and never logged; the
  * transcript is never logged either (log lines are one redacted word: `voice <reason>`).
  * Cost/abuse: ≤ 512 KB (413), per-IP 10/min (LIMITS.voice, 429), VOICE_DAILY_CAP clips per Singapore day (429
- * `voice_cap`). Claude over its cap / failing still answers with `queries: [said]`.
+ * `voice_cap`). Claude over its cap / failing still answers with `queries: [said]` and `heard: said`.
  * Fixture mode, or no AI binding (local dev, tests): a canned answer, so dev-e2e stays hermetic.
  */
 import { sgDay } from "@howtogo/shared/telemetry";
 import type { Env } from "./env";
-import { aiVoice, VOICE_MAX_QUERIES, VOICE_MAX_TEXT, type VoiceAiResult } from "./ai";
+import { aiVoice, VOICE_HEARD_MAX, VOICE_MAX_QUERIES, VOICE_MAX_TEXT, type VoiceAiResult } from "./ai";
 import { fixtureMode } from "./fixtures";
 import { errorResponse, json } from "./http";
 import { checkLimit } from "./ratelimit";
@@ -28,10 +28,13 @@ export const VOICE_DEFAULT_DAILY_CAP = 500;
 export const VOICE_CONFIG = { whisperTimeoutMs: 10_000 };
 
 /** The canned answer of fixture mode / no AI binding (synthetic; the fixture search knows these places). */
-export const FIXTURE_VOICE: VoiceAnswer = { said: "我要去 Toa Payoh 巴刹", lang: "zh", queries: ["Toa Payoh"] };
+export const FIXTURE_VOICE: VoiceAnswer = { said: "我要去 Toa Payoh 巴刹", heard: "Toa Payoh 巴刹", lang: "zh", queries: ["Toa Payoh"] };
 
 export interface VoiceAnswer {
+  /** The transcript (Claude's lightly tidied copy when it ran). Not shown to the person. */
   said: string;
+  /** 2.0.6: one short clean line of what they asked for (Claude, mishearings fixed); `said` when Claude was skipped. */
+  heard: string;
   /** Whisper's language code ("zh", "en", …), "" when unknown. */
   lang: string;
   queries: string[];
@@ -72,11 +75,12 @@ export function cleanTranscript(text: string): string {
  * otherwise the transcript itself as the only query (the normal search, aliases and its own AI layer still run).
  */
 export function shapeVoice(said: string, lang: string, ai: VoiceAiResult): VoiceAnswer {
-  if (!said) return { said: "", lang, queries: [] };
-  if (!ai.ok) return { said, lang, queries: [said] };
+  if (!said) return { said: "", heard: "", lang, queries: [] };
+  if (!ai.ok) return { said, heard: said, lang, queries: [said] };
   const queries = ai.queries.map((q) => q.trim()).filter(Boolean).slice(0, VOICE_MAX_QUERIES);
   const tidy = cleanTranscript(ai.said || "");
-  return { said: tidy || said, lang, queries: queries.length ? queries : [said] };
+  const heard = cleanTranscript(ai.heard || "").slice(0, VOICE_HEARD_MAX);
+  return { said: tidy || said, heard: heard || queries[0] || tidy || said, lang, queries: queries.length ? queries : [said] };
 }
 
 /** Bytes → base64 (chunked: String.fromCharCode on 512 KB at once overflows the stack). */
@@ -177,7 +181,7 @@ export async function handleVoice(request: Request, env: Env, ctx: Pick<Executio
   }
   const said = cleanTranscript(typeof out.text === "string" ? out.text : "");
   const lang = typeof out.transcription_info?.language === "string" ? out.transcription_info.language.slice(0, 8) : "";
-  if (!said) return json({ said: "", lang, queries: [] } satisfies VoiceAnswer, 200, noStore);
+  if (!said) return json({ said: "", heard: "", lang, queries: [] } satisfies VoiceAnswer, 200, noStore);
   const ai = await aiVoice(env, said, ip, ctx, now);
   return json(shapeVoice(said, lang, ai), 200, noStore);
 }

@@ -44,8 +44,10 @@ describe('SR sentences and copy', () => {
   it('2.0 H2 copy is exact (STYLE-GUIDE v2.0 H2)', () => {
     expect(UI.zh.assist).toBe('换个说法再找找…');
     expect(UI.en.assist).toBe('Trying other names for it…');
-    expect(UI.zh.heard).toBe('你说：“{text}”');
-    expect(UI.en.heard).toBe('You said: “{text}”');
+    expect(UI.zh.heard).toBe('你要找：“{text}”');
+    expect(UI.zh.change).toBe('改');
+    expect(UI.en.heard).toBe('You asked for: “{text}”');
+    expect(UI.en.change).toBe('Change');
   });
   it('never says AI / 智能 / 人工智能 / 机器人 / Claude in the app UI; Anthropic and Claude only on Privacy', () => {
     for (const lang of ['zh', 'en'] as const) {

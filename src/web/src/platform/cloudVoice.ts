@@ -69,7 +69,7 @@ export function rmsOf(buf: Float32Array): number {
 /** The server answer → what the search controller gets (first query = the search, the rest = alternatives). */
 export function heardOf(a: VoiceAnswer): Heard {
   if (!a.said || !a.queries.length) return { text: '', alternatives: [] };
-  return { text: a.queries[0]!, alternatives: a.queries.slice(0, 3).map((transcript) => ({ transcript, confidence: 0 })), said: a.said };
+  return { text: a.queries[0]!, alternatives: a.queries.slice(0, 3).map((transcript) => ({ transcript, confidence: 0 })), asked: a.heard || a.said };
 }
 
 /**

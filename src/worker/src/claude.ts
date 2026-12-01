@@ -5,7 +5,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { AI_CONFIG, AI_MAX_QUERY, AI_MAX_TERMS, AI_MODEL, SYSTEM_PROMPT, VOICE_MAX_QUERIES, VOICE_MAX_TEXT, VOICE_SYSTEM_PROMPT, logSkip, type RewriteResult, type SkipReason, type VoiceAiResult } from "./ai";
+import { AI_CONFIG, AI_MAX_QUERY, AI_MAX_TERMS, AI_MODEL, SYSTEM_PROMPT, VOICE_HEARD_MAX, VOICE_MAX_QUERIES, VOICE_MAX_TEXT, VOICE_SYSTEM_PROMPT, logSkip, type RewriteResult, type SkipReason, type VoiceAiResult } from "./ai";
 import type { Env } from "./env";
 
 export const RewriteSchema = z.object({
@@ -71,6 +71,8 @@ export async function callClaude(env: Env, query: string): Promise<RewriteResult
 export const VoiceSchema = z.object({
   queries: z.array(z.string().min(1).max(80)).min(1).max(VOICE_MAX_QUERIES),
   said: z.string().max(VOICE_MAX_TEXT),
+  /** 2.0.6: one short clean line of what they asked for (mishearings fixed), shown as "You asked for: …". */
+  heard: z.string().max(VOICE_HEARD_MAX),
 });
 
 /** One Claude call for /api/voice. Exported for tests; production goes through aiVoice(). */
@@ -90,7 +92,8 @@ export async function callClaudeVoice(env: Env, transcript: string): Promise<Voi
     const queries = sanitise(res.parsed_output.queries).slice(0, VOICE_MAX_QUERIES);
     if (!queries.length) return { ok: false, reason: "no_output" };
     const said = res.parsed_output.said.replace(/\s+/g, " ").trim().slice(0, VOICE_MAX_TEXT);
-    return { ok: true, queries, said, cached: false };
+    const heard = res.parsed_output.heard.replace(/\s+/g, " ").trim().slice(0, VOICE_HEARD_MAX) || queries[0]!;
+    return { ok: true, queries, said, heard, cached: false };
   } catch (err) {
     return failure(err);
   }

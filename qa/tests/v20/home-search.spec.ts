@@ -184,7 +184,7 @@ test.describe('M7 §C Search', () => {
   test('M7 AC 17 voice confirm: one candidate per screen, heard text, plate zh large, 80/56 px buttons, count line', async ({ page }) => {
     await boot20(page);
     await voiceSearch(page, '陈笃生');
-    await expect(tid(page, 'search-heard')).toContainText('你说：“陈笃生”');
+    await expect(tid(page, 'search-heard')).toContainText('你要找：“陈笃生”');
     await expect(tid(page, 'confirm-title')).toHaveText('是这里吗？');
     const card = await need(page, 'answer-card');
     await expect(card.locator('.pl .z').first()).toHaveText('陈笃生医院');

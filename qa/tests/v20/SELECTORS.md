@@ -52,7 +52,7 @@ Rules:
 | `search-stop` | 停止 (kept), 56 px |
 | `search-type-instead` | 打字找 |
 | `voice-error` | state panel, `data-kind="nohear|nomatch|nomic|offline"`; buttons `search-say-again` (kept), `search-type-instead` |
-| `search-heard` | 你说：“…” (kept); `search-change` 改一改 |
+| `search-heard` | 你要找：“…” (2.0.6; was 你说); `search-change` 改 |
 | `confirm-title` | 是这里吗？ / 你是不是要找这个？ — the `h1` |
 | `answer-card` | the one shared answer card (`ui/AnswerCard`, `.answer`, role=group); Search renders it |
 | `answer-yes` / `answer-no` / `answer-more` | 对，去这里 · 不是，看下一个 · 还有 N 个差不多的地方 (contract) |
