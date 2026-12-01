@@ -493,3 +493,9 @@ Rulings for 2.0.4-rc.2:
   - Fallback to Web Speech when offline, on error or over the cap.
   - Privacy page line added.
 - No APK build (standing rule).
+
+## 2026-12-01 — 2.0.5 released (Whisper voice behind opt-in)
+- QA BLOCK on QA-104 only (privacy line); Director fixed pv_3f (zh 600-character limit kept) → SHIP. QA-105 (KV failure logged as over_cap, Low) deferred.
+- Production version baabbd3b; smoke:deploy 36/36 (incl. /api/voice), smoke:live 11/11.
+- Live check with synthetic English speech: "Take me to Bishan Library" → queries [Bishan Public Library, Bishan Library], 4.1 s; TTSH 3.6 s (9.4 s cold).
+- Default voice is still Web Speech. ?voice=whisper turns on the new path for the owner trial; flip the default after the owner OK.
