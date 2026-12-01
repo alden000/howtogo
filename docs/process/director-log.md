@@ -499,3 +499,7 @@ Rulings for 2.0.4-rc.2:
 - Production version baabbd3b; smoke:deploy 36/36 (incl. /api/voice), smoke:live 11/11.
 - Live check with synthetic English speech: "Take me to Bishan Library" → queries [Bishan Public Library, Bishan Library], 4.1 s; TTSH 3.6 s (9.4 s cold).
 - Default voice is still Web Speech. ?voice=whisper turns on the new path for the owner trial; flip the default after the owner OK.
+
+## 2026-12-01 — owner asks: mini map in the step card + a livelier voice
+- Mini map (2.0.6): a small heading-up ("compass mode") map on walk steps, in the step card space between the sign card and Say it again. It shows the user dot, the route line to the current step target, and the target marker. Not interactive; a tap opens 看地图. Falls back to north-up with the cone when there is no compass. Hidden at text size >=175%. Rendering pauses when the card is hidden or in Pocket mode. Raster labels can turn upside down on the rotating mini map; accepted (the full 看地图 stays north-up).
+- Voice: the owner asked about a local TTS library. Next step: an audio sample bake-off before choosing: on-phone Piper (WASM, about 60 MB per language) vs open-source MeloTTS on Workers AI vs the phone voice. Same zh/en sentences; files go to the owner.
