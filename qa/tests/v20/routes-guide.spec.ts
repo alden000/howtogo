@@ -235,7 +235,8 @@ test.describe('M7 §E Guidance + sign cards', () => {
     await tid(page, 'show-map').click();
     await tid(page, 'map-close').click();
     await need(page, STEP);
-    await expect(page.locator('.maplibregl-map:visible'), 'never a strip under the card').toHaveCount(0);
+    // 2.0.6: the walk step's mini map (.mm-canvas, inside the card) is allowed; no full map strip under the card
+    await expect(page.locator('.maplibregl-map:not(.mm-canvas):visible'), 'never a strip under the card').toHaveCount(0);
   });
 
   test('M7 AC 40 wait step: pole card, live arrival line (bus-check line optional since H-4); ride: stops left + 坐着就好 + next stop', async ({ page }) => {

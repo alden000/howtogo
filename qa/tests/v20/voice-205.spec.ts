@@ -7,7 +7,7 @@
  * /api stubbed (h20 api20; /api/voice per test). Microphone / MediaRecorder / AudioContext faked.
  */
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { boot20, need, say, tid } from './h20';
+import { boot20, need, say, tid, TTSH, type Api20 } from './h20';
 
 type VoiceStub = (r: Route) => Promise<void>;
 
@@ -61,9 +61,9 @@ async function fakeMic(page: Page, gum: 'ok' | 'denied' = 'ok') {
   }, gum);
 }
 
-async function boot(page: Page, o: { path: string; voice?: VoiceStub; stt?: 'ok' | 'denied'; gum?: 'ok' | 'denied' }) {
+async function boot(page: Page, o: { path: string; voice?: VoiceStub; stt?: 'ok' | 'denied'; gum?: 'ok' | 'denied'; lang?: 'zh' | 'en'; api?: Api20 }) {
   const voiceCalls: string[] = [];
-  await boot20(page, { path: '/', stt: o.stt ?? 'ok', clock: false }); // VAD needs a running Date.now
+  await boot20(page, { path: '/', stt: o.stt ?? 'ok', clock: false, ...(o.lang ? { lang: o.lang } : {}), ...(o.api ? { api: o.api } : {}) }); // VAD needs a running Date.now
   await page.route('**/api/voice', async (r) => {
     voiceCalls.push(r.request().method());
     if (o.voice) return o.voice(r);
@@ -204,5 +204,68 @@ test.describe('2.0.5 privacy page', () => {
     await expect(page.getByText('声音在我们的服务器上变成文字，不保存。')).toBeVisible();
     await boot20(page, { path: '/privacy', lang: 'en' });
     await expect(page.getByText('your clip becomes text on our server, never kept.')).toBeVisible();
+  });
+});
+
+/**
+ * QA 2.0.6 (dev-log 2.0.6-voice.1): the banner shows what they asked for (the Worker's clean `heard`), never Whisper's
+ * raw words; without `heard` (Claude skipped → the Worker sends heard = said; an older answer has none) it shows `said`.
+ * The "Found by …" quiet line is hidden when it only repeats the place, kept when it adds something and for typed searches.
+ */
+test.describe('2.0.6 voice banner: 你要找 / You asked for', () => {
+  const MKT = { name: 'Tiong Bahru Market', address: '30 Seng Poh Road Singapore 168898', postal: '168898', lat: 1.2852, lng: 103.8325 };
+  const api = (guess: string | undefined): Api20 => ({
+    search: (q) => ({ status: 200, body: { results: [/tiong|bahru/i.test(q) ? MKT : TTSH], ...(guess && /tiong|bahru/i.test(q) ? { guess } : {}) } }),
+  });
+  const RAW = "or else you don't borrow Market";
+  const answer = (b: Record<string, unknown>): VoiceStub => (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+
+  for (const lang of ['zh', 'en'] as const) {
+    test(`${lang}: heard shown, raw transcript never; "Found by" hidden when it repeats the place`, async ({ page }) => {
+      await boot(page, { path: '/?voice=whisper', lang, api: api('Tiong Bahru Market'), voice: answer({ said: RAW, heard: 'Tiong Bahru Market', lang: 'en', queries: ['Tiong Bahru Market'] }) });
+      await tid(page, 'home-voice').click();
+      await speak(page);
+      await need(page, 'confirm-title', 10_000);
+      await expect(tid(page, 'search-heard')).toContainText(lang === 'zh' ? '你要找：“Tiong Bahru Market”' : 'You asked for: “Tiong Bahru Market”');
+      await expect(tid(page, 'search-heard')).not.toContainText(/你说|You said/);
+      expect(await page.locator('body').innerText()).not.toContain("don't borrow");
+      expect(await page.locator('body').innerText()).not.toMatch(/你说|You said/);
+      await expect(tid(page, 'search-guess-line')).toHaveCount(0);
+      // screen readers get the same words
+      const sr = await page.evaluate(() => [...document.querySelectorAll('[data-testid=search-heard] *, [data-testid=search-heard]')].map((e) => e.getAttribute('aria-label') ?? '').join(' '));
+      expect(sr).not.toContain("don't borrow");
+    });
+  }
+
+  test('Claude skipped (heard = said) and an answer without heard both show said', async ({ page }) => {
+    await boot(page, { path: '/?voice=whisper', voice: answer({ said: '我要去 Toa Payoh 巴刹', heard: '我要去 Toa Payoh 巴刹', lang: 'zh', queries: ['我要去 Toa Payoh 巴刹'] }) });
+    await tid(page, 'home-voice').click();
+    await speak(page);
+    await need(page, 'confirm-title', 10_000);
+    await expect(tid(page, 'search-heard')).toContainText('你要找：“我要去 Toa Payoh 巴刹”');
+    // no heard at all (a 2.0.5-shaped answer): falls back to said
+    await boot(page, { path: '/?voice=whisper', voice: answer({ said: 'Toa Payoh 巴刹', lang: 'zh', queries: ['Toa Payoh'] }) });
+    await tid(page, 'home-voice').click();
+    await speak(page);
+    await need(page, 'confirm-title', 10_000);
+    await expect(tid(page, 'search-heard')).toContainText('你要找：“Toa Payoh 巴刹”');
+  });
+
+  test('"Found by" kept when the guess adds something the banner does not say', async ({ page }) => {
+    await boot(page, { path: '/?voice=whisper', api: api('Tiong Bahru Market Food Centre'), voice: answer({ said: RAW, heard: 'Tiong Bahru', lang: 'en', queries: ['Tiong Bahru'] }) });
+    await tid(page, 'home-voice').click();
+    await speak(page);
+    await need(page, 'confirm-title', 10_000);
+    await expect(tid(page, 'search-heard')).toContainText('你要找：“Tiong Bahru”');
+    await expect(tid(page, 'search-guess-line')).toContainText('Tiong Bahru Market Food Centre');
+  });
+
+  test('typed search keeps its "Showing places for" line', async ({ page }) => {
+    await boot20(page, { path: '/', api: api('Tiong Bahru Market') });
+    await tid(page, 'home-type').click();
+    await (await need(page, 'search-input')).fill('tiong bahru');
+    await need(page, 'search-result-0');
+    await expect(tid(page, 'search-guess-line')).toContainText('Tiong Bahru Market');
+    await expect(tid(page, 'search-heard')).toHaveCount(0);
   });
 });

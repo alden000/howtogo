@@ -110,6 +110,10 @@ test.describe('2.0.2 maps open at their target camera, north-up', () => {
   test('guidance walk step → 看地图: zoom 17 from the first frame, no z12–z14 requests; bearing 0 while the heading turns, cone follows', async ({ page }) => {
     await boot20(page);
     await toGuide(page);
+    // 2.0.6: the walk step's mini map fetches its own tiles (z16+) when the step opens. Log 看地图's only, after the
+    // mini map is ready and settled; it pauses under 看地图, so anything logged from here is the full map's.
+    await page.waitForFunction(() => (window as unknown as { __howtogoLog: string[] }).__howtogoLog.some((l) => l.startsWith('minimap:ready')), undefined, { timeout: 20_000 });
+    await page.waitForTimeout(1500);
     const log = tileLog(page);
     await (await need(page, 'show-map')).click();
     await need(page, 'map-view');
