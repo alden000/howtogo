@@ -8,3 +8,4 @@ timings.json
 index.html
 timings-*.json
 asr.json
+__pycache__/
