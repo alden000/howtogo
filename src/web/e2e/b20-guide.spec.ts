@@ -86,6 +86,10 @@ test.describe('baselines', () => {
 
   test('H6, H6b, H12, G1, G-all, end trip · light 100', async ({ page }) => {
     await toGuide(page);
+    // 2.0.6: 放口袋 sits below the mini map (a click scrolls the card); let the map's slot settle first so the
+    // scroll, and the card behind the sheets below, is the same every run.
+    await page.waitForFunction(() => (window as unknown as { __howtogoLog: string[] }).__howtogoLog.some((l) => l.startsWith('minimap:ready')), undefined, { timeout: 20_000 });
+    await page.waitForTimeout(500);
     await page.getByTestId('pocket').click();
     await expect(page.getByTestId('pocket-view')).toBeVisible();
     await shot(page, 'v2-G1-walk-light-100-zh');
@@ -145,13 +149,15 @@ test('never invent: no stop index → only her bus on the pole, no "+N", no road
 
 test('map view is full screen on demand (never a strip); Back returns to the step card', async ({ page }) => {
   await toGuide(page);
-  await expect(page.locator('.maplibregl-map')).toHaveCount(0);
+  // 2.0.6: the walk step's mini map (.mm-canvas) is the only map in the card; the full map is on demand.
+  const full = page.locator('.maplibregl-map:not(.mm-canvas)');
+  await expect(full).toHaveCount(0);
   await page.getByTestId('show-map').click();
   await expect(page.getByTestId('map-view')).toBeVisible();
   await expect(page.getByTestId('map-credit').first()).toBeVisible();
   await page.goBack();
   await expect(page.getByTestId('stepcard')).toBeVisible();
-  await expect(page.locator('.maplibregl-map')).toHaveCount(0);
+  await expect(full).toHaveCount(0);
 });
 
 // ------------------------------------------------------------------ F1 2.0 fixes (Creative review H-1…H-4, M-1, M-2, M-4, M-5)

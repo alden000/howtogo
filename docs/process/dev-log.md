@@ -2782,3 +2782,62 @@ Outside calls: one web search about Grab's passenger deep link, with generic ter
   - Docker dev-e2e voice-205 + mic-202 + a20-screens: 53/53.
   - On the Windows host those three specs pass apart from the a20 screenshots (Linux baselines, as usual).
 - **Owner hear-test:** open `https://<production>/?voice=whisper` once on the phone, then use the mic as usual. Undo with `?voice=web`.
+
+## 2026-12-01 — Developer: 2.0.6-rc.1 (mini map on walk steps), web only
+Branch `dev/2.0.6` (worktree howtogo-206), from the Director's ruling ccb3687 on top of 2.0.5. Nothing deployed or pushed. No outside calls: every test stubs OneMap (204). No owner domain, address or email was sent anywhere.
+
+### Visible changes
+- Walk steps (走到这个巴士站 / 走到地铁站 / 走到 {目的地}) show a small map in the step card, between the sign card and 再说一遍. It is full card width, rounded, up to 176 px tall, and smaller on short screens.
+- The map turns with the phone ("compass mode", heading-up). Her position is a blue arrow fixed in the lower third, pointing up. The walk to this step's target is a solid line, and the target is a dot (stop dot for a bus stop or station, saffron dot for the destination).
+- When the target is within ~300 m, the map zooms out just enough to show it. When it is farther, the map stays at street level (~z17.25) and a small round arrow on the edge points toward it.
+- Without a compass (desktop, no permission, sensor silent), the map stays north-up with her dot and the cone (GPS course), as on 看地图.
+- A tap anywhere on it opens 看地图. It does not pan or zoom.
+- Screen readers hear one short line, e.g. 小地图：车站在你前面偏右 60 米 / "Small map: the bus stop is ahead, a little to the right, 60 m". It changes only when the direction or the rounded distance changes, at most every 5 s. Without a compass it uses compass words (东北边 / "to the north-east").
+- With the map, the walk step uses the compact sign card that big text already uses (her bus number only, no other buses or road line) and slightly tighter spacing, so the map fits.
+- 再说一遍 / 上一步 / 下一步 always stay on screen. On short screens 放口袋 and the 看地图 / 家人 row may need a small scroll (they are below 下一步).
+- Hidden at text size 200 % (the only step ≥ 175 %); 看地图 stays. Also hidden when there is less than 96 px of room.
+- Not on wait, ride, transfer or station-exit steps.
+
+### What changed
+- `map/miniRules.ts` (pure, unit-tested): when it shows (`miniMapAllowed`: walk/last-walk, not xxlarge), slot height (`miniMapHeight`: room above 下一步, max 176, hidden < 96), 8° bearing gate, framing (`miniFrame`: dot at 68 % height via top padding, fit-to-target zoom 14–17.25 in 0.25 steps, edge arrow only when the target is past the card edge), relative-bearing buckets and the SR line.
+- `map/miniMapCtl.ts` (lazy chunk, 1.4 KB): ONE MapLibre instance per trip. Its canvas node moves between walk-step cards (attach/detach), created at its target camera (centre, zoom, bearing, padding before the first frame; 2.0.2 rule), `interactive: false`, `fadeDuration: 0`, zoom capped by `capZoom` (17.32). Released when guidance ends (arrival, waypoint, end trip).
+- `map/MiniMap.tsx` (in the Guide chunk): measures the room after every render and on resize; reads `runtime.heading` (the 1.2.1 smoothed compass) and the fix in a signal effect, so the Guide never re-renders for compass samples. Updates are throttled to one per 100 ms, gated at 8°, and use a 250 ms linear ease (a plain jump with reduce motion or battery saver: step-rotate). It pauses with Pocket view, any sheet (incl. 看地图), a hidden tab, or the card off screen (IntersectionObserver); one catch-up update on resume.
+- `ui/stepCard.tsx`: `map` slot before the spacer. `views/Guide.tsx`: passes the walk leg (`step.geometry`, `step.end`) and the target kind.
+- Strings `mm_*` (zh + en) in `i18n/routes20.ts`. CSS in `styles/routes-guide.css` (tokens only).
+- Offline: `onemap.ts` `tripTiles()` = the corridor (z16–18) + **z19 along the walk legs** (geometry densified to 40 m, 3×3 tiles each, ≤ 600 extra). `main.tsx` uses it; SW `MAX_TRIP_TILES` 1200 → 1800.
+- Version 2.0.6-rc.1.
+
+### Numbers
+- Layout (Docker Chromium, TTSH demo trip, walk step, zh). Mini map height / 下一步 bottom vs viewport:
+
+  | viewport | 100 % | 150 % |
+  |---|---|---|
+  | 360×740 | 108 px · 732/740 | hidden (no room) · 675/740 |
+  | 390×844 | 176 px · 800/844 | 153 px · 836/844 |
+
+  Host evidence screenshots: `qa/.out/minimap-206/`.
+- Tiles on open: created at its target camera; no tile coarser than z16 in any test (camera ≥ 14 → level ≥ 16; street level → z19).
+- Tiles while walking (simulated 46 s, a fix every 2 s, compass ±20° around the walk direction): 15 requests ≈ **19/min** (z16 2, z17 13, framed at 15.25). The bearing gate and 0.25 zoom steps keep wobble from fetching. With the card hidden, in Pocket or under a sheet: 0.
+- Camera updates during a fast turn (6°/sample): 3.9–6.2/s measured, capped at 10/s.
+- Bundle: Home 97.3 KB → 97.3 KB (+0). Guide chunk 8.3 → 10.8 KB (+2.5); new lazy `miniMapCtl` 1.4 KB; app JS 234.5 → 239.0 / 250 KB; CSS 17.8 → 18.2 KB; MapLibre itself is unchanged and still lazy (already loaded for 看地图).
+- Offline pre-cache (fixtures, tiles): Toa Payoh→TTSH 75 → 113 (+38), alt 74 → 123 (+49); Bishan→Raffles 145 → 196 (+51), alt 163 → 250 (+87); AMK→Novena 117 → 170 (+53). About +7 tiles per 100 m of walking, ≈ +0.3–0.7 MB per trip at 2.0.2's 8.4 KB average for HD tiles (z19 sizes not fetched).
+
+### Tests
+- Unit `minimap-206.test.ts` (17): hide rules (walk only, 200 %), slot height, 8° gate with wrap, framing (dot in the lower third, far → z17.25 + edge arrow for ahead/right/behind, near → target inside the inset at every direction, never under z16 tiles), relative-bearing text zh/en/north-up, label key, singleton/initial camera/non-interactive, release on leave, z19 walk-leg pre-cache. `tiles.test` (pre-cache wiring, SW 1800), `fixa` version.
+- Dev-e2e `minimap-206.spec.ts` (10): the four layout checks; present on walk, absent on bus steps and on train steps, one `minimap:create` across steps; absent at 200 %; heading-up follows 90/200/330° (≤ 8°), a 3° wobble is ignored, throttled; north-up before a compass; the SR line format; no z<16 tiles; tap opens 看地图 and returns; tiles/min; a baseline (map canvas masked).
+- Adjusted for the mini map: `b20-guide` "map view on demand" counts only the full map (`:not(.mm-canvas)`); `mapopen-202` walk test waits for the mini map's tiles before logging 看地图's.
+- Baselines re-recorded in Docker (the walk step now shows the map): `v2-H5-walk-{light,dark}-100-zh`, `v2-H5-lastwalk-{light,dark}-100-zh`, `v2-G-all-light-100-zh`, `v2-H5-endtrip-light-100-zh`; new `minimap-206-walk-light-100-zh`. The 200 % baselines are unchanged (no map there).
+- `b20-guide` H6/G-all test: it now waits for the mini map before tapping 放口袋. That tap scrolls the card, and without the wait the scroll (and the card behind the G-all sheet) changed from run to run.
+
+**Results.**
+- Typecheck 0 (all workspaces). Web unit 538/538.
+- Build budgets OK: home 97.3/100, app 239.0/250, viewer 57.1/60, css 18.2/30 KB.
+- Docker dev-e2e, full suite under the lock: 253/254 (8.6 min). The one failure was the G-all baseline's run-to-run scroll above. After the fix and re-record: b20-guide + minimap-206 + mapopen-202 with `--repeat-each=2`, 78/78. An earlier full run (10.1 min) found the six walk-step baselines and the two specs adjusted above.
+- No servers or containers of mine left; lock released.
+
+**Open / for QA and Creative.**
+- (1) On 360×740 at 150 % (TTSH demo walk step) there is no room, so the map is hidden there. Creative may want to trade something else for it.
+- (2) With the map, the walk-step sign shows only her bus (the big-text form). Creative to confirm.
+- (3) 放口袋 and 看地图 / 家人 can sit below the fold on walk steps. This follows the brief (only 再说一遍 / 上一步 / 下一步 must stay visible); QA should judge it on a phone.
+- (4) Tile sizes for z19 HD were not fetched, so the cache estimate uses 8.4 KB per tile.
+- (5) Real-phone check needed: compass smoothness with the map turning, and raster labels upside down (accepted by the Director).

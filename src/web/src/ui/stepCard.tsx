@@ -63,6 +63,8 @@ export interface StepCardProps {
   noteBottom?: ComponentChildren;
   /** Sign card / arrival chip / stops list. */
   children?: ComponentChildren;
+  /** 2.0.6: the mini map (walk steps), in the room between the body and 再说一遍. */
+  map?: ComponentChildren;
   /** Step action (我上车了 / 我下车了), already a <Button>. */
   action?: ComponentChildren;
   /** Heading disc (CompassArrow) for walk steps. */
@@ -127,6 +129,7 @@ export function StepCard(p: StepCardProps) {
         </p>
       )}
       {p.children}
+      {p.map}
       <span class="spacer" />
       {p.action}
       <button type="button" class="bt again hero" data-testid="again" onClick={p.onAgain}>

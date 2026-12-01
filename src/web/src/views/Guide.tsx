@@ -27,6 +27,8 @@ import { ArrivalChip, rerouteAvoid, TripDisruption } from './transit';
 import { lineName } from '../transit/m3';
 import { HelpNote } from './helpNote';
 import { lazyView } from '../ui/lazy';
+import { MiniMap, releaseMiniMap } from '../map/MiniMap';
+import { miniMapAllowed, type MiniTarget } from '../map/miniRules';
 
 /** AC 50 demo controls (`?demo=1` only), loaded on demand so guidance does not pull the trip sheets in. */
 const DemoControls = lazyView(() => import('./tripSheets').then((m) => m.DemoControls), { idle: false });
@@ -85,6 +87,7 @@ function Live({ trip }: { trip: ActiveTrip }) {
   const dest = destOf(trip);
 
   useEffect(() => runtime.setSheetOpen(!!sheet), [sheet]);
+  useEffect(() => () => releaseMiniMap(), []);
   useEffect(() => {
     if (!ui.resumed) return;
     showToast('resume', t('resume_toast'));
@@ -262,7 +265,7 @@ function StepView(p: {
   pocket?: () => void;
   onAgain: () => void;
 }) {
-  const { router, runtime } = useServices();
+  const { router, runtime, store } = useServices();
   const { trip, step, cm, lang, t } = p;
   const g = trip.guidance;
   const ui = runtime.ui.value;
@@ -458,6 +461,9 @@ function StepView(p: {
   }, [g.stepIndex]);
 
   const walking = cm.kind === 'walk' || cm.kind === 'transfer' || cm.kind === 'exit' || cm.kind === 'last-walk';
+  // 2.0.6: the mini map on walk steps (not at text size >= 175 %); a tap opens 看地图.
+  const mini = miniMapAllowed(cm.kind, store.settings.value.textSize) && step.geometry.length >= 1;
+  const miniKind: MiniTarget = cm.kind === 'last-walk' ? 'dest' : sign?.kind === 'bus_stop' ? 'stop' : sign?.kind === 'station' ? 'station' : 'dest';
   const prefix = cm.kind === 'transfer' ? `${t('tr_meta')} · ` : undefined;
   return (
     <StepCard
@@ -486,6 +492,18 @@ function StepView(p: {
       nextOff={g.stepIndex >= g.steps.length - 1}
       onLast={() => announce(rt(lang, 'g_last_step'))}
       {...(p.pocket ? { onPocket: p.pocket } : {})}
+      map={
+        mini ? (
+          <MiniMap
+            lang={lang}
+            geometry={step.geometry}
+            target={step.end}
+            targetKind={miniKind}
+            paused={ui.pocket || !!router.sheet.value}
+            onOpen={() => router.openSheet('map', { from: 'guide' })}
+          />
+        ) : undefined
+      }
     >
       {body}
     </StepCard>

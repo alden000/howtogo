@@ -20,7 +20,7 @@ const TILES = 'tiles-v1';
 const TRIP_TILES = 'trip-tiles-v1';
 const API = 'api-v1';
 const MAX_TILES = 2400;
-const MAX_TRIP_TILES = 1200;
+const MAX_TRIP_TILES = 1800; // 2.0.6: corridor 1200 + mini map z19 walk legs 600
 const KEEP = new Set([SHELL, RUNTIME, TILES, TRIP_TILES, API]);
 const API_TTL_MS: Record<string, number> = {
   search: 24 * 3600_000,

@@ -82,3 +82,36 @@ export function corridorTiles(points: { lat: number; lng: number }[], zooms: num
   }
   return [...out];
 }
+
+/** Points along a polyline at most `stepM` apart (walk-leg pre-cache: z19 tiles are ~76 m wide). */
+export function densify(points: { lat: number; lng: number }[], stepM = 40): { lat: number; lng: number }[] {
+  const out: { lat: number; lng: number }[] = [];
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i]!;
+    out.push(a);
+    const b = points[i + 1];
+    if (!b) break;
+    const dy = (b.lat - a.lat) * 111_320;
+    const dx = (b.lng - a.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180);
+    const n = Math.floor(Math.hypot(dx, dy) / stepM);
+    for (let k = 1; k <= n; k++) out.push({ lat: a.lat + ((b.lat - a.lat) * k) / (n + 1), lng: a.lng + ((b.lng - a.lng) * k) / (n + 1) });
+  }
+  return out;
+}
+
+/** 2.0.6: the mini map's tile level on walk legs (camera ~17.25 at 128 px → OneMap's deepest, z19). */
+export const MINI_TILE_ZOOMS = [19] as const;
+/** Extra tiles allowed for the walk legs, on top of the corridor. */
+export const MINI_MAX_TILES = 600;
+
+/**
+ * The trip's offline pre-cache: the route corridor (z16–18, every 3rd point, 2.0.2-rc.4) plus, since 2.0.6, z19 along
+ * the WALK legs (densified to 40 m) for the mini map.
+ */
+export function tripTiles(steps: { mode: string; geometry: { lat: number; lng: number }[] }[], style: OneMapStyle): string[] {
+  const pts = steps.flatMap((st) => st.geometry).filter((_, i) => i % 3 === 0);
+  const corridor = corridorTiles(pts, corridorTileZooms(), style);
+  const walk = steps.filter((st) => st.mode === 'walk').flatMap((st) => densify(st.geometry));
+  const mini = corridorTiles(walk, [...MINI_TILE_ZOOMS], style, MINI_MAX_TILES);
+  return [...new Set([...corridor, ...mini])];
+}

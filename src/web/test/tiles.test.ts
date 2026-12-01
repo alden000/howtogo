@@ -87,11 +87,11 @@ describe('basemap style: Default_HD / Night_HD at 128', () => {
     expect(src(true)).toMatchObject({ tileSize: 128, tiles: [ONEMAP_TILE_URL('Night_HD')] });
   });
 
-  it('offline corridor pre-cache: camera z14–16 → HD tiles z16–18 (2.0.1: z15–17), cap 1200, SW LRU 2400', () => {
+  it('offline corridor pre-cache: camera z14–16 → HD tiles z16–18 (2.0.1: z15–17), cap 1200 (+600 walk z19 since 2.0.6), SW LRU 2400', () => {
     expect(corridorTileZooms()).toEqual([16, 17, 18]);
-    expect(bootSrc).toContain('corridorTiles(pts, corridorTileZooms(),');
+    expect(bootSrc).toContain('tripTiles(tr.guidance.steps,'); // 2.0.6: corridor z16–18 + z19 on walk legs (minimap-206.test)
     expect(swSrc).toMatch(/MAX_TILES = 2400;/);
-    expect(swSrc).toMatch(/MAX_TRIP_TILES = 1200;/);
+    expect(swSrc).toMatch(/MAX_TRIP_TILES = 1800;/); // 2.0.6: + 600 for the mini map's walk legs
     expect(CORRIDOR_MAX_TILES).toBe(1200);
     const all = corridorTiles(SELETAR_NOVENA, corridorTileZooms(), 'Default_HD', 100_000);
     const was = corridorTiles(SELETAR_NOVENA, [15, 16, 17], 'Default', 100_000);

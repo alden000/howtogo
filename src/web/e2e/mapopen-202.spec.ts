@@ -42,6 +42,14 @@ function tileLog(page: Page) {
   };
 }
 
+/** 2.0.6: the walk step's mini map is created and has its tiles (so they are not counted for 看地图). */
+async function miniSettled(page: Page) {
+  if (!(await page.getByTestId('minimap').count())) return;
+  await page.waitForFunction(() => (window as unknown as { __howtogoLog: string[] }).__howtogoLog.some((l) => l.startsWith('minimap:ready')), undefined, { timeout: 20_000 });
+  await page.waitForFunction(() => (document.querySelector('[data-testid=minimap] .mm-host') as any)?.__howtogoMini?.map.areTilesLoaded(), undefined, { timeout: 20_000 });
+  await page.waitForTimeout(500);
+}
+
 const hookJs = () => {
   const host = (document.querySelector('[data-testid=map-view] [data-testid=map]') ?? document.querySelector('[data-testid=map-view] .maplibregl-map')!) as HTMLElement & { __howtogoMap?: any };
   return host.__howtogoMap ?? (host.parentElement as any).__howtogoMap;
@@ -77,6 +85,8 @@ test('walk step → 看地图: opens at zoom 17 (z19 tiles) — no z12–z14 pla
   await page.getByTestId('go-this-way').click();
   await expect(page.getByTestId('stepcard')).toBeVisible();
   await page.evaluate(() => (window as any).__howtogo.platform.fake.step());
+  // 2.0.6: the walk step's mini map loads its own tiles first; count only what 看地图 asks for.
+  await miniSettled(page);
   const log = tileLog(page);
   await page.getByTestId('show-map').click();
   await expect(page.getByTestId('map-view')).toBeVisible();
