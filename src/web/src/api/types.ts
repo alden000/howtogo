@@ -202,7 +202,10 @@ export interface Api {
 
 /** 2.0.5 `/api/voice` answer: what was said (Simplified), Whisper's language, and the place search texts (best first). */
 export interface VoiceAnswer {
+  /** The transcript. Never shown (Whisper mishears place names). */
   said: string;
+  /** 2.0.6: one short clean line of what they asked for (Claude; the transcript when Claude was skipped). Shown as 你要找：“…”. */
+  heard: string;
   lang: string;
   queries: string[];
 }

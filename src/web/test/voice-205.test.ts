@@ -11,6 +11,7 @@ import { VAD, VOICE_OPT_IN_KEY, voiceOptIn, canRecord, cooldownFor, heardOf, mak
 import type { Heard, ListenOptions, RecognitionApi } from '../src/platform/types';
 import { createSearchController } from '../src/search/controller';
 import { resetMicPermission, startVoice } from '../src/search/voiceStart';
+import { voiceGuessRepeats } from '../src/search/voiceGuess';
 
 /** Runs `frames` (rms per 66 ms frame) through the VAD; returns the decision and the frame index it came at. */
 function run(frames: number[], cfg = VAD) {
@@ -72,16 +73,16 @@ describe('2.0.5-rc.2 opt-in flag', () => {
 });
 
 describe('answer shaping and fallback rules', () => {
-  it('first query = the search, all queries = alternatives, said kept', () => {
-    expect(heardOf({ said: '我要去 Toa Payoh 巴刹', lang: 'zh', queries: ['Toa Payoh market', 'Toa Payoh'] })).toEqual({
+  it('first query = the search, all queries = alternatives, the clean heard kept (not the transcript)', () => {
+    expect(heardOf({ said: '我要去 Toa Payoh 巴刹', heard: 'Toa Payoh 巴刹', lang: 'zh', queries: ['Toa Payoh market', 'Toa Payoh'] })).toEqual({
       text: 'Toa Payoh market',
       alternatives: [
         { transcript: 'Toa Payoh market', confidence: 0 },
         { transcript: 'Toa Payoh', confidence: 0 },
       ],
-      said: '我要去 Toa Payoh 巴刹',
+      asked: 'Toa Payoh 巴刹',
     });
-    expect(heardOf({ said: '', lang: '', queries: [] })).toEqual({ text: '', alternatives: [] });
+    expect(heardOf({ said: '', heard: '', lang: '', queries: [] })).toEqual({ text: '', alternatives: [] });
   });
   it('cooldown: cap → 1 h, 429 → Retry-After (≥ 60 s), 5xx / timeout / network → 2 min, clip problems → none', () => {
     expect(cooldownFor(new ApiError('http', { status: 429, code: 'voice_cap' }))).toBe(3_600_000);
@@ -99,7 +100,7 @@ describe('answer shaping and fallback rules', () => {
     expect(canRecord({ ...g, MediaRecorder: undefined } as unknown as typeof globalThis)).toBe(false);
     expect(canRecord({ ...g, navigator: {} } as unknown as typeof globalThis)).toBe(false);
   });
-  it('client: POST /api/voice with the clip type; a said without queries searches said', async () => {
+  it('client: POST /api/voice with the clip type; a said without queries searches said; no heard → said', async () => {
     const calls: { url: string; init: RequestInit }[] = [];
     const api = createHttpApi({
       base: '',
@@ -109,10 +110,23 @@ describe('answer shaping and fallback rules', () => {
       }) as unknown as typeof fetch,
     });
     const a = await api.voice!(new Blob([new Uint8Array(400)], { type: 'audio/webm;codecs=opus' }));
-    expect(a).toEqual({ said: 'Bishan', lang: 'en', queries: ['Bishan'] });
+    expect(a).toEqual({ said: 'Bishan', heard: 'Bishan', lang: 'en', queries: ['Bishan'] });
     expect(calls[0]!.url).toBe('/api/voice');
     expect(calls[0]!.init.method).toBe('POST');
     expect((calls[0]!.init.headers as Record<string, string>)['Content-Type']).toBe('audio/webm;codecs=opus');
+  });
+  it("client: the server's heard is passed through (trimmed)", async () => {
+    const api = createHttpApi({
+      base: '',
+      fetch: (async () =>
+        new Response(JSON.stringify({ said: "or else you don't borrow Market", heard: ' Tiong Bahru Market ', lang: 'en', queries: ['Tiong Bahru Market'] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })) as unknown as typeof fetch,
+    });
+    const a = await api.voice!(new Blob([new Uint8Array(400)], { type: 'audio/webm' }));
+    expect(a.heard).toBe('Tiong Bahru Market');
+    expect(heardOf(a).asked).toBe('Tiong Bahru Market');
   });
 });
 
@@ -182,7 +196,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const answer: VoiceAnswer = { said: '我要去 Toa Payoh 巴刹', lang: 'zh', queries: ['Toa Payoh market', 'Toa Payoh'] };
+const answer: VoiceAnswer = { said: '我要去 Toa Payoh 巴刹', heard: 'Toa Payoh 巴刹', lang: 'zh', queries: ['Toa Payoh market', 'Toa Payoh'] };
 
 describe('cloud recognizer', () => {
   it('getUserMedia runs synchronously in the call (tap); speech then 1.2 s quiet → upload → heard', async () => {
@@ -203,7 +217,7 @@ describe('cloud recognizer', () => {
     expect(post).toHaveBeenCalledTimes(1);
     expect(post.mock.calls[0]![0].type).toBe('audio/webm;codecs=opus');
     expect(h.text).toBe('Toa Payoh market');
-    expect(h.said).toBe('我要去 Toa Payoh 巴刹');
+    expect(h.asked).toBe('Toa Payoh 巴刹');
   });
   it('no speech for 8 s → nothing is sent, empty result', async () => {
     const post = vi.fn(async () => answer);
@@ -257,7 +271,7 @@ describe('cloud recognizer', () => {
 });
 
 describe('search controller with cloud voice', () => {
-  it('正在听 (meter) → 正在想 → the first query searched, the others as alternatives, said shown', async () => {
+  it('正在听 (meter) → 正在想 → the first query searched, the others as alternatives, heard shown', async () => {
     let release: (a: VoiceAnswer) => void = () => {};
     const post = vi.fn((_b: Blob) => new Promise<VoiceAnswer>((r) => (release = r)));
     const searches: { q: string; alts?: string[] }[] = [];
@@ -292,7 +306,8 @@ describe('search controller with cloud voice', () => {
     release(answer);
     await vi.advanceTimersByTimeAsync(10);
     expect(searches[0]).toEqual({ q: 'Toa Payoh market', alts: ['Toa Payoh'] });
-    expect(ctl.view.value.said).toBe('我要去 Toa Payoh 巴刹');
+    expect(ctl.view.value.asked).toBe('Toa Payoh 巴刹');
+    expect(JSON.stringify(ctl.view.value)).not.toContain('我要去');
     expect(ctl.view.value.heard).toBe('Toa Payoh market');
     ctl.dispose();
   });
@@ -310,6 +325,16 @@ describe('search controller with cloud voice', () => {
     level = 0.002;
     await vi.advanceTimersByTimeAsync(1400);
     expect(got).toContain('thinking');
-    expect((await s.heard).said).toBe(answer.said);
+    expect((await s.heard).asked).toBe(answer.heard);
+  });
+});
+
+describe('2.0.6 voice: the Found-by line', () => {
+  it('hidden when the guess is what they asked for or the first voice query; kept when it adds something', () => {
+    expect(voiceGuessRepeats({ guess: 'Tiong Bahru Market', asked: 'Tiong Bahru Market', query: 'Tiong Bahru Market' })).toBe(true);
+    expect(voiceGuessRepeats({ guess: 'tiong bahru market', asked: '去 Tiong Bahru Market', query: 'Tiong Bahru Market' })).toBe(true);
+    expect(voiceGuessRepeats({ guess: '陈笃生医院', asked: '陈笃生医院', query: 'Tan Tock Seng Hospital' })).toBe(true);
+    expect(voiceGuessRepeats({ guess: 'Tan Tock Seng Hospital', asked: '陈笃生医院', query: '陈笃生医院' })).toBe(false);
+    expect(voiceGuessRepeats({ asked: 'x', query: 'x' })).toBe(false);
   });
 });

@@ -193,7 +193,8 @@ export function createHttpApi(opts: HttpApiOptions): Api {
       });
       const said = typeof r?.said === 'string' ? r.said.trim() : '';
       const queries = Array.isArray(r?.queries) ? r.queries.filter((q): q is string => typeof q === 'string' && !!q.trim()).map((q) => q.trim()) : [];
-      return { said, lang: typeof r?.lang === 'string' ? r.lang : '', queries: queries.length || !said ? queries : [said] };
+      const heard = (typeof r?.heard === 'string' ? r.heard.trim() : '') || said;
+      return { said, heard, lang: typeof r?.lang === 'string' ? r.lang : '', queries: queries.length || !said ? queries : [said] };
     },
   };
 

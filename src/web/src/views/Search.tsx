@@ -24,6 +24,7 @@ import { PlacePlate } from '../ui/plate';
 import { Disc } from '../ui/row';
 import { AnswerCard } from '../ui/answerCard';
 import { useA, type AKey } from '../i18n/a20';
+import { voiceGuessRepeats } from '../search/voiceGuess';
 
 /** Loose form for "differs from what was typed": case, spaces and punctuation ignored. */
 const loose = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[\s.,'’"“”()\-]+/g, '');
@@ -64,7 +65,7 @@ export function Search() {
     if (!confirm || !cand) return;
     titleRef.current?.focus();
     const name = cand.zh && lang === 'zh' ? cand.zh : cand.en;
-    const heard = v.heard ? a('heard_sr', { text: v.said || v.heard }) + (lang === 'zh' ? '。' : '. ') : '';
+    const heard = v.heard ? a('heard_sr', { text: v.asked || v.heard }) + (lang === 'zh' ? '。' : '. ') : '';
     announce(`${heard}${a('sr_confirm', { name })}${v.total - position > 0 ? (lang === 'zh' ? '' : ' ') + a('sr_more', { n: v.total - position }) : ''}`);
   }, [confirm, cand?.index, cand?.en]);
   useEffect(() => {
@@ -185,7 +186,7 @@ export function Search() {
     const heard = v.heard && (
       <div class="a-heard" data-testid="search-heard">
         <Icon name="mic" />
-        <span class="t kp">{a('heard', { text: v.said || v.heard })}</span>
+        <span class="t kp">{a('heard', { text: v.asked || v.heard })}</span>
         <button type="button" class="bt quiet inline a-change" data-testid="search-change" onClick={typeNow}>
           {a('change')}
         </button>
@@ -449,7 +450,9 @@ function AssistLine({ a }: { a: A }) {
 
 /** Alias / guess quiet line (archive §6g.2), only when it says something the person did not type. */
 function QuietLine({ v, a, lang, voice = false }: { v: V; a: A; lang: 'zh' | 'en'; voice?: boolean }) {
-  if (v.guess && !v.didYouMean)
+  // 2.0.6: by voice, "Found by …" only repeats the banner when it is what they asked for or the first voice query.
+  const repeats = voice && voiceGuessRepeats(v);
+  if (v.guess && !v.didYouMean && !repeats)
     return (
       <p class="a-quiet" data-testid="search-guess-line">
         {a(voice ? 'guess_v' : 'guess_l', { term: v.guess })}

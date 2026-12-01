@@ -76,8 +76,8 @@ export interface SearchScreenView extends SearchView {
   /** 2.0.5: recording level 0..1 (cloud voice only; `meter` false → no meter, e.g. Web Speech). */
   level: number;
   meter: boolean;
-  /** 2.0.5: the whole sentence as said (cloud voice), shown small as 你说：…; '' otherwise. */
-  said: string;
+  /** 2.0.6: what they asked for (cloud voice, the server's clean `heard`), shown small as 你要找：…; '' otherwise. */
+  asked: string;
   /** No result (Director ruling): 再说一次 / 打字找 / 输入邮区编号 / 问家人; empty otherwise. 说 is left out without a mic. */
   noneActions: NoneAction[];
 }
@@ -199,14 +199,14 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
   const voiceStage = signal<VoiceStage>('listen');
   const level = signal(0);
   const meter = signal(false);
-  const said = signal('');
+  const asked = signal('');
   let alternatives: { text: string; list: string[] } | null = null;
   let ctrl: AbortController | null = null;
   let debounce: unknown = null;
   let silence: unknown = null;
   const timers = new Set<unknown>();
   let userStopped = false;
-  /** 2.0.5: the query the last cloud `said` belongs to (a typed change or another listen clears it). */
+  /** 2.0.5: the query the last cloud `asked` belongs to (a typed change or another listen clears it). */
   let heardQuery = '';
   let disposed = false;
 
@@ -320,7 +320,7 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
       voiceStage: voiceStage.value,
       level: level.value,
       meter: meter.value,
-      said: s.mode === 'voice' && said.value && s.query === heardQuery ? said.value : '',
+      asked: s.mode === 'voice' && asked.value && s.query === heardQuery ? asked.value : '',
       noneActions: s.phase === 'none' ? ((s.micAvailable ? ['say_again', 'type', 'postal', 'ask_family'] : ['type', 'postal', 'ask_family']) as NoneAction[]) : [],
     };
   });
@@ -333,7 +333,7 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
       if (state.peek().phase === 'listening') return c.stopListening();
       cancel();
       partial.value = '';
-      said.value = '';
+      asked.value = '';
       voiceStage.value = 'listen';
       level.value = 0;
       meter.value = false;
@@ -384,7 +384,7 @@ export function createSearchController(d: SearchControllerDeps): SearchControlle
           return dispatch(userStopped ? { type: 'reset' } : { type: 'voice_error', kind: 'no_speech' });
         }
         alternatives = { text, list: got.alternatives.map((a) => a.transcript).filter((x) => x && x !== text) };
-        said.value = got.said ?? '';
+        asked.value = got.asked ?? '';
         heardQuery = text;
         field.value = text;
         d.rememberMode?.('voice');

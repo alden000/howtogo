@@ -125,8 +125,8 @@ export interface SpeechAlternative {
 export interface Heard {
   text: string;
   alternatives: SpeechAlternative[];
-  /** 2.0.5 cloud voice: the whole sentence as said (shown small: 你说：…); `text` is then the place query. */
-  said?: string;
+  /** 2.0.6 cloud voice: what they asked for, clean (the server's `heard`; shown small: 你要找：…); `text` is then the place query. */
+  asked?: string;
 }
 
 /** 1.1 (6g.4): the words so far, while listening, when the engine gives them. */

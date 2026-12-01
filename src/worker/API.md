@@ -32,11 +32,12 @@ All responses are JSON (`application/json; charset=utf-8`) unless noted.
 
 ## POST /api/voice   (2.0.5, multilingual voice search)
 Body: the recorded clip (`Content-Type: audio/*`, e.g. `audio/webm;codecs=opus` or `audio/mp4` from MediaRecorder; `audio/wav` works too), ≤ 512 KB (~15 s).
-`200 {"said":"我要去 Toa Payoh 巴刹","lang":"zh","queries":["Toa Payoh market","Toa Payoh"]}`, `Cache-Control: no-store`.
+`200 {"said":"我要去 Toa Payoh 巴刹","heard":"Toa Payoh 巴刹","lang":"zh","queries":["Toa Payoh market","Toa Payoh"]}`, `Cache-Control: no-store`.
+- **2.0.6 `heard`:** one short, clean line of what the person asked for, in their language, with mishearings fixed (Claude; e.g. "or else you don't borrow Market" → "Tiong Bahru Market", "我要去陈笃生医院" → "陈笃生医院"). The app shows it as 你要找：“…” and never shows `said`. Claude skipped (off, over cap, failing) → `heard` = `said`. Cache key `ai:voice:v2:` (v1 entries had no `heard`).
 - Whisper (`@cf/openai/whisper-large-v3-turbo`, Workers AI, **no language forced**, `vad_filter`) → Traditional → Simplified (`src/t2s.ts`) → Whisper's subtitle-credit hallucinations dropped → Claude (`aiVoice`: the place(s) the person wants, 1–3 `queries`, and a tidied `said`; KV cache keyed on the hashed normalised transcript, 30 days; the smart-search per-client limit and `AI_DAILY_CAP`).
-- Claude off, over its cap or failing → still 200 with `queries: [said]`. Nothing heard → `{"said":"","lang":"…","queries":[]}`.
+- Claude off, over its cap or failing → still 200 with `queries: [said]`, `heard: said`. Nothing heard → `{"said":"","heard":"","lang":"…","queries":[]}`.
 - Errors: `413 too_large` (declared or streamed size), `415 unsupported_type`, `400 too_short` (< 200 bytes), `405`, `429 rate_limited` (10 clips/min per IP, `Retry-After`), `429 voice_cap` (`VOICE_DAILY_CAP` clips per Singapore day, default 500), `502 voice_failed` / `504 voice_timeout` (Whisper, 10 s). The app falls back to the browser's Web Speech on 429/5xx/offline.
-- Fixture mode or no `AI` binding: the canned `{"said":"我要去 Toa Payoh 巴刹","lang":"zh","queries":["Toa Payoh"]}` (no Whisper, no Claude, no cap).
+- Fixture mode or no `AI` binding: the canned `{"said":"我要去 Toa Payoh 巴刹","heard":"Toa Payoh 巴刹","lang":"zh","queries":["Toa Payoh"]}` (no Whisper, no Claude, no cap).
 - Privacy: the audio is only in memory for the Whisper call, never stored or logged; the transcript is never logged (log lines: `voice <reason>`).
 
 ## GET /api/search?q=[&alt=…&alt=…][&step=1]
@@ -246,7 +247,7 @@ With `FIXTURE_MODE=1` (`npm run dev:fixtures -w @howtogo/worker`, i.e. `wrangler
 - `/api/search`: the 9 fixture places, matched on name, address, postal code or Chinese alias (e.g. `陈笃生`, `樟宜`).
 - `/api/revgeocode`: `200 {"name":"","address":"","postal":"","sample":true}` for any valid point (QA-59 ruling: sample mode never names a real position; the app shows "我的位置 / My location" and a sample-mode note). The coordinates are not used.
 - `/api/bus-arrival`: the BusArrival v3 fixture for any stop, times moved so buses arrive in the next minutes.
-- `/api/voice` (2.0.5): the canned `{"said":"我要去 Toa Payoh 巴刹","lang":"zh","queries":["Toa Payoh"]}` for any audio clip (size/type/rate rules still apply).
+- `/api/voice` (2.0.5): the canned `{"said":"我要去 Toa Payoh 巴刹","heard":"Toa Payoh 巴刹","lang":"zh","queries":["Toa Payoh"]}` for any audio clip (size/type/rate rules still apply).
 - `/api/alerts`: `normal`. `/api/lifts`: SYNTHETIC outages at Bishan NS17 (Exit A), Buona Vista CC22 and Serangoon NE12.
 - **Scenarios (M3 AC 39):** add `?fixture=<name>` (ignored outside fixture mode; unknown name → `400 invalid_fixture`):
   `/api/bus-arrival`: `live` (default; includes `monitored:false` and an `LSD` bus) · `empty` (every service, no times) · `not_configured` (503).

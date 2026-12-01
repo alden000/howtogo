@@ -128,7 +128,7 @@ test.describe('2.0.5 voice: ?voice=whisper', () => {
     await speak(page);
     await expect(tid(page, 'voice-stage')).toHaveText('正在想…');
     await need(page, 'confirm-title');
-    await expect(tid(page, 'search-heard')).toContainText('你说：“I want to go 陈笃生”');
+    await expect(tid(page, 'search-heard')).toContainText('你要找：“I want to go 陈笃生”');
     expect(calls).toEqual(['POST']);
     expect(searches).toContain('Tan Tock Seng Hospital');
   });
