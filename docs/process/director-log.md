@@ -503,3 +503,8 @@ Rulings for 2.0.4-rc.2:
 ## 2026-12-01 — owner asks: mini map in the step card + a livelier voice
 - Mini map (2.0.6): a small heading-up ("compass mode") map on walk steps, in the step card space between the sign card and Say it again. It shows the user dot, the route line to the current step target, and the target marker. Not interactive; a tap opens 看地图. Falls back to north-up with the cone when there is no compass. Hidden at text size >=175%. Rendering pauses when the card is hidden or in Pocket mode. Raster labels can turn upside down on the rotating mini map; accepted (the full 看地图 stays north-up).
 - Voice: the owner asked about a local TTS library. Next step: an audio sample bake-off before choosing: on-phone Piper (WASM, about 60 MB per language) vs open-source MeloTTS on Workers AI vs the phone voice. Same zh/en sentences; files go to the owner.
+
+## 2026-12-01 — 2.0.6 released
+- Heading-up mini map on walk steps, plus the voice banner showing Claude's reading (heard) instead of the raw Whisper text. QA SHIP (qa/reports/2.0.6.md); QA-106 (mini map can lag the heading by up to ~11 deg) and QA-107 (gate rewrites line endings) are Low and deferred.
+- Production version 32c92050; smoke:deploy 36/36, smoke:live 11/11. Shipped under the standing "deploy when ready"; the owner had not yet looked at the mini map on the preview.
+- Voice bake-off (creative/voice-bakeoff, artifact VRE8ykkCsxvDGLKeZPxv5G): no free self-run voice gives natural Chinese; MeloTTS was retired by Cloudflare. Waiting on the owner (Azure or keep the phone voice).
