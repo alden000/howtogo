@@ -1,0 +1,10 @@
+*.wav
+*.mp3
+models/
+out/
+worker/node_modules/
+worker/.wrangler/
+timings.json
+index.html
+timings-*.json
+asr.json

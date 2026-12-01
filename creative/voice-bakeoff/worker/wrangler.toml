@@ -1,0 +1,8 @@
+# Throwaway: `wrangler dev --remote` only. Account comes from CLOUDFLARE_ACCOUNT_ID.
+name = "voice-bakeoff-throwaway"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = false
+
+[ai]
+binding = "AI"
